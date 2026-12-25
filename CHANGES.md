@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 64 - bridge -> cross -> original far Jerry GUI PASS (dev demo) - 2026-12-25
+
+- Local harness Jerry restored original far-platform 33.5; driver after normal PathExecutor crossing interacts dev helper and opens Jerry The Assistant (ChestMenu 72/38 nonEmpty), closes IDLE held=''. Full chain bridge 15/15 -> PathExecutor cross -> Jerry menu observed. Still helper-triggered/dev only, not OnboardingRoutine/acceptance.
+
 ### Task 62 - agent-built bridge crossed by normal PathExecutor PASS - 2026-12-25
 
 - Dev driver after 15/15 shift bridge starts module.startWalkToForSmoke((9,100,32)); live log crossing ticks camera yaw/pitch smooth from back-down to far platform, held BACK/RIGHT, ends IDLE held='' at coords9,100,32. Proves newly placed bridge is real navigable terrain. Still driver-triggered, not automatic gap fallback/general Garden build; onboarding 0/3.

@@ -385,6 +385,26 @@ final class AgentSmokeDriver {
                     logRecon(mc, "bridge-cross-ended");
                     Screenshot.grab(mc, true);
                     InputManager.releaseAll(module);
+                    if (module.controller().state() == RunState.IDLE && mc.player != null && mc.player.blockPosition().getZ() >= 31) {
+                        interactWithLocalEntity(mc, new Vec3(9.5, 100, 33.5), "jerry-after-bridge");
+                        stage = 32;
+                        ticks = 0;
+                    } else {
+                        stage = 99;
+                        ticks = 0;
+                    }
+                }
+            }
+            case 32 -> {
+                if (ticks == 20) {
+                    Kelpie.LOGGER.info("[SkyAgent smoke][local-jerry-after-bridge] after-interact {}", describeScreen(mc));
+                    Screenshot.grab(mc, true);
+                    logOpenMenu(mc);
+                }
+                if (ticks >= 45) {
+                    if (mc.player != null) mc.player.closeContainer();
+                    Kelpie.LOGGER.info("[SkyAgent smoke][local-jerry-after-bridge] menu closed state={} held='{}'",
+                            module.controller().state(), InputManager.heldSummary());
                     stage = 99;
                     ticks = 0;
                 }
