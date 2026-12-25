@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 70 - verified MenuActionSelector live gates real click + tests - 2026-12-25
+
+- Added agent.menu.MenuActionSelector pure exact-title/expected-slot/unique-item guard with color stripping and fail-closed reasons; MenuActionSelectorTest (2). Driver builds real title+item map from observed menu and clicks only when allowed; live full gap->bridge->cross->Jerry chain logs selector allowed=true slot=11 reason=verified_menu_title_item_and_unique_slot then Patch Notes screen and clean close. Full 164 suites/733 tests/0 failures/17 skipped. Still dev helper click not OnboardingRoutine/acceptance.
+
 ### Task 68 - full auto gap detect -> 15 bridge -> cross -> Jerry Assistant -> Patch Notes -> close PASS (dev demo) - 2026-12-25
 
 - Driver flag autoGapDetect now continues after module auto walk arrival into dev helper Jerry interact/slot11 Patch Notes click/close. Live local Swofty chain all steps passed; still helper-triggered UI, scoped module gap fallback, not real OnboardingRoutine/acceptance.
