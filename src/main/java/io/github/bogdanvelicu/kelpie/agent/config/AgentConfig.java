@@ -21,6 +21,9 @@ public final class AgentConfig {
     public String jevModel = "jev-1.16.0";
     public String deepSeekModel = "deepseek-flash";
 
+    /** Natural HandLook camera opt-in. Stays off until Task 7 singleplayer A/B review; existing SMOOTH remains default. */
+    public boolean handLookEnabled = false;
+
     /** Balanced economy defaults from the requirements. */
     public double maxPurchaseFractionOfPurse = 0.25;
     public double maxDailyDeploymentFraction = 0.50;

@@ -6,7 +6,7 @@ package io.github.bogdanvelicu.kelpie.util.rotation;
  * return {@code this} for chaining and may be called at any time.
  */
 public final class RotationRequest {
-    /** How the remaining angle is closed each tick. Both are deterministic (no randomness). */
+    /** How the remaining angle is closed each tick. */
     public enum Easing {
         /** Constant angular speed: {@code min(remaining, speed)} degrees per tick. */
         LINEAR,
@@ -20,7 +20,14 @@ public final class RotationRequest {
          * Closes a fixed share (45%) of the remaining angle per tick, capped at {@code speed}: reacts at once and
          * settles without overshoot. For closed-loop steering (e.g. parkour) where reaction time beats looks.
          */
-        TRACK
+        TRACK,
+        /**
+         * Natural per-session hand camera ({@link io.github.bogdanvelicu.kelpie.agent.rotation.HandMouseModel}) with
+         * latency, minimum-jerk strokes, small overshoot/correction, lift-split wide turns and bounded idle drift.
+         * Tick rotation still honours {@code speed} as a ceiling. For non-critical travel/walking aim only: critical
+         * parkour/jump/attack/use/teleport aims must keep using precise {@code SMOOTH}/{@code TRACK}/tight modes.
+         */
+        HAND
     }
 
     final Object owner;
@@ -126,5 +133,9 @@ public final class RotationRequest {
 
     public String describe() {
         return target.describe();
+    }
+
+    public Easing easing() {
+        return easing;
     }
 }

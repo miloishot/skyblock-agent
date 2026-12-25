@@ -1,6 +1,7 @@
 package io.github.bogdanvelicu.kelpie.util.rotation;
 
 import io.github.bogdanvelicu.kelpie.module.Module;
+import io.github.bogdanvelicu.kelpie.agent.rotation.HandTurn;
 import io.github.bogdanvelicu.kelpie.util.render.CameraHooks;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -8,8 +9,11 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
+import java.util.SplittableRandom;
 
 /**
  * The one place that turns the player. Modules (and the path executor) <b>request</b> a target with a
@@ -54,6 +58,9 @@ public final class RotationManager {
     /** The same one tick earlier: how the turn being drawn now began. */
     private static float yawSpeedBefore;
     private static float pitchSpeedBefore;
+    /** Per-owner hand state survives the owner's per-tick request replacement; cleared on world change. */
+    private static final Map<Object, HandTurn> HAND_TURNS = new IdentityHashMap<>();
+    private static final SplittableRandom HAND_SEEDS = new SplittableRandom();
 
     private RotationManager() {
     }
@@ -131,6 +138,7 @@ public final class RotationManager {
     /** Drop everything (world change). Framework only. */
     public static void reset() {
         REQUESTS.clear();
+        HAND_TURNS.clear();
         current = null;
         rest();
     }
@@ -162,12 +170,9 @@ public final class RotationManager {
             }
         }
         while (!REQUESTS.isEmpty()) {
-            RotationRequest best = null;
-            for (RotationRequest r : REQUESTS) {
-                if (best == null || r.priority > best.priority
-                        || (r.priority == best.priority && r.sequence > best.sequence)) {
-                    best = r;
-                }
+            RotationRequest best = selectBest(REQUESTS);
+            if (best == null) {
+                break;
             }
             Rotation want = best.target.resolve(player);
             if (want == null) {
@@ -190,6 +195,21 @@ public final class RotationManager {
         rest();
     }
 
+    /** Pure selection rule: highest priority, newest sequence wins a tie, cancelled requests are ignored. */
+    static RotationRequest selectBest(List<RotationRequest> requests) {
+        RotationRequest best = null;
+        for (RotationRequest r : requests) {
+            if (r.cancelled) {
+                continue;
+            }
+            if (best == null || r.priority > best.priority
+                    || (r.priority == best.priority && r.sequence > best.sequence)) {
+                best = r;
+            }
+        }
+        return best;
+    }
+
     private static void rest() {
         lastStep = 0;
         yawSpeed = 0;
@@ -201,6 +221,10 @@ public final class RotationManager {
     private static void apply(LocalPlayer player, RotationRequest r, Rotation want) {
         float yaw = player.getYRot();
         float pitch = player.getXRot();
+        if (r.easing == RotationRequest.Easing.HAND) {
+            applyHand(player, r, want, yaw, pitch);
+            return;
+        }
         Turn.State s = switch (r.easing) {
             case LINEAR -> Turn.straight(yaw, pitch, want, r.speed);
             case TRACK -> {
@@ -208,6 +232,7 @@ public final class RotationManager {
                 yield Turn.straight(yaw, pitch, want, Math.min(r.speed, Math.max(dist * 0.45f, Math.min(0.6f, r.speed))));
             }
             case SMOOTH -> Turn.smooth(yaw, pitch, yawSpeed, pitchSpeed, want, r.speed, r.acceleration());
+            case HAND -> throw new AssertionError("HAND is handled before tick easing");
         };
         yawSpeedBefore = yawSpeed;
         pitchSpeedBefore = pitchSpeed;
@@ -220,6 +245,27 @@ public final class RotationManager {
         }
         lastStep = s.speed();
         r.remaining = s.remaining();
+    }
+
+    /**
+     * HAND path: once per tick the per-owner hand emits whole mouse counts; the actual count-applied angle becomes
+     * the server-visible tick rotation and its delta feeds the same {@link Turn#between} view seam as SMOOTH.
+     */
+    private static void applyHand(LocalPlayer player, RotationRequest r, Rotation want, float yaw, float pitch) {
+        HandTurn hand = HAND_TURNS.computeIfAbsent(r.owner, ignored -> new HandTurn(HAND_SEEDS.nextLong()));
+        float sensitivity = Minecraft.getInstance().options.sensitivity().get().floatValue();
+        HandTurn.Result t = hand.tick(yaw, pitch, want.yaw(), want.pitch(), sensitivity, r.speed);
+        yawSpeedBefore = yawSpeed;
+        pitchSpeedBefore = pitchSpeed;
+        yawSpeed = t.deltaYaw();
+        pitchSpeed = t.deltaPitch();
+        if (t.stepDegrees() > 0f) {
+            // Leave the old tick rotation in place until the next tick; viewYaw/viewPitch bridge the frames.
+            player.setYRot(t.yaw());
+            player.setXRot(t.pitch());
+        }
+        lastStep = t.stepDegrees();
+        r.remaining = t.remaining();
     }
 
     // --- the view between two ticks --------------------------------------------------------------

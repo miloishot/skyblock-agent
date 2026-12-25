@@ -27,6 +27,7 @@ class AgentConfigTest {
         assertEquals("Asia/Singapore", c.timezone);
         assertEquals("jev-1.16.0", c.jevModel);
         assertEquals("deepseek-flash", c.deepSeekModel);
+        assertFalse(c.handLookEnabled, "HandLook must default off until verified");
         assertEquals(0.25, c.maxPurchaseFractionOfPurse);
         assertEquals(0.50, c.maxDailyDeploymentFraction);
         assertEquals(0.20, c.reserveFraction);
@@ -64,6 +65,7 @@ class AgentConfigTest {
         c.timezone = "UTC";
         c.monthlyCloudBudgetUsd = 3.5;
         c.autoChatReplies = false;
+        c.handLookEnabled = true;
         c.maxPurchaseFractionOfPurse = 0.10;
         c.maxDailyDeploymentFraction = 0.25;
         c.reserveFraction = 0.50;
@@ -75,6 +77,7 @@ class AgentConfigTest {
         assertEquals("UTC", loaded.timezone);
         assertEquals(3.5, loaded.monthlyCloudBudgetUsd);
         assertFalse(loaded.autoChatReplies);
+        assertTrue(loaded.handLookEnabled);
         assertEquals(0.10, loaded.maxPurchaseFractionOfPurse);
         assertEquals(0.25, loaded.maxDailyDeploymentFraction);
         assertEquals(0.50, loaded.reserveFraction);

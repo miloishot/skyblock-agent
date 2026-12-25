@@ -4,6 +4,13 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 6 — Easing.HAND / HandLook manager integration — 2026-12-25
+
+- Added `RotationRequest.Easing.HAND` and pure tick adapter `agent.rotation.HandTurn`; RotationManager keeps per-owner hand sessions across per-tick request replacement and clears them on world reset. Existing SMOOTH/LINEAR/TRACK paths unchanged.
+- HAND emits whole mouse counts as the server-visible tick rotation, feeds actual deltas into the existing `Turn.between` view seam, preserves yaw continuity across ±180, and honours request speed via an optional `HandMouseModel` speed ceiling.
+- Added `AgentConfig.handLookEnabled` default `false`; no automatic caller uses HAND yet (PathExecutor A/B adoption is Task 7).
+- Added 7 pure tests (HandTurnTest 4, RotationRequestHandTest 3); existing Turn/HAND model/config tests pass.
+
 ### Task 5 — pure HandMouseModel — 2026-12-25
 
 - Added `agent.rotation.HandMath`, `HandProfile`, `HandMouseModel`: per-session seeded hand, natural minimum-jerk strokes, Fitts-like timing, overshoot/corrections, lift-split wide turns, reaction latency, mid-stroke re-aim, bounded idle drift, whole mouse-count quantisation with residual carry and a no-overshoot precise mode.

@@ -82,11 +82,25 @@ public final class HandMouseModel {
      */
     public Step step(float currentYaw, float currentPitch, float targetYaw, float targetPitch, float dtSeconds,
                      float sensitivity, boolean precise) {
+        return step(currentYaw, currentPitch, targetYaw, targetPitch, dtSeconds, sensitivity, precise,
+                Float.POSITIVE_INFINITY);
+    }
+
+    /**
+     * Same as {@link #step(float, float, float, float, float, float, boolean)}, with an optional steering bound in
+     * degrees per 50ms game tick. A finite bound lengthens strokes (and hard-clamps peak output) so a HAND request's
+     * configured speed remains a ceiling. Pass {@link Float#POSITIVE_INFINITY} for unconstrained hand timing.
+     */
+    public Step step(float currentYaw, float currentPitch, float targetYaw, float targetPitch, float dtSeconds,
+                     float sensitivity, boolean precise, float maxDegreesPerTick) {
         if (!(dtSeconds > 0f) || !Float.isFinite(dtSeconds)) {
             throw new IllegalArgumentException("dtSeconds must be finite and > 0");
         }
         if (!(sensitivity >= 0f && sensitivity <= 1f)) {
             throw new IllegalArgumentException("sensitivity must be in [0,1]");
+        }
+        if (!(maxDegreesPerTick > 0f) || Float.isNaN(maxDegreesPerTick)) {
+            throw new IllegalArgumentException("maxDegreesPerTick must be > 0 (or +Infinity)");
         }
         float curYaw = HandMath.wrapDegrees(currentYaw);
         float curPitch = HandMath.clampPitch(currentPitch);
@@ -185,7 +199,7 @@ public final class HandMouseModel {
                     }
                 }
                 if (reactionRemainingMs <= 0) {
-                    startStroke(curYaw, curPitch, tgtYaw, tgtPitch, precise, nextIsCorrection);
+                    startStroke(curYaw, curPitch, tgtYaw, tgtPitch, precise, nextIsCorrection, maxDegreesPerTick);
                     skipReaction = false;
                     nextIsCorrection = false;
                 }
@@ -240,6 +254,17 @@ public final class HandMouseModel {
             }
         }
 
+        if (Float.isFinite(maxDegreesPerTick)) {
+            float rawYaw = HandMath.yawDelta(curYaw, desiredYaw);
+            float rawPitch = desiredPitch - curPitch;
+            double rawStep = Math.hypot(rawYaw, rawPitch);
+            if (rawStep > maxDegreesPerTick) {
+                double scale = maxDegreesPerTick / rawStep;
+                desiredYaw = HandMath.wrapDegrees(curYaw + (float) (rawYaw * scale));
+                desiredPitch = HandMath.clampPitch(curPitch + (float) (rawPitch * scale));
+            }
+        }
+
         float deltaYaw = HandMath.yawDelta(curYaw, desiredYaw);
         float deltaPitch = desiredPitch - curPitch;
         int mouseYaw;
@@ -277,7 +302,7 @@ public final class HandMouseModel {
      * followed by correction. Corrections go straight to the target with no intentional miss.
      */
     private void startStroke(float curYaw, float curPitch, float tgtYaw, float tgtPitch, boolean precise,
-                             boolean correction) {
+                             boolean correction, float maxDegreesPerTick) {
         float dYaw = HandMath.yawDelta(curYaw, tgtYaw);
         float dPitch = tgtPitch - curPitch;
         double dist = Math.hypot(dYaw, dPitch);
@@ -316,6 +341,11 @@ public final class HandMouseModel {
             duration /= 1.35;
         } else if (correction) {
             duration *= 0.62;
+        }
+        if (Float.isFinite(maxDegreesPerTick)) {
+            // Peak derivative of minimum-jerk is 1.875 at its midpoint; keep that peak under the per-tick ceiling.
+            double minimumDurationForCap = 1.875 * segment * 50.0 / maxDegreesPerTick;
+            duration = Math.max(duration, minimumDurationForCap);
         }
         double liftThreshold = profile.liftThresholdDeg();
         boolean finalStroke = precise || correction || !widthSplit;
