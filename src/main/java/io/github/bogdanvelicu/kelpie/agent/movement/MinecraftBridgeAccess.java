@@ -64,17 +64,13 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
         if (mc.player.getY() < ty + 0.5) throw new IllegalStateException("player fell during bridge alignment");
         // Current dev multi-block direction is +Z; face the bridge direction and sneak to edge overhang.
         if (stepZ == 1) {
-            if (mc.player.getZ() >= tz + 0.15) { InputManager.release(owner, InputKey.FORWARD); return true; }
+            if (mc.player.getZ() >= tz + 0.15) { InputManager.release(owner, InputKey.BACK); return true; }
             if (alignOrdinal != ordinal) { alignOrdinal = ordinal; alignAimSent = false; }
             InputManager.hold(owner, InputKey.SNEAK);
-            if (!alignAimSent) {
-                // Turn toward the bridge direction smoothly; previous placement aim points back/down at the old face.
-                RotationManager.lookAt(owner, new net.minecraft.world.phys.Vec3(mc.player.getX(), mc.player.getY() + 1.62, mc.player.getZ() + 4.0),
-                        RotationManager.PRIORITY_PATH, 45.0f);
-                alignAimSent = true;
-            }
-            if (!RotationManager.isOnTarget(3.0f)) { InputManager.release(owner, InputKey.FORWARD); return false; }
-            InputManager.hold(owner, InputKey.FORWARD, 1);
+            // Shift-bridge style: keep facing back at the last placed block face and backpedal toward the next edge.
+            // Relative eye-to-face offset is identical each block, so camera yaw/pitch stays stable, no per-block turn.
+            alignAimSent = true;
+            InputManager.hold(owner, InputKey.BACK, 1);
             return false;
         }
         return true;
@@ -154,7 +150,7 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
     }
 
     @Override public void requestStep(int ordinal, BridgeGeometry.Placement placement) {
-        InputManager.hold(owner, InputKey.FORWARD, 12);
+        InputManager.hold(owner, InputKey.BACK, 12);
     }
 
     @Override public boolean standingOn(int ordinal, BridgeGeometry.Placement placement) {
@@ -164,7 +160,7 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
         boolean standing = !mc.level.getBlockState(new BlockPos(targetX, targetY, targetZ)).isAir()
                 && Math.abs(p.getX() - placement.stepX()) < 0.30 && Math.abs(p.getZ() - placement.stepZ()) < 0.30
                 && Math.abs(p.getY() - placement.stepY()) < 0.4;
-        if (standing) InputManager.release(owner, InputKey.FORWARD);
+        if (standing) InputManager.release(owner, InputKey.BACK);
         return standing;
     }
 
@@ -172,6 +168,7 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
         InputManager.releaseAll(owner);
         RotationManager.cancelAll(owner);
         InputManager.release(owner, InputKey.FORWARD);
+        InputManager.release(owner, InputKey.BACK);
         pendingPlacement = false;
     }
 
@@ -206,6 +203,16 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
         BridgePlacementSolver.Result result = BridgePlacementSolver.solve(ex,ey,ez,tx,ty,tz,4.5,probe);
         if (!result.found()) io.github.bogdanvelicu.kelpie.Kelpie.LOGGER.info("[SkyAgent bridge-probe] solver failed reason={} eye=({},{},{}) target=({},{},{})",
                 result.reason(), ex, ey, ez, tx, ty, tz);
-        return result.found() ? result.candidate() : null;
+        if (!result.found()) return null;
+        BridgePlacementSolver.Candidate c = result.candidate();
+        double hx = c.hitX(), hz = c.hitZ();
+        // Keep back-facing yaw exactly along the bridge axis: slide the face hit point laterally to the player's
+        // own eye column (clamped inside the face). Otherwise backpedal drifts sideways off the one-wide bridge.
+        if (c.face() == BridgePlacementSolver.Face.NORTH || c.face() == BridgePlacementSolver.Face.SOUTH)
+            hx = Math.max(c.supportX() + 0.15, Math.min(c.supportX() + 0.85, ex));
+        if (c.face() == BridgePlacementSolver.Face.WEST || c.face() == BridgePlacementSolver.Face.EAST)
+            hz = Math.max(c.supportZ() + 0.15, Math.min(c.supportZ() + 0.85, ez));
+        double d = Math.sqrt((hx-ex)*(hx-ex) + (c.hitY()-ey)*(c.hitY()-ey) + (hz-ez)*(hz-ez));
+        return new BridgePlacementSolver.Candidate(c.face(), c.supportX(), c.supportY(), c.supportZ(), hx, c.hitY(), hz, d);
     }
 }

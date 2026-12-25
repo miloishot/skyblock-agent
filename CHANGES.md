@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 61 - stable-camera shift-style full bridge PASS - 2026-12-25
+
+- Reworked MinecraftBridgeAccess backpedal: after aim keep back-facing camera, sneak+BACK one tick to next overhang via alignForPlacement; requestStep BACK, standing releases BACK. Slide face hit point laterally to player eye column within face bounds so yaw stays bridge-axis and no drift. Live local Swofty: 15/15 Dirt placed z16..30, counts 16->1, held BACK+SNEAK during run, final DONE held SNEAK. Screenshot archived. Dev probe only; no PathExecutor fallback/general build/Garden/wand yet.
+
 ### Task 59 - full 15-block local void bridge PASS + hotbar double-count fix - 2026-12-25
 
 - Fixed MinecraftBridgeAccess hotspot double-subtracting consumed Dirt (live count vs used counter); removed used-count gate. Live dev probe placed 15/15 Dirt across local Swofty void at z16..30, count 16->1, every block target air->present and ray/smooth-camera/vanilla useItemOn verified, final DONE held SNEAK then released. Current camera is overhang forward (turn back to aim, forward to next edge); proper shift-bridging stable backpedal view is next refactor. Logs/evidence docs; still dev only, no PathExecutor fallback/general Garden/wand/storage.
