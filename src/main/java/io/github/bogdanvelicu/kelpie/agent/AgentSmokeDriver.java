@@ -33,6 +33,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import java.time.Instant;
@@ -466,6 +467,22 @@ final class AgentSmokeDriver {
                     Kelpie.LOGGER.info("[SkyAgent smoke][local-log] ended state={} reason={} targetAir={} held='{}'",
                             module.controller().state(), module.controller().lastStop(), mc.level.getBlockState(new BlockPos(4,100,10)).isAir(), InputManager.heldSummary());
                     Screenshot.grab(mc, true);
+                    if (LOCAL_BREAK_LOG && module.controller().state() == RunState.IDLE) {
+                        boolean walk = module.startWalkToForSmoke(new BlockPos(4, 100, 10));
+                        Kelpie.LOGGER.info("[SkyAgent smoke][local-log] walk to trunk base for pickup start={} state={}", walk, module.controller().state());
+                        stage = 41; ticks = 0;
+                    } else { stage = 99; ticks = 0; }
+                }
+            }
+            case 41 -> {
+                if (ticks % 10 == 0 && mc.player != null) Kelpie.LOGGER.info("[SkyAgent smoke][local-log] pickup walk tick={} state={} coords={} oakLogs={} held='{}'",
+                        ticks, module.controller().state(), mc.player.blockPosition().toShortString(), oakLogCount(mc), InputManager.heldSummary());
+                if (module.controller().state() != RunState.RUNNING || ticks > 160) { stage = 42; ticks = 0; InputManager.releaseAll(module); }
+            }
+            case 42 -> {
+                if (ticks == 60 && mc.player != null) {
+                    Kelpie.LOGGER.info("[SkyAgent smoke][local-log] pickup settled coords={} oakLogs={} held='{}'", mc.player.blockPosition().toShortString(), oakLogCount(mc), InputManager.heldSummary());
+                    Screenshot.grab(mc, true);
                     stage = 99; ticks = 0;
                 }
             }
@@ -487,6 +504,16 @@ final class AgentSmokeDriver {
                 snap.health.known() ? snap.health.value() : "UNKNOWN", snap.mana.known() ? snap.mana.value() : "UNKNOWN",
                 snap.hotbar.known(), snap.inventory.known(), snap.equipment.known(), snap.pet.known(), snap.tab.known(), snap.sidebar.known(),
                 ModuleManager.get(SkyAgentModule.class).controller().state(), ModuleManager.get(SkyAgentModule.class).isEnabled());
+    }
+
+    private static int oakLogCount(Minecraft mc) {
+        if (mc.player == null) return -1;
+        int count = 0;
+        for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) {
+            var stack = mc.player.getInventory().getItem(i);
+            if (!stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("minecraft:oak_log")) count += stack.getCount();
+        }
+        return count;
     }
 
     /** Dev-only local-stack helper: click the Swofty Prototype Lobby SkyBlock NPC to enter the local island. */

@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 87 - local tree harvest -> PathExecutor pickup -> oak logs in inventory - 2026-12-25
+
+- After five real oak logs broken, driver started normal PathExecutor to trunk base (4,100,10); pickup walk logs tick10 coords6,100,8 oakLogs=0 -> tick20 coords4,100,10 oakLogs=8; settled coords4,100,10 oakLogs=8 held='' IDLE. Real drop pickup/inventory increase; five explicitly broken vs 8 inventory not reconciled (possible branch/server drops, audit open). Dev probe only, no workflow/routine/Garden/acceptance.
+
 ### Task 86 - local oak trunk 5 logs broken sequentially live (dev primitive) - 2026-12-25
 
 - Dev log probe continues up observed Oak Log trunk column (4,100..104,10): each smooth aim onTarget + real ATTACK; all 5 blocks observed Air, ticks139 first then 70/70/106; final IDLE targetAir=true held=''. Multi-log tree primitive only: no drop/inventory/XP/tool/workflow/routine integration, hardcoded dev target; no Garden/onboarding acceptance.
