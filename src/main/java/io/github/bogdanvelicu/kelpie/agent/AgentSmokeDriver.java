@@ -13,6 +13,7 @@ import io.github.bogdanvelicu.kelpie.agent.build.BuildDebugModel;
 import io.github.bogdanvelicu.kelpie.agent.build.BuildDebugRenderer;
 import io.github.bogdanvelicu.kelpie.agent.build.BuildPlanner;
 import io.github.bogdanvelicu.kelpie.agent.menu.MenuActionSelector;
+import io.github.bogdanvelicu.kelpie.agent.menu.MinecraftMenuAccess;
 import io.github.bogdanvelicu.kelpie.config.KeybindManager;
 import io.github.bogdanvelicu.kelpie.module.ModuleManager;
 import io.github.bogdanvelicu.kelpie.util.input.InputManager;
@@ -419,16 +420,8 @@ final class AgentSmokeDriver {
                     logOpenMenu(mc);
                 }
                 if (ticks == 25 && mc.player != null) {
-                    int containerId = mc.player.containerMenu.containerId;
-                    Map<Integer,String> items = new java.util.HashMap<>();
-                    for (int i = 0; i < mc.player.containerMenu.slots.size(); i++) {
-                        ItemStack stack = mc.player.containerMenu.slots.get(i).getItem();
-                        if (!stack.isEmpty()) items.put(i, stack.getHoverName().getString());
-                    }
-                    String title = mc.gui.screen() instanceof AbstractContainerScreen<?> cs ? cs.getTitle().getString() : "";
-                    MenuActionSelector.Decision selected = MenuActionSelector.select(title, items, "Jerry The Assistant", 11, "Patch Notes");
+                    MenuActionSelector.Decision selected = MinecraftMenuAccess.clickVerifiedSlot(mc, "Jerry The Assistant", 11, "Patch Notes");
                     Kelpie.LOGGER.info("[SkyAgent smoke][local-jerry-after-bridge] selector allowed={} slot={} reason={}", selected.allowed(), selected.slot(), selected.reason());
-                    if (selected.allowed()) mc.gameMode.handleContainerInput(containerId, selected.slot(), 0, ContainerInput.PICKUP, mc.player);
                 }
                 if (ticks == 30) {
                     Kelpie.LOGGER.info("[SkyAgent smoke][local-jerry-after-bridge] after-click {}", describeScreen(mc));
