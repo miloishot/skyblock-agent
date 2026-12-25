@@ -30,6 +30,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.BlockPos;
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -341,13 +342,13 @@ final class AgentSmokeDriver {
                 }
                 if (bridgeProbe == null) {
                     logRecon(mc, "bridge-edge-arrived");
-                    bridgeProbe = new BridgeTickExecutor(new BridgePlanner.Plan(BridgePlanner.Status.BRIDGE, 2, 2, "local_dev_two_block_probe"),
+                    bridgeProbe = new BridgeTickExecutor(new BridgePlanner.Plan(BridgePlanner.Status.BRIDGE, 15, 15, "local_dev_full_gap_bridge_probe"),
                             new MinecraftBridgeAccess(module, 7, 99, 16, 0, 1), 120);
                     Kelpie.LOGGER.info("[SkyAgent smoke][local-bridge] probe started; coords={} yaw={} pitch={} hotbar0='{}'", mc.player.blockPosition().toShortString(), mc.player.getYRot(), mc.player.getXRot(), mc.player.getInventory().getItem(0).getHoverName().getString());
                 }
                 BridgeTickExecutor.Progress p = bridgeProbe.tick();
                 BuildDebugRenderer.publish(BuildDebugModel.snapshot(
-                        BuildPlanner.plan(List.of(new BuildPlanner.Target(7, 99, 16, "minecraft:dirt", 0), new BuildPlanner.Target(7, 99, 17, "minecraft:dirt", 0)), 4),
+                        BuildPlanner.plan(bridgeGhostTargets(), 20),
                         p.placedBlocks(), 0, true, p.phase(), p.reason()));
                 if (!bridgeGhostShot && p.status() == BridgeTickExecutor.Status.RUNNING) {
                     bridgeGhostShot = true;
@@ -473,6 +474,12 @@ final class AgentSmokeDriver {
             }
         }
         Kelpie.LOGGER.info("[SkyAgent smoke][local-terrain] {} count={}", gap, hits);
+    }
+
+    private static List<BuildPlanner.Target> bridgeGhostTargets() {
+        List<BuildPlanner.Target> targets = new ArrayList<>();
+        for (int z = 16; z <= 30; z++) targets.add(new BuildPlanner.Target(7, 99, z, "minecraft:dirt", 0));
+        return targets;
     }
 
     /**

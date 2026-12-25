@@ -85,12 +85,13 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
         if (mc.player == null) return false;
         for (int slot = 0; slot < 9; slot++) {
             ItemStack stack = mc.player.getInventory().getItem(slot);
-            if (stack.isEmpty() || stack.getCount() <= used[slot]) continue;
+            if (stack.isEmpty()) continue;
             String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
             if (!BridgeInventoryPolicy.isKnownSafe(id)) continue;
             selectedSlot = slot;
             selectedItemId = id;
             countBeforePlacement = stack.getCount();
+            // Live stack counts already reflect consumed blocks; never double-subtract a logical used counter.
             used[slot]++;
             InputManager.selectHotbar(slot);
             return true;
