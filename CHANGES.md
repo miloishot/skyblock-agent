@@ -4,6 +4,12 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 5 — pure HandMouseModel — 2026-12-25
+
+- Added `agent.rotation.HandMath`, `HandProfile`, `HandMouseModel`: per-session seeded hand, natural minimum-jerk strokes, Fitts-like timing, overshoot/corrections, lift-split wide turns, reaction latency, mid-stroke re-aim, bounded idle drift, whole mouse-count quantisation with residual carry and a no-overshoot precise mode.
+- Not wired into RotationManager/PathExecutor yet (Task 6/7); default game behaviour is unchanged.
+- Added 16 pure tests (`HandMouseModelTest` 12, `HandMathTest` 4).
+
 ### Task 4 — clean dev profile + live smoke driver — 2026-12-25
 
 - Added Loom `runDirectory = file("../../.mcprofile")` so dev runs use the isolated project profile, never `%APPDATA%\.minecraft`.
