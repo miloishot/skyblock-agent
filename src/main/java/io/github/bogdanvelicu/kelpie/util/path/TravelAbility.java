@@ -35,7 +35,7 @@ public interface TravelAbility {
     }
 
     /** The abilities of a teleport item, best reach first. */
-    static List<TravelAbility> of(TeleportItem item) {
+    public static List<TravelAbility> of(TeleportItem item) {
         List<TravelAbility> out = new ArrayList<>();
         if (item == null) {
             return out;

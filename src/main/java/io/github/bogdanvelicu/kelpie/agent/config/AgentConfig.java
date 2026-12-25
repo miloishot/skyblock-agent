@@ -3,7 +3,9 @@ package io.github.bogdanvelicu.kelpie.agent.config;
 import java.time.DateTimeException;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * SkyAgent's non-secret configuration. API keys never live here; they come from {@link SecretProvider}.
@@ -23,6 +25,9 @@ public final class AgentConfig {
 
     /** Natural HandLook camera opt-in. Stays off until Task 7 singleplayer A/B review; existing SMOOTH remains default. */
     public boolean handLookEnabled = false;
+
+    /** Optional per-capability overrides; absent entries use the registry's safe defaults (new/high-risk disabled). */
+    public Map<String, Boolean> movementCapabilities = new LinkedHashMap<>();
 
     /** Balanced economy defaults from the requirements. */
     public double maxPurchaseFractionOfPurse = 0.25;

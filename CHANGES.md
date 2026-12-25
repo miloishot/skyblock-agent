@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 8 — capability registry / resource model / bridge (pure core) — 2026-12-25
+
+- Added bundled `assets/skyagent/movement_capabilities.json` (12 abilities; high-risk/new default disabled) with `CapabilityRegistry` validation, `ResourceModel` health/mana/Soulflow/cooldown checks and `CapabilityBridge` checks + filtering of exact existing `TravelAbility.of(TeleportItem)` implementations.
+- Added `CapabilityBridgeTest` (7). No live inventory adapter or PathExecutor/TeleportPlanner call site yet; default behaviour unchanged. `TravelAbility.of` is now public for the bridge.
+
 ### Task 7 — opt-in walking HandLook + camera trace — 2026-12-25
 
 - Added `agent.rotation.HandLook` target planner: rest/dead-zone hysteresis and bounded corner anticipation lead around the existing `WalkSteer` look-ahead direction.
