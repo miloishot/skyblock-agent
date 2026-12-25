@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 20 — DeepSeek chat orchestrator/style/trigger/validator core — 2026-12-25
+
+- Added `agent.ai.chat.PersonaConfig`, `ChatTriggerPolicy`, `ReplyValidator`, `ChatStyleLearner`, `ChatOrchestrator`: local trigger/cooldown/rate/quiet/suspicion preemption, direct accusation STOP_ALERT, aggregate-only style summary, sanitized prompt-injection context, strict short-plain reply validation, mocked DeepSeek orchestration with stop-cancelled pending replies and no send on failure/missing key.
+- Added `ChatOrchestratorTest` (5). No real chat listener/sender, live DeepSeek call or keys smoke yet.
+
 ### Task 19 — Jev judgment policy/gate + synthetic calibration core — 2026-12-25
 
 - Added `agent.ai.judgment.JudgmentPolicy`, `JevGate`: local-first short-circuit, pinned jev-1.16.0 atomic YES/NO questions, sanitized bounded state request + payload hash, asymmetric high-confidence SAFE/STOP vs low-confidence/malformed/timeout/error UNKNOWN-blocking, no raw state in result.
