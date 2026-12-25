@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 92 - stateful schedule gate controller/counters pure core - 2026-12-25
+
+- Added in-memory ScheduleGateController: default disabled, enable/disable, latchSafety disables+blocks; evaluate uses GatedScheduler with day/month counters; commitRunStart increments runs/spend only if allowed, denials change nothing; day rollover resets daily but keeps monthly, month rollover resets monthly. ScheduleGateControllerTest (2). No timer/tick/disk persistence/real ledger/UI/live scheduled run; full 168 suites/742 tests/0 failures/17 skipped.
+
 ### Task 90 - tree routine 3/3 COMPLETED after 60-tick island-settle gate - 2026-12-25
 
 - Diagnosed Task89 third-run timeout race: Swofty island CREATE completed ~2s after probe started on preloaded client terrain. Driver LOCAL_ROUTINE_TREE now waits 60 extra ready ticks before enabling/starting. Three fresh sequential runs all COMPLETED local_tree_harvest actions11 ticks525; inventory baseline0 -> oakLogs 7/5/5 for five broken logs (runs2/3 exact; run1 extra2 unexplained, only verify increase). Smoke local stability hardening only; no general tree/Garden/wand/acceptance.
