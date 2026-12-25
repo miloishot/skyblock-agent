@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 38 — smart bridge safety planner pure core — 2026-12-25
+
+- Added `agent.movement.BridgePlanner` + `Policy.defaultSafe`: straight cardinal same-level gap scan, fluids/hazards/unknown/off-level/blocked clearance fail closed, private/Garden only, max gap 24, reserve 1, requires real available solid blocks ≥ gap+reserve; NO_BRIDGE for walkable ground, BRIDGE with exact required count, or STOP reason. `BridgePlannerTest` (4).
+- No PathExecutor fallback/executor placement/inventory selection/live bridge yet; planner only cannot place or acquire blocks.
+
 ### Task 37 — local Jerry reached and assistant menu observed — 2026-12-25
 
 - Local harness-only relocation of Swofty Jerry to reachable spawn island `(9.5,100,12.5)` (rebuilt local loader/image); dev probe target updated. Real PathExecutor walked from `7,100,7` to ~`8.34,100,11.41`, arrived IDLE/held='' in ~1s; dev helper interacted with Villager id118 and observed ContainerScreen `Jerry The Assistant`, ChestMenu 72 slots/37 nonEmpty incl Patch Notes/Deliveries/Visits and Guesting/Close, closed without clicking any item. Docs/screenshot archived; still helper menu probe, not onboarding acceptance.
