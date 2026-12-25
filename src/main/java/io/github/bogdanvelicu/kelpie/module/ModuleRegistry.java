@@ -1,6 +1,7 @@
 package io.github.bogdanvelicu.kelpie.module;
 
 import io.github.bogdanvelicu.kelpie.agent.SkyAgentModule;
+import io.github.bogdanvelicu.kelpie.agent.routines.AgentRoutineModule;
 import io.github.bogdanvelicu.kelpie.modules.crimson.FactionQuests;
 import io.github.bogdanvelicu.kelpie.modules.combat.MobFarm;
 import io.github.bogdanvelicu.kelpie.modules.hud.DebugLogHud;
@@ -52,6 +53,9 @@ public final class ModuleRegistry {
         register(new ProfitTracker());
         register(new RotationDebugHud());
         register(new SkyAgentModule());
+        if (Boolean.getBoolean("skyagent.smoke")) {
+            register(new AgentRoutineModule());
+        }
         register(new VoidgloomMacro());
         // --- new modules go here (alphabetical) ---
     }

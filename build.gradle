@@ -73,6 +73,9 @@ if (project.hasProperty('smokeLocalAutoGapWalk')) {
 if (project.hasProperty('smokeLocalAutoGapDetect')) {
     jvmArguments.add("-Dskyagent.smokeLocalAutoGapDetect=${project.property('smokeLocalAutoGapDetect')}")
 }
+if (project.hasProperty('smokeLocalRoutineGapWalk')) {
+    jvmArguments.add("-Dskyagent.smokeLocalRoutineGapWalk=${project.property('smokeLocalRoutineGapWalk')}")
+}
         }
     }
 }

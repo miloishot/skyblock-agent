@@ -22,6 +22,9 @@ public final class AgentRoutineModule extends Module {
     public AgentRoutineModule() {
         super("SkyAgent Routines", Category.MISC,
                 "SkyAgent owned routines: verified allow-list, explicit manual start, bounded action budget. Starts disarmed.");
+        if (Boolean.getBoolean("skyagent.smoke")) {
+            registry.register(new LocalGapBridgeWalkRoutine());
+        }
     }
 
     @Override public boolean restoresOnLaunch() { return false; }
@@ -60,6 +63,8 @@ public final class AgentRoutineModule extends Module {
     }
 
     private void onOutcome(RoutineSession.Outcome o) {
+        io.github.bogdanvelicu.kelpie.Kelpie.LOGGER.info("[SkyAgent routine] outcome state={} routine={} goal={} reason={} actions={} ticks={}",
+                o.state(), o.routineId(), o.goalId(), o.reason(), o.actionsUsed(), o.ticks());
         SessionJournal journal = SkyAgentAddon.journal();
         if (journal != null) {
             journal.action(Instant.now(), "routine " + o.state().name().toLowerCase(java.util.Locale.ROOT) + ": " + o.reason(),

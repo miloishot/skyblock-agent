@@ -318,7 +318,7 @@ public final class SkyAgentModule extends Module {
      * Dev gap detection: scan the dominant cardinal axis toward target for one contiguous missing-ground void
      * (solid -> gap -> solid, 1..24 columns) at the player's feet level, then use the staged automatic gap walk.
      */
-    boolean startAutoGapBridgeWalkForSmoke(BlockPos target) {
+    public boolean startAutoGapBridgeWalkForSmoke(BlockPos target) {
         LocalPlayer player = Minecraft.getInstance().player;
         Minecraft mc = Minecraft.getInstance();
         if (player == null || mc.level == null || target == null || controller.state() != RunState.IDLE || debugWalk != null || autoGapBridge != null) return false;

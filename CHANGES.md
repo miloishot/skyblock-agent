@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 72 - registered AgentRoutineModule manual local gap walk routine PASS - 2026-12-25
+
+- Registered AgentRoutineModule in ModuleRegistry under skyagent.smoke; added dev-only LocalGapBridgeWalkRoutine (manual start only) delegating to SkyAgentModule auto gap fallback and verifying IDLE/target/no held inputs. Live log started=true Running local_gap_bridge_walk -> bridge15/15 -> crossed9,100,32 -> outcome state=COMPLETED actions=1 ticks=349. RoutineModule onOutcome logs outcome. Dev-only, not general onboarding/Garden/wand; acceptance 0/3.
+
 ### Task 71 - production MinecraftMenuAccess adapter drives verified click live - 2026-12-25
 
 - Added agent.menu.MinecraftMenuAccess.clickVerifiedSlot: requires ContainerScreen, reads real title+nonempty hover names, MenuActionSelector gate, sends vanilla PICKUP only if allowed. Driver now calls adapter; full auto gap->15 bridge->cross->Jerry chain logs selector allowed=true then Patch Notes screen and clean close IDLE. Still dev helper timing/interact not OnboardingRoutine/acceptance.
