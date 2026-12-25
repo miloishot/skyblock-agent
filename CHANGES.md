@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Macro testing research + local Swofty Builder Wand is unfinished; gitignore fix tracks agent.build - 2026-12-26
+
+- Local Swofty BUILDERS_WAND tooltip says ITEM IS NOT FINISHED, no built-in storage; ability hardcodes164, inventory-only, TODO undo, island only. Not valid current wand validation; reverted harness grant and removed incomplete probe. Fixed .gitignore build/ patterns that hid src/.../agent/build package/tests; tracked all via commit7ec217f. Researched Fabric ClientGameTests (default FLAT singleplayer world, real client/server, item/input/screenshot tests; repo already has runClientGameTest suites), Mineflayer mocked units/local-vanilla integration; Hypixel rules explicitly disallow gameplay automation/macros, so testing only local fixtures. Recommended BuilderWandGameTest flat-world test with clearly labeled test double for semantics; schematic NBT loader later. Full171/748 green.
+
 ### Farm schematic research + 5-row PASS / vertical 5-column fail-closed 3/5 - 2026-12-26
 
 - Researched official Farming Council per-crop tutorials (no universal all-farm schematic) and mcbuild old two-part Timedeo pumpkin litematic; Builder Wand wiki 241 same-type connected faces, crops unsupported/buggy, undo last, Garden use unverified. Bot on local Swofty (Dirt proxy): 5-block ground row (9,100,11..15) fully PASS 5/5 real Dirt, Dirt16->11, stands7,7->6,10->6,12, IDLE held empty; vertical 5-column (12,100..104,13) built 3/5 real Dirt (counts16->13) from stands9,100,12 and11,101,12 then STOPPED no viable higher standing/reach for top faces, y103/y104 air, no false success. Improvements: flexible interior aim sampling, stand vertical search dy -4..+2, actionable executor exception reason. Still no live Builder Wand/Ruler/Garden/crops/water/tilling; full171 suites/748 tests/0 failures.
