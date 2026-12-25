@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 17 — durable parameterized playbooks + local trace optimizer core — 2026-12-25
+
+- Added `agent.memory.Playbook`, `PlaybookStore`, `agent.planner.PlaybookOptimizer`: validated schema-v1 parameterized playbook with world/profile/tool fingerprints and metrics/stop conditions, atomic local save/load/delete with corrupt/unsupported rejection, reuse validation reasons; local verified-trace optimizer keeps best run only when improved, safetyStops override, deterministic replay, repeated underperformance discard suggestion and bounded alternative/journal summary.
+- Added `PlaybookStoreTest` (4), `PlaybookOptimizerTest` (4). No live exporter/routine replay or SessionJournal write yet.
+
 ### Task 16 — ToolSelector + tree-harvest workflow policy core — 2026-12-25
 
 - Added `agent.knowledge.ToolStats`, `agent.movement.ToolSelector`, `agent.workflow.TreeHarvestWorkflow`: verified-axe logs/sec ranking, unverified fallback/stop, safe/aim/range gating, Foraging-only Throwing Axe eligibility with explicit 20-tick cooldown and no Park Enthusiast bonus, Hub/no-throw, lore-change/fallback baseline swing, verified harvest/finish and tree-disappeared/full/unsafe stops.
