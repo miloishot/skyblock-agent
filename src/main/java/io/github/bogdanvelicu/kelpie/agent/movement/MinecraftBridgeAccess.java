@@ -84,7 +84,8 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access, B
         return true;
     }
 
-    @Override public boolean prepareBlock(int ordinal) {
+    @Override public boolean prepareBlock(int ordinal) { return prepareFor(ordinal, null); }
+    private boolean prepareFor(int ordinal, String requiredBlockId) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return false;
         for (int slot = 0; slot < 9; slot++) {
@@ -92,6 +93,7 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access, B
             if (stack.isEmpty()) continue;
             String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
             if (!BridgeInventoryPolicy.isKnownSafe(id)) continue;
+            if (requiredBlockId != null && !requiredBlockId.equals(id)) continue;
             selectedSlot = slot;
             selectedItemId = id;
             countBeforePlacement = stack.getCount();
@@ -104,7 +106,9 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access, B
     }
 
     @Override public boolean alignForTarget(int ordinal, BuildPlanner.Target target) { return alignForPlacement(ordinal); }
-    @Override public boolean prepareBlock(int ordinal, BuildPlanner.Target target) { return prepareBlock(ordinal); }
+    @Override public boolean prepareBlock(int ordinal, BuildPlanner.Target target) {
+        return target != null && prepareFor(ordinal, target.blockId());
+    }
     @Override public BridgeGeometry.Placement placementFor(int ordinal, BuildPlanner.Target target) { return placementFor(ordinal); }
     @Override public boolean blockPresent(int ordinal, BuildPlanner.Target target, BridgeGeometry.Placement placement) { return blockPresent(ordinal, placement); }
 

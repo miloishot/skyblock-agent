@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 81 - generalized build Access honors target block id exactly - 2026-12-25
+
+- MinecraftBridgeAccess BuildTickExecutor overload prepareBlock(ordinal,target) now requires exact known-safe hotbar item id == target.blockId(), no silent fallback; legacy bridge prepareBlock(int) remains any-safe for auto fallback. Compiles/full 166 suites/738 tests pass; not separately live re-run; still straight-bridge-specialized geometry/standing.
+
 ### Task 80 - automatic gap fallback uses generalized BuildTickExecutor live - 2026-12-25
 
 - SkyAgentModule auto gap builder switched from BridgeTickExecutor to BuildTickExecutor over BuildPlanner targets; MinecraftBridgeAccess Access overloads used. Live registered routine manual session: gap detect7,99,16 count15 -> bridge DONE15/15 -> crossing complete9,100,32 -> Jerry menu selector allowed slot11 -> outcome COMPLETED reason=patch_notes_verified_and_closed actions5 ticks357. Still specialized straight bridge Access/dev routine; full 166 suites/738 tests/0 failures/17 skipped.
