@@ -8,5 +8,6 @@ public enum StopCode {
     MODULE_DISABLED,
     ROUTINE_FAILED,
     USER_STOPPED,
-    WORLD_CHANGED
+    WORLD_CHANGED,
+    SAFETY_GATE
 }

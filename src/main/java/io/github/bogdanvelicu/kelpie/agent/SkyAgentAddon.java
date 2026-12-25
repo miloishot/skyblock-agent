@@ -29,6 +29,7 @@ public final class SkyAgentAddon {
     private static String configWarning;
     private static SecretProvider.SecretStatus secretStatus = new SecretProvider.SecretStatus(false, false);
     private static SessionJournal journal;
+    private static SafetyCoordinator safety;
 
     private SkyAgentAddon() {
     }
@@ -83,6 +84,7 @@ public final class SkyAgentAddon {
         } catch (java.io.IOException | RuntimeException e) {
             journal = null;
         }
+        safety = new SafetyCoordinator();
         AgentSmokeDriver.initIfRequested();
     }
 
@@ -98,6 +100,11 @@ public final class SkyAgentAddon {
     /** Persistent session journal, or null if the memory directory could not be opened (never blocks startup). */
     public static SessionJournal journal() {
         return journal;
+    }
+
+    /** Atomic safety latch/actuator shared by the module and future detectors. */
+    static SafetyCoordinator safety() {
+        return safety;
     }
 
     /** Presence booleans only; never exposes key values. */

@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 21b — live SafetyCoordinator actuator wiring + smoke — 2026-12-25
+
+- Added `SkyAgentAddon.safety` / `SafetyCoordinator` game actuator; `SkyAgentModule.emergencyStop` now trips atomic `StopProtocol`, cancels owned walk/routines, releases all inputs, resets rotations, blocks controller into STOPPED (`StopCode.SAFETY_GATE` added), alerts/logs and journals incident/end via SessionJournal. Explicit re-enable resets latch. Chat pending hook is no-op (no live sender).
+- Live local flat-world smoke verified real PANIC_KEY actuator path/logs and journal seq17–24; archived under `docs/verification/skyagent-task21b-safety-live/`. Still no live detector feed/sound/screenshot/chat cancellation.
+
 ### Task 22 — offline adversarial scenario suite — 2026-12-25
 
 - Added `OfflineAdversarialScenarioTest` (6) covering close watcher/Hub false positive/check-like chat/unexpected GUI/teleport/death stops, price swap/stale/missing/disagreement deferral, missing axe/low mana/Soulflow/unlicensed capability/disabled ability, cap/malformed/timeout Jev, 30-day mood/budget month boundary, corrupt journal/playbook recovery/invalidation.

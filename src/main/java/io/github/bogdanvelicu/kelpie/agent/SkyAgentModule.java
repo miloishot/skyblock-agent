@@ -85,6 +85,8 @@ public final class SkyAgentModule extends Module {
     protected void onEnable() {
         debugWalk = null;
         activity = "Ready";
+        // Enabling after a stop is the explicit user reset for the safety latch.
+        if (SkyAgentAddon.safety() != null) SkyAgentAddon.safety().userReset();
         controller.enable();
         SessionJournal journal = SkyAgentAddon.journal();
         if (journal != null) {
@@ -163,6 +165,13 @@ public final class SkyAgentModule extends Module {
         if (controller.state() == RunState.STOPPED) {
             return;
         }
+        SafetyCoordinator safety = SkyAgentAddon.safety();
+        if (safety != null) {
+            var outcome = safety.stop(code.name(), detail, Instant.now());
+            if ("tripped".equals(outcome.reason())) ChatUtil.sendPrefixed("§cStopped: " + detail);
+            return;
+        }
+        // Defensive fallback if called before addon initialization: same release contract, no network/chat send.
         if (debugWalk != null) {
             debugWalk.cancel();
             debugWalk = null;
@@ -170,21 +179,39 @@ public final class SkyAgentModule extends Module {
         activity = "Stopped";
         PathExecutor.cancelAll(this);
         RotationManager.cancelAll(this);
-
-        // SkyAgent owns the stop. Other Kelpie modules with control are disabled so they cannot re-hold keys.
         for (Module other : ModuleManager.getModules()) {
-            if (other != this && other.isEnabled() && other.hasControl()) {
-                other.setEnabled(false);
-            }
+            if (other != this && other.isEnabled() && other.hasControl()) other.setEnabled(false);
         }
-        // Release every held key/click, including helper owners without control; next ticks cannot re-hold disabled owners.
         InputManager.releaseEverything("SkyAgent stop: " + detail);
         StopReason reason = controller.stop(code, severity, detail);
         SessionJournal journal = SkyAgentAddon.journal();
-        if (journal != null) {
-            journal.stop(Instant.now(), "Stopped: " + reason.detail(), code.name(), reason.detail());
-        }
+        if (journal != null) journal.stop(Instant.now(), "Stopped: " + reason.detail(), code.name(), reason.detail());
         ChatUtil.sendPrefixed("§cStopped: " + reason.detail());
+    }
+
+    /** Called by the safety actuator: cancel this module's owned work without recursively re-entering emergencyStop. */
+    void cancelOwnedForSafety(String reason) {
+        if (debugWalk != null) {
+            debugWalk.cancel();
+            debugWalk = null;
+        }
+        activity = "Stopping";
+        PathExecutor.cancelAll(this);
+        RotationManager.cancelAll(this);
+        InputManager.releaseAll(this);
+    }
+
+    /** Called after the safety latch is tripped: put the controller in terminal STOPPED so no automation can act. */
+    void enterSafetyStopped(String findingCode, String detail) {
+        StopCode code = SafetyCoordinator.mapStopCode(findingCode);
+        Severity severity = switch (code) {
+            case PANIC_KEY -> Severity.CRITICAL;
+            case SAFETY_GATE -> findingCode != null && (findingCode.contains("CLOSE_WATCHER") || findingCode.contains("CHECK_LIKE") || findingCode.contains("CONTROL_ANOMALY"))
+                    ? Severity.CRITICAL : Severity.WARNING;
+            default -> Severity.WARNING;
+        };
+        StopReason reason = controller.stop(code, severity, detail);
+        activity = "Stopped: " + (reason == null ? detail : reason.code());
     }
 
     private void startDebugWalk(LocalPlayer player) {
