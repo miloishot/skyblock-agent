@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 103 - live restart persisted daily cap denies second scheduled launch - 2026-12-25
+
+- Driver now logs and ends smoke wait on scheduler denial. Fresh second client after Task102 persisted runsToday1: explicit enable+arm=true; tick1 allowed=false reason=daily_run_cap armed=true; no gap/probe/routine started, agentState IDLE runsToday1; persisted file remains runsToday1. Real process-restart persistence/gate fail-closed before starter verified. Smoke programmatic enable/arm/hardcoded plan/cost0 only; no normal timer/UI/real AI budget/ledger/Garden/acceptance.
+
 ### Task 102 - live smoke gated scheduler starts registered routine end-to-end - 2026-12-25
 
 - Driver smokeLocalScheduledGap explicitly enables SkyAgentAddon.scheduleGate and arms GatedRoutineScheduler for local_gap_bridge_walk (smoke-only, UTC window, maxRuns1 $5/$10 cap, estimated0); ticks real scheduler against file-backed gate/store/starter AgentRoutineModule. Log explicit arm=true; tick1 allowed=true gate_committed_and_routine_started armed=false; gap detect -> bridge15/15 -> cross9,100,32 -> Jerry verified click -> COMPLETED actions5 ticks355. Persisted schedule-gate.json runsToday1 day2026-12-25 safetyStop false. Smoke programmatic enable/arm/hardcoded local only; no normal UI/timer/real ledger/AI cost/production routine/Garden/wand/acceptance.

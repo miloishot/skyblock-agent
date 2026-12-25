@@ -257,6 +257,12 @@ final class AgentSmokeDriver {
                                 return routines.startRoutine(id, goal, budget, 5.0);
                             });
                     if (ticks < 3 || ticks % 100 == 0) Kelpie.LOGGER.info("[SkyAgent smoke][scheduled-gap] tick={} allowed={} reason={} armed={}", ticks, sd.allowed(), sd.reason(), localScheduler.isArmed());
+                    if (!sd.allowed()) {
+                        Kelpie.LOGGER.info("[SkyAgent smoke][scheduled-gap] DENIED after restart tick={} reason={} armed={} agentState={} runsToday={}",
+                                ticks, sd.reason(), localScheduler.isArmed(), module.controller().state(), SkyAgentAddon.scheduleGate().runsToday());
+                        Screenshot.grab(mc, true);
+                        stage = 99; ticks = 0; return;
+                    }
                     ticks++; return;
                 }
                 if (LOCAL_WAIT_F9) {
