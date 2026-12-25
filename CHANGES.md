@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 28 — budget enforcer, trade planner, execution guard, direct-trade approval core — 2026-12-25
+
+- Added `agent.economy.BudgetEnforcer`, `TradePlanner`, `ExecutionGuard`, `DirectTradeApproval`: Balanced reserve/purchase/daily/loss/bad-fill gates, two-source valuation-gated Bazaar flip with explicit routes/timestamp/fees/margin, sell-existing plan, exact confirm-screen field guard, explicit user-only pending direct-trade/gift approvals. `TradeGuardTest` (4). No live feed/GUI/execution.
+
 ### Task 27 (partial) — price book, fee model and conservative valuation — 2026-12-25
 
 - Added `agent.economy.PriceBook`, `FeeModel`, `Valuation`: two-source freshness/disagreement/volume consensus with conservative bid/ask, configurable placeholder fees, after-tax margin gates; `EconomyValuationTest` (3). No live market API/feed or research service yet.
