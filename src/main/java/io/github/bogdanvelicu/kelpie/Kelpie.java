@@ -77,9 +77,10 @@ public class Kelpie implements ClientModInitializer {
             NetworkStats.onClientTick();
             ServerTickUtil.tick(); // advance the shared timer clock before modules read it
             Scheduler.tick();
-            ModuleManager.tickAll();
-            Actuation.endTick(); // rotation manager applies this tick's turn after modules requested it
-            Render3D.snapshotTick(); // capture this tick's shapes; submitted in every frame by the world render
+        ModuleManager.tickAll();
+        Actuation.endTick(); // rotation manager applies this tick's turn after modules requested it
+        io.github.bogdanvelicu.kelpie.agent.build.BuildDebugRenderer.tick();
+        Render3D.snapshotTick(); // capture this tick's shapes; submitted in every frame by the world render
             KeybindManager.tick();
             io.github.bogdanvelicu.kelpie.util.client.ActionRecorder.tick();
             io.github.bogdanvelicu.kelpie.util.client.WaypointRun.tick();

@@ -9,6 +9,9 @@ import io.github.bogdanvelicu.kelpie.agent.movement.BridgeGeometry;
 import io.github.bogdanvelicu.kelpie.agent.movement.BridgePlanner;
 import io.github.bogdanvelicu.kelpie.agent.movement.BridgeTickExecutor;
 import io.github.bogdanvelicu.kelpie.agent.movement.MinecraftBridgeAccess;
+import io.github.bogdanvelicu.kelpie.agent.build.BuildDebugModel;
+import io.github.bogdanvelicu.kelpie.agent.build.BuildDebugRenderer;
+import io.github.bogdanvelicu.kelpie.agent.build.BuildPlanner;
 import io.github.bogdanvelicu.kelpie.config.KeybindManager;
 import io.github.bogdanvelicu.kelpie.module.ModuleManager;
 import io.github.bogdanvelicu.kelpie.util.input.InputManager;
@@ -27,6 +30,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.BlockPos;
 import java.time.Instant;
+import java.util.List;
 
 /**
  * Development-only live smoke driver for Task 4. Runs only with {@code -Dskyagent.smoke=true} and after joining a
@@ -341,6 +345,9 @@ final class AgentSmokeDriver {
                     Kelpie.LOGGER.info("[SkyAgent smoke][local-bridge] probe started; coords={} yaw={} pitch={} hotbar0='{}'", mc.player.blockPosition().toShortString(), mc.player.getYRot(), mc.player.getXRot(), mc.player.getInventory().getItem(0).getHoverName().getString());
                 }
                 BridgeTickExecutor.Progress p = bridgeProbe.tick();
+                BuildDebugRenderer.publish(BuildDebugModel.snapshot(
+                        BuildPlanner.plan(List.of(new BuildPlanner.Target(7, 99, 16, "minecraft:dirt", 0)), 4),
+                        p.placedBlocks(), 0, true, p.phase(), p.reason()));
                 if (ticks % 5 == 0 || p.status() != BridgeTickExecutor.Status.RUNNING) Kelpie.LOGGER.info("[SkyAgent smoke][local-bridge] status={} placed={}/{} phase={} reason={} coords={} held='{}'", p.status(), p.placedBlocks(), p.requiredBlocks(), p.phase(), p.reason(), mc.player.blockPosition().toShortString(), InputManager.heldSummary());
                 if (p.status() != BridgeTickExecutor.Status.RUNNING) {
                     logRecon(mc, "bridge-probe-ended");

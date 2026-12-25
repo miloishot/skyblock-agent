@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 55 — Fabric world-space ghost overlay renderer — 2026-12-25
+
+- Added `agent.build.BuildDebugRenderer` using existing Render3D.blockBox/line/text, hooked from Kelpie tick before Render3D.snapshotTick; bridge dev probe publishes dirt target ghost each tick with phase/reason. Compiles/full tests pass; no live overlay screenshot/HUD painting/toggle yet.
+
 ### Task 54 — pure build debug ghost/HUD snapshot model — 2026-12-25
 
 - Added `agent.build.BuildDebugModel`: per-target ghost states/colors, next valid target highlight, HUD lines with total/completed/rejected/overlay/phase/reason and explicit ghosts-are-not-real warning. `BuildDebugModelTest` (2). No actual world renderer/HUD/toggle yet.
