@@ -52,6 +52,7 @@ final class AgentSmokeDriver {
     private static final boolean LOCAL_BRIDGE_PROBE = Boolean.getBoolean("skyagent.smokeLocalBridgeOneBlock");
     private static BridgeTickExecutor bridgeProbe;
     private static final boolean LOCAL_AUTO_GAP_WALK = Boolean.getBoolean("skyagent.smokeLocalAutoGapWalk");
+    private static final boolean LOCAL_AUTO_GAP_DETECT = Boolean.getBoolean("skyagent.smokeLocalAutoGapDetect");
     private static boolean edgeAligned;
     private static boolean bridgeGhostShot;
     private static boolean localNpcClicked;
@@ -130,7 +131,8 @@ final class AgentSmokeDriver {
                             Screenshot.grab(mc, true);
                             if (LOCAL_JERRY_PROBE) logTerrainColumns(mc);
                             module.setEnabled(true);
-                            boolean started = LOCAL_AUTO_GAP_WALK ? module.startAutoGapBridgeWalkForSmoke(new BlockPos(9, 100, 32), new BlockPos(7, 99, 16), 15, 0, 1)
+                            boolean started = LOCAL_AUTO_GAP_DETECT ? module.startAutoGapBridgeWalkForSmoke(new BlockPos(9, 100, 32))
+                                    : LOCAL_AUTO_GAP_WALK ? module.startAutoGapBridgeWalkForSmoke(new BlockPos(9, 100, 32), new BlockPos(7, 99, 16), 15, 0, 1)
                                     : LOCAL_BRIDGE_PROBE ? module.startWalkToForSmoke(new BlockPos(7, 100, 15))
                                     : LOCAL_JERRY_PROBE ? module.startWalkToForSmoke(new BlockPos(9, 100, 12)) : module.startDebugWalkForSmoke();
                             Kelpie.LOGGER.info("[SkyAgent smoke][local-trial] module enabled; local action start={} jerryProbe={} state={} coords={} yaw={}",
@@ -215,13 +217,13 @@ final class AgentSmokeDriver {
                     Kelpie.LOGGER.info("[SkyAgent smoke] walking screenshot requested; state={} held='{}'",
                             module.controller().state(), InputManager.heldSummary());
                 }
-                if (module.controller().state() != RunState.RUNNING || (ticks >= WALK_TIMEOUT_TICKS && !LOCAL_AUTO_GAP_WALK)) {
+                if (module.controller().state() != RunState.RUNNING || (ticks >= WALK_TIMEOUT_TICKS && !LOCAL_AUTO_GAP_WALK && !LOCAL_AUTO_GAP_DETECT)) {
                     Kelpie.LOGGER.info("[SkyAgent smoke] debug walk ended; state={} reason={} held='{}'",
                             module.controller().state(), module.controller().lastStop(), InputManager.heldSummary());
                     if (LOCAL_BRIDGE_PROBE && module.controller().state() == RunState.IDLE) {
                         stage = 30; ticks = 0; ticks++; return;
                     }
-                    if (LOCAL_AUTO_GAP_WALK && module.controller().state() == RunState.IDLE) {
+                    if ((LOCAL_AUTO_GAP_WALK || LOCAL_AUTO_GAP_DETECT) && module.controller().state() == RunState.IDLE) {
                         logRecon(mc, "auto-gap-walk-arrived");
                         Screenshot.grab(mc, true);
                         stage = 99; ticks = 0; ticks++; return;

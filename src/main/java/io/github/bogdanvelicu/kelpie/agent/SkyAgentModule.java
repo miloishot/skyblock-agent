@@ -314,6 +314,38 @@ public final class SkyAgentModule extends Module {
         return true;
     }
 
+    /**
+     * Dev gap detection: scan the dominant cardinal axis toward target for one contiguous missing-ground void
+     * (solid -> gap -> solid, 1..24 columns) at the player's feet level, then use the staged automatic gap walk.
+     */
+    boolean startAutoGapBridgeWalkForSmoke(BlockPos target) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        Minecraft mc = Minecraft.getInstance();
+        if (player == null || mc.level == null || target == null || controller.state() != RunState.IDLE || debugWalk != null || autoGapBridge != null) return false;
+        BlockPos start = player.blockPosition();
+        int dx = target.getX() - start.getX(), dz = target.getZ() - start.getZ();
+        int stepX = 0, stepZ = 0;
+        if (Math.abs(dz) >= Math.abs(dx) && dz != 0) stepZ = dz > 0 ? 1 : -1;
+        else if (dx != 0) stepX = dx > 0 ? 1 : -1;
+        else return false;
+        int first = -1, gap = 0;
+        for (int k = 1; k <= 48; k++) {
+            BlockPos feet = start.offset(stepX * k, 0, stepZ * k);
+            var below = mc.level.getBlockState(feet.below());
+            var atFeet = mc.level.getBlockState(feet);
+            // Short grass/ferns are non-solid passable plants, not a missing floor; only solid collision blocks matter.
+            boolean ground = below.isSolid() && !atFeet.isSolid();
+            if (!ground) {
+                if (first < 0) first = k;
+                gap++;
+            } else if (first >= 0) break;
+        }
+        if (first < 0 || gap < 1 || gap > 24) return false;
+        BlockPos firstTarget = start.offset(stepX * first, 0, stepZ * first).below();
+        Kelpie.LOGGER.info("[SkyAgent gap-fallback] detected contiguous gap: firstTarget={} count={} step=({},{})", firstTarget.toShortString(), gap, stepX, stepZ);
+        return startAutoGapBridgeWalkForSmoke(target, firstTarget, gap, stepX, stepZ);
+    }
+
     private void tickDebugWalk() {
         PathExecutor walk = debugWalk;
         if (walk == null || !walk.isDone()) {

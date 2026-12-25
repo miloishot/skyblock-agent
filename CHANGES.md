@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 67 - automatic terrain gap detection -> bridge -> cross target PASS - 2026-12-25
+
+- SkyAgentModule.startAutoGapBridgeWalkForSmoke(target) scans real level along dominant cardinal axis, ignores non-solid plants, finds contiguous missing-floor gap 1..24, then automatic edge approach/bridge/cross. Live local Swofty detected firstTarget7,99,16 count15 step+Z, placed 15/15, crossed to 9,100,32 IDLE held=''. Scoped dev fallback; no general arbitrary route/garden/wand/onboarding acceptance yet.
+
 ### Task 66 - module-owned automatic gap fallback walk PASS - 2026-12-25
 
 - SkyAgentModule.startAutoGapBridgeWalkForSmoke orchestrates normal PathExecutor to edge -> automatic 15-block bridge (BridgeTickExecutor/MinecraftBridgeAccess) -> retry/cross target. Live local Swofty log: edge reached, bridge DONE 15/15, crossing complete target reached 9,100,32 IDLE held=''. Fixed ordinal0 alignment direction (sneak forward initial overhang, BACK stable camera later). Scoped dev helper not general global PathExecutor unreachable auto-detection/Garden/wand yet.
