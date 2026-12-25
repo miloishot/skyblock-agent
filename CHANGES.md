@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 68 - full auto gap detect -> 15 bridge -> cross -> Jerry Assistant -> Patch Notes -> close PASS (dev demo) - 2026-12-25
+
+- Driver flag autoGapDetect now continues after module auto walk arrival into dev helper Jerry interact/slot11 Patch Notes click/close. Live local Swofty chain all steps passed; still helper-triggered UI, scoped module gap fallback, not real OnboardingRoutine/acceptance.
+
 ### Task 67 - automatic terrain gap detection -> bridge -> cross target PASS - 2026-12-25
 
 - SkyAgentModule.startAutoGapBridgeWalkForSmoke(target) scans real level along dominant cardinal axis, ignores non-solid plants, finds contiguous missing-floor gap 1..24, then automatic edge approach/bridge/cross. Live local Swofty detected firstTarget7,99,16 count15 step+Z, placed 15/15, crossed to 9,100,32 IDLE held=''. Scoped dev fallback; no general arbitrary route/garden/wand/onboarding acceptance yet.

@@ -226,6 +226,10 @@ final class AgentSmokeDriver {
                     if ((LOCAL_AUTO_GAP_WALK || LOCAL_AUTO_GAP_DETECT) && module.controller().state() == RunState.IDLE) {
                         logRecon(mc, "auto-gap-walk-arrived");
                         Screenshot.grab(mc, true);
+                        if (mc.player != null && mc.player.blockPosition().getZ() >= 31) {
+                            interactWithLocalEntity(mc, new Vec3(9.5, 100, 33.5), "jerry-after-auto-gap");
+                            stage = 32; ticks = 0; return;
+                        }
                         stage = 99; ticks = 0; ticks++; return;
                     }
                     if (LOCAL_JERRY_PROBE && module.controller().state() == RunState.IDLE) {
