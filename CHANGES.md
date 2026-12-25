@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 18 — async AI transport, typed clients, pricing and spend ledger (mock core) — 2026-12-25
+
+- Added `agent.ai.AiException`, `AiTransport` (JDK HttpClient bounded daemon executor/timeouts/no redirects/response cap/one retry for 429 or idempotent 5xx), `PricingTable`, atomic combined-provider `SpendLedger` (preflight cap/record actual/month rollover/corrupt fail-closed), `JevClient` (pinned jev-1.16.0, typed parse, cache), `DeepSeekClient` (fixed endpoint, short max tokens/no tools).
+- Added `AiTransportTest` (3), `AiClientsAndLedgerTest` (4). No live API call made; orchestrator/UI scheduling and live pricing/header verification remain.
+
 ### Task 17 — durable parameterized playbooks + local trace optimizer core — 2026-12-25
 
 - Added `agent.memory.Playbook`, `PlaybookStore`, `agent.planner.PlaybookOptimizer`: validated schema-v1 parameterized playbook with world/profile/tool fingerprints and metrics/stop conditions, atomic local save/load/delete with corrupt/unsupported rejection, reuse validation reasons; local verified-trace optimizer keeps best run only when improved, safetyStops override, deterministic replay, repeated underperformance discard suggestion and bounded alternative/journal summary.
