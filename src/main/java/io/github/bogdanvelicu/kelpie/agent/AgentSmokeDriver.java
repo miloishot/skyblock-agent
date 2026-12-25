@@ -113,7 +113,7 @@ final class AgentSmokeDriver {
                             Screenshot.grab(mc, true);
                             if (LOCAL_JERRY_PROBE) logTerrainColumns(mc);
                             module.setEnabled(true);
-                            boolean started = LOCAL_JERRY_PROBE ? module.startWalkToForSmoke(new BlockPos(9, 100, 32)) : module.startDebugWalkForSmoke();
+                            boolean started = LOCAL_JERRY_PROBE ? module.startWalkToForSmoke(new BlockPos(9, 100, 12)) : module.startDebugWalkForSmoke();
                             Kelpie.LOGGER.info("[SkyAgent smoke][local-trial] module enabled; local action start={} jerryProbe={} state={} coords={} yaw={}",
                                     started, LOCAL_JERRY_PROBE, module.controller().state(), mc.player.blockPosition().toShortString(), mc.player.getYRot());
                             stage = 4;
@@ -288,7 +288,7 @@ final class AgentSmokeDriver {
                 if (ticks >= SETTLE_TICKS) {
                     logRecon(mc, "jerry-walk-arrived");
                     Screenshot.grab(mc, true);
-                    interactWithLocalEntity(mc, new Vec3(9.5, 100, 33.5), "jerry");
+                    interactWithLocalEntity(mc, new Vec3(9.5, 100, 12.5), "jerry");
                     stage = 21;
                     ticks = 0;
                 }
