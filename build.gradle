@@ -67,6 +67,9 @@ if (project.hasProperty('smokeLocalJerryProbe')) {
 if (project.hasProperty('smokeLocalBridgeOneBlock')) {
     jvmArguments.add("-Dskyagent.smokeLocalBridgeOneBlock=${project.property('smokeLocalBridgeOneBlock')}")
 }
+if (project.hasProperty('smokeLocalAutoGapWalk')) {
+    jvmArguments.add("-Dskyagent.smokeLocalAutoGapWalk=${project.property('smokeLocalAutoGapWalk')}")
+}
         }
     }
 }

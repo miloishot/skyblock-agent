@@ -19,6 +19,10 @@ import io.github.bogdanvelicu.kelpie.util.hud.HudComponent;
 import io.github.bogdanvelicu.kelpie.util.input.InputManager;
 import io.github.bogdanvelicu.kelpie.util.path.Goal;
 import io.github.bogdanvelicu.kelpie.util.path.PathExecutor;
+import io.github.bogdanvelicu.kelpie.Kelpie;
+import io.github.bogdanvelicu.kelpie.agent.movement.BridgeTickExecutor;
+import io.github.bogdanvelicu.kelpie.agent.movement.MinecraftBridgeAccess;
+import io.github.bogdanvelicu.kelpie.agent.movement.BridgePlanner;
 import io.github.bogdanvelicu.kelpie.util.rotation.RotationManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -58,6 +62,11 @@ public final class SkyAgentModule extends Module {
 
     private final AgentController controller = new AgentController();
     private PathExecutor debugWalk;
+    private BridgeTickExecutor autoGapBridge;
+    private BlockPos autoGapFinalTarget;
+    private BlockPos autoGapFirst;
+    private int autoGapCount, autoGapStepX, autoGapStepZ;
+    private int autoGapStage;
     private String activity = "Ready";
 
     public SkyAgentModule() {
@@ -84,6 +93,8 @@ public final class SkyAgentModule extends Module {
     @Override
     protected void onEnable() {
         debugWalk = null;
+        autoGapBridge = null;
+        autoGapStage = 0;
         activity = "Ready";
         // Enabling after a stop is the explicit user reset for the safety latch.
         if (SkyAgentAddon.safety() != null) SkyAgentAddon.safety().userReset();
@@ -141,6 +152,20 @@ public final class SkyAgentModule extends Module {
         if (debugWalk != null) {
             tickDebugWalk();
         }
+        if (autoGapBridge != null) {
+            BridgeTickExecutor.Progress p = autoGapBridge.tick();
+            if (p.status() == BridgeTickExecutor.Status.DONE) {
+                Kelpie.LOGGER.info("[SkyAgent gap-fallback] bridge DONE placed={}/{}; starting PathExecutor crossing to {}",
+                        p.placedBlocks(), p.requiredBlocks(), autoGapFinalTarget.toShortString());
+                autoGapBridge = null;
+                autoGapStage = 3;
+                debugWalk = PathExecutor.walkTo(this, Goal.block(autoGapFinalTarget)).sprint(false);
+            } else if (p.status() == BridgeTickExecutor.Status.STOPPED) {
+                String why = p.reason();
+                autoGapBridge = null;
+                emergencyStop(StopCode.ROUTINE_FAILED, Severity.WARNING, "gap bridge failed: " + why);
+            }
+        }
     }
 
     /** Called by the screen-scoped panic handler. */
@@ -195,7 +220,9 @@ public final class SkyAgentModule extends Module {
         if (debugWalk != null) {
             debugWalk.cancel();
             debugWalk = null;
-        }
+        } 
+        autoGapBridge = null;
+        autoGapStage = 0;
         activity = "Stopping";
         PathExecutor.cancelAll(this);
         RotationManager.cancelAll(this);
@@ -265,6 +292,28 @@ public final class SkyAgentModule extends Module {
         return false;
     }
 
+    /**
+     * Automatic staging for a straight unreachable gap: normal PathExecutor walks to the edge, module-owned bridge
+     * builder (smooth aim + real block/consumption verification) crosses the planned targets, then PathExecutor retries
+     * the original target across the placed bridge. Bounded dev path; failure latches STOPPED.
+     */
+    boolean startAutoGapBridgeWalkForSmoke(BlockPos target, BlockPos firstBridgeTarget, int count, int stepX, int stepZ) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || target == null || firstBridgeTarget == null || count < 1
+                || controller.state() != RunState.IDLE || debugWalk != null || autoGapBridge != null) return false;
+        if (!(controller.beginScan() && controller.beginPlanning() && controller.beginRunning())) return false;
+        autoGapFinalTarget = target;
+        autoGapFirst = firstBridgeTarget;
+        autoGapCount = count; autoGapStepX = stepX; autoGapStepZ = stepZ;
+        autoGapStage = 1;
+        BlockPos edge = new BlockPos(firstBridgeTarget.getX(), firstBridgeTarget.getY() + 1, firstBridgeTarget.getZ() - stepZ);
+        activity = "Gap walk: approaching bridge edge " + edge.toShortString();
+        debugWalk = PathExecutor.walkTo(this, Goal.block(edge)).sprint(false);
+        SessionJournal journal = SkyAgentAddon.journal();
+        if (journal != null) journal.goal(Instant.now(), "auto_gap_walk:" + target.toShortString(), true, "dev gap fallback: approach edge");
+        return true;
+    }
+
     private void tickDebugWalk() {
         PathExecutor walk = debugWalk;
         if (walk == null || !walk.isDone()) {
@@ -272,6 +321,23 @@ public final class SkyAgentModule extends Module {
         }
         debugWalk = null;
         if (walk.hasArrived()) {
+            if (autoGapStage == 1) {
+                autoGapStage = 2;
+                activity = "Building " + autoGapCount + "-block bridge";
+                autoGapBridge = new BridgeTickExecutor(new BridgePlanner.Plan(BridgePlanner.Status.BRIDGE, autoGapCount, autoGapCount, "auto_gap_fallback"),
+                        new MinecraftBridgeAccess(this, autoGapFirst.getX(), autoGapFirst.getY(), autoGapFirst.getZ(), autoGapStepX, autoGapStepZ), 120);
+                Kelpie.LOGGER.info("[SkyAgent gap-fallback] edge reached; starting {}-block bridge at {}", autoGapCount, autoGapFirst.toShortString());
+                return;
+            }
+            if (autoGapStage == 3) {
+                autoGapStage = 0;
+                activity = "Ready";
+                controller.complete("Gap bridged and target reached");
+                Kelpie.LOGGER.info("[SkyAgent gap-fallback] crossing complete; target reached {}", autoGapFinalTarget.toShortString());
+                SessionJournal journal = SkyAgentAddon.journal();
+                if (journal != null) journal.action(Instant.now(), "Gap bridged and target reached", java.util.Map.of("outcome", "ARRIVED"));
+                return;
+            }
             activity = "Ready";
             controller.complete("Debug walk arrived");
             SessionJournal journal = SkyAgentAddon.journal();

@@ -64,12 +64,18 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
         if (mc.player.getY() < ty + 0.5) throw new IllegalStateException("player fell during bridge alignment");
         // Current dev multi-block direction is +Z; face the bridge direction and sneak to edge overhang.
         if (stepZ == 1) {
-            if (mc.player.getZ() >= tz + 0.15) { InputManager.release(owner, InputKey.BACK); return true; }
+            if (mc.player.getZ() >= tz + 0.15) { InputManager.release(owner, InputKey.BACK); InputManager.release(owner, InputKey.FORWARD); return true; }
             if (alignOrdinal != ordinal) { alignOrdinal = ordinal; alignAimSent = false; }
             InputManager.hold(owner, InputKey.SNEAK);
-            // Shift-bridge style: keep facing back at the last placed block face and backpedal toward the next edge.
-            // Relative eye-to-face offset is identical each block, so camera yaw/pitch stays stable, no per-block turn.
             alignAimSent = true;
+            if (ordinal == 0) {
+                // Initial approach: PathExecutor arrived at the edge facing the bridge direction. Sneak forward to
+                // the first overhang; aimAt will then turn back toward the support face before placing.
+                InputManager.hold(owner, InputKey.FORWARD, 1);
+                return false;
+            }
+            // Shift-bridge style: facing back at last placed block face, backpedal toward the next edge. Relative
+            // eye-to-face offset is identical each block, so camera yaw/pitch stays stable, no per-block turn.
             InputManager.hold(owner, InputKey.BACK, 1);
             return false;
         }

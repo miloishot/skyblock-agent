@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 66 - module-owned automatic gap fallback walk PASS - 2026-12-25
+
+- SkyAgentModule.startAutoGapBridgeWalkForSmoke orchestrates normal PathExecutor to edge -> automatic 15-block bridge (BridgeTickExecutor/MinecraftBridgeAccess) -> retry/cross target. Live local Swofty log: edge reached, bridge DONE 15/15, crossing complete target reached 9,100,32 IDLE held=''. Fixed ordinal0 alignment direction (sneak forward initial overhang, BACK stable camera later). Scoped dev helper not general global PathExecutor unreachable auto-detection/Garden/wand yet.
+
 ### Task 65 - verified real Jerry menu click opens Patch Notes GUI - 2026-12-25
 
 - Dev probe after bridge+cross opens Jerry Assistant; clicks verified slot11 Patch Notes via handleContainerInput PICKUP; observed ContainerScreen title Patch Notes and changed menu items; closed IDLE held=''. Safe only; helper click not production onboarding adapter/acceptance.
