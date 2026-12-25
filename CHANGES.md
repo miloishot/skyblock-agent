@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 15 — local TaskCompiler + coverage-route synthesizer pure core — 2026-12-25
+
+- Added `agent.planner.GatherResourceActivity`, `GatherTreeResourceActivity`, `TaskCompiler` and `agent.world.RoutePlan`, `CoverageRouteSynthesizer`: verified tree template mapping (unknown rejected), deterministic beam width32 route selection over safe TreeResources with travel/service/budget/target/max stops, replan after vanished nodes, regrowth retry, unsafe exclusion, explanation and naive-nearest comparison.
+- Added `TaskCompilerTest` (3), `CoverageRouteSynthesizerTest` (4). No live routine/PathExecutor consumption or measured tick costs yet.
+
 ### Task 14 — surveyor/resource map/tree grouper pure core — 2026-12-25
 
 - Added `agent.world.ResourceNode`, `SurveyBudget`, `ResourceMap`, `Surveyor`, `TreeGrouper`: observed-only nodes, nearest-first budgeted chunk snapshot polling with pause/resume/no-rescan, client patch, chunk unload and WorldScope fingerprint invalidation, safe target filters; connected log grouping with trunk/work positions, tiny-pile/hazard/contested/inaccessible flags and deterministic TreeResource output.
