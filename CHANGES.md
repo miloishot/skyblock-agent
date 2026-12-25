@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 74 - three consecutive local routine sessions COMPLETED (local stability only) - 2026-12-25
+
+- Ran 3 consecutive fresh dev-client local Swofty sessions manually starting smoke LocalGapBridgeWalkRoutine (not KEEP_OPEN). All exit0; each gap detect -> bridge15/15 -> cross9,100,32 -> Jerry interact -> selector allowed slot11 Patch Notes -> close verified; outcomes COMPLETED reason=patch_notes_verified_and_closed actions=5 ticks355/357/357. Logs task74-run1/2/3. Still smoke local demo/hardcoded coords/no AI/chat/user-present fresh Hypixel profile: NOT formal onboarding acceptance (0/3).
+
 ### Task 73 - registered routine owns full local gap bridge cross Jerry PatchNotes verified close - 2026-12-25
 
 - Extended smoke-only LocalGapBridgeWalkRoutine phases after arrival: MinecraftNpcAccess.interactNearest Jerry -> wait Jerry Assistant -> MinecraftMenuAccess click verified PatchNotes -> wait Patch Notes -> close -> verify closed/IDLE/target/no held. Live outcome COMPLETED reason=patch_notes_verified_and_closed actions=5 ticks=353. Added MinecraftNpcAccess bounded target interaction. Still dev-only hardcoded local Swofty chain, not general onboarding fresh-profile acceptance 0/3; no Garden/wand/live AI/economy.
