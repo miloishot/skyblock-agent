@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 48 — generalized build planner core + solver-backed bridge access — 2026-12-25
+
+- Added `agent.build.BuildPlanner`: general blueprint Target, duplicate/limit validation, deterministic layer→bottom-up→x→z ordering, per-block demand and missing-from-inventory calculation; `BuildPlannerTest` (2).
+- Wired `MinecraftBridgeAccess` to `BridgePlacementSolver` with real ClientLevel block-state/AABB/ClipContext probe and vanilla `MultiPlayerGameMode.useItemOn(BlockHitResult)`; direct aim from solved hit point. Compiles/full tests pass; live solver-backed placement not yet run. Test UI roughness accepted for now; cleaner UI later.
+
 ### Task 46 — placement-face solver core + local background-mode flag — 2026-12-25
 
 - Added `agent.movement.BridgePlacementSolver`: enumerate six support faces, exact face-centre hit points, replaceable target/entity collision check, reach<=8 and clear-ray probe; nearest valid face/fallback; `BridgePlacementSolverTest` (3).
