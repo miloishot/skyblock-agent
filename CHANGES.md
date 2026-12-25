@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 77 - Builder Wand/Ruler capability/mode policy pure core - 2026-12-25
+
+- Added agent.build.BuildingToolPolicy exact title+ability lore identification for Builder Wand/Ruler and conservative modeFor: right-click build modes allowed; Ruler collect (sneak-right-click) and storage (left-click) only when collectionAndStorageApproved true (default false); unknown/near-match tools NONE. BuildingToolPolicyTest (2). No live lore/storage/use/wand execution yet; full 165 suites/735 tests/0 failures/17 skipped.
+
 ### Task 76 - smoke-local F9 manual routine key entry - 2026-12-25
 
 - Registered SkyAgent Local Smoke Routine F9 only under skyagent.smoke; SkyAgentModule consumes click, enables AgentRoutineModule, manually starts LocalGapBridgeWalkRoutine via public ID/GOAL constants. Compiles; F9 not physically tested; no normal key/production routine/acceptance change.
