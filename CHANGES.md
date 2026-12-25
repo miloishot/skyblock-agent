@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 73 - registered routine owns full local gap bridge cross Jerry PatchNotes verified close - 2026-12-25
+
+- Extended smoke-only LocalGapBridgeWalkRoutine phases after arrival: MinecraftNpcAccess.interactNearest Jerry -> wait Jerry Assistant -> MinecraftMenuAccess click verified PatchNotes -> wait Patch Notes -> close -> verify closed/IDLE/target/no held. Live outcome COMPLETED reason=patch_notes_verified_and_closed actions=5 ticks=353. Added MinecraftNpcAccess bounded target interaction. Still dev-only hardcoded local Swofty chain, not general onboarding fresh-profile acceptance 0/3; no Garden/wand/live AI/economy.
+
 ### Task 72 - registered AgentRoutineModule manual local gap walk routine PASS - 2026-12-25
 
 - Registered AgentRoutineModule in ModuleRegistry under skyagent.smoke; added dev-only LocalGapBridgeWalkRoutine (manual start only) delegating to SkyAgentModule auto gap fallback and verifying IDLE/target/no held inputs. Live log started=true Running local_gap_bridge_walk -> bridge15/15 -> crossed9,100,32 -> outcome state=COMPLETED actions=1 ticks=349. RoutineModule onOutcome logs outcome. Dev-only, not general onboarding/Garden/wand; acceptance 0/3.
