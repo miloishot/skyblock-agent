@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 9 — append-only journal + profile continuity — 2026-12-25
+
+- Added `agent.memory.EventCodec`, `JournalStore`, `Compactor`, `ProfileState`, `SessionRecord`, `GoalMemory`: checksummed schema-v1 JSONL events, secret/player-key redaction, legacy-v0 migration, crash/corrupt-tail recovery with preserved backup, atomic daily journals/profile/snapshot compaction, last-N query.
+- Added `JournalStoreTest` (6): append/replay/restart, corrupt tail, checksum tamper, Asia/Singapore boundaries/idempotent compaction, secret scan, v0 migration. No production game caller yet; future path `.mcprofile/config/skyagent/memory/`.
+
 ### Task 8 — capability registry / resource model / bridge (pure core) — 2026-12-25
 
 - Added bundled `assets/skyagent/movement_capabilities.json` (12 abilities; high-risk/new default disabled) with `CapabilityRegistry` validation, `ResourceModel` health/mana/Soulflow/cooldown checks and `CapabilityBridge` checks + filtering of exact existing `TravelAbility.of(TeleportItem)` implementations.
