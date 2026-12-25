@@ -158,6 +158,15 @@ final class AgentSmokeDriver {
                             return;
                         }
                         module.setEnabled(true);
+                        List<String> hotbarNames = new ArrayList<>();
+                        for (int hb = 0; hb < 9; hb++) {
+                            ItemStack hs = mc.player.getInventory().getItem(hb);
+                            if (hs.isEmpty()) { hotbarNames.add(hb + ":<empty>"); continue; }
+                            List<String> tips = hs.getTooltipLines(net.minecraft.world.item.Item.TooltipContext.of(mc.level), mc.player,
+                                    net.minecraft.world.item.TooltipFlag.Default.NORMAL).stream().map(net.minecraft.network.chat.Component::getString).toList();
+                            hotbarNames.add(hb + ":" + hs.getHoverName().getString() + " x" + hs.getCount() + " tips=" + tips);
+                        }
+                        Kelpie.LOGGER.info("[SkyAgent smoke][local-trial] hotbar={}", hotbarNames);
                             boolean started = LOCAL_ROW_BUILD ? startLocalRowBuild(mc, module)
                                     : LOCAL_COLUMN_BUILD ? startLocalColumnBuild(mc, module)
                                     : LOCAL_GENERAL_L_BUILD ? startLocalGeneralLBuild(mc, module)

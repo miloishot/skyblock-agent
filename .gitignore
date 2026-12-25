@@ -1,7 +1,8 @@
 # Build output (root and per-version Stonecutter nodes)
 .gradle/
-build/
-**/build/
+/build/
+# Generated build output only; do not ignore Java packages named `build` under src/.
+versions/*/build/
 **/.gradle/
 run/
 *.class
