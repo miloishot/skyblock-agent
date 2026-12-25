@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 86 - local oak trunk 5 logs broken sequentially live (dev primitive) - 2026-12-25
+
+- Dev log probe continues up observed Oak Log trunk column (4,100..104,10): each smooth aim onTarget + real ATTACK; all 5 blocks observed Air, ticks139 first then 70/70/106; final IDLE targetAir=true held=''. Multi-log tree primitive only: no drop/inventory/XP/tool/workflow/routine integration, hardcoded dev target; no Garden/onboarding acceptance.
+
 ### Task 85 - first real local tree-foraging log break PASS (dev primitive) - 2026-12-25
 
 - Added dev-only startLocalLogProbeForSmoke/tick: smooth RotationManager lookAt oak log (4,100,10), onTarget gate, real InputKey.ATTACK hold; log remains Oak Log then observed Air at139 ticks; complete IDLE and releaseAll held=''. Log task85. Tree primitive only: no drop/inventory verification, no ToolSelector/TreeHarvestWorkflow integration, no routine registration; full 167 suites/740 tests/0 failures/17 skipped.

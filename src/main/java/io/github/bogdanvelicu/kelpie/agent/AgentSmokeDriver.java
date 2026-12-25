@@ -63,6 +63,7 @@ final class AgentSmokeDriver {
     private static final boolean LOCAL_BREAK_LOG = Boolean.getBoolean("skyagent.smokeLocalBreakLog");
     private static boolean edgeAligned;
     private static boolean bridgeGhostShot;
+    private static int localLogsBroken;
     private static boolean localNpcClicked;
     private static int stage;
     private static int ticks;
@@ -448,6 +449,18 @@ final class AgentSmokeDriver {
                     Kelpie.LOGGER.info("[SkyAgent smoke][local-log] tick={} state={} targetBlock={} coords={} held='{}'",
                             ticks, module.controller().state(), mc.level.getBlockState(new BlockPos(4,100,10)).getBlock().getName().getString(),
                             mc.player.blockPosition().toShortString(), InputManager.heldSummary());
+                }
+                if (module.controller().state() == RunState.IDLE && mc.player != null) {
+                    int nextY = 101 + localLogsBroken;
+                    BlockPos next = new BlockPos(4, nextY, 10);
+                    String nextName = mc.level.getBlockState(next).getBlock().getName().getString().toLowerCase(java.util.Locale.ROOT);
+                    if (localLogsBroken < 5 && nextName.contains("log")) {
+                        localLogsBroken++;
+                        boolean again = module.startLocalLogProbeForSmoke(next);
+                        Kelpie.LOGGER.info("[SkyAgent smoke][local-log] trunk log {} target={} name={} restart={}", localLogsBroken, next.toShortString(), nextName, again);
+                        ticks = 0;
+                        return;
+                    }
                 }
                 if (module.controller().state() != RunState.RUNNING || ticks > 220) {
                     Kelpie.LOGGER.info("[SkyAgent smoke][local-log] ended state={} reason={} targetAir={} held='{}'",
