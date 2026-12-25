@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 62 - agent-built bridge crossed by normal PathExecutor PASS - 2026-12-25
+
+- Dev driver after 15/15 shift bridge starts module.startWalkToForSmoke((9,100,32)); live log crossing ticks camera yaw/pitch smooth from back-down to far platform, held BACK/RIGHT, ends IDLE held='' at coords9,100,32. Proves newly placed bridge is real navigable terrain. Still driver-triggered, not automatic gap fallback/general Garden build; onboarding 0/3.
+
 ### Task 61 - stable-camera shift-style full bridge PASS - 2026-12-25
 
 - Reworked MinecraftBridgeAccess backpedal: after aim keep back-facing camera, sneak+BACK one tick to next overhang via alignForPlacement; requestStep BACK, standing releases BACK. Slide face hit point laterally to player eye column within face bounds so yaw stays bridge-axis and no drift. Live local Swofty: 15/15 Dirt placed z16..30, counts 16->1, held BACK+SNEAK during run, final DONE held SNEAK. Screenshot archived. Dev probe only; no PathExecutor fallback/general build/Garden/wand yet.

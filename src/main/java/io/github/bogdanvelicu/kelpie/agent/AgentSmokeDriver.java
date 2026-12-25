@@ -361,7 +361,32 @@ final class AgentSmokeDriver {
                     Screenshot.grab(mc, true);
                     InputManager.releaseAll(module);
                     bridgeProbe = null;
+                    if (p.status() == BridgeTickExecutor.Status.DONE && p.placedBlocks() >= 15) {
+                        boolean crossStarted = module.startWalkToForSmoke(new BlockPos(9, 100, 32));
+                        Kelpie.LOGGER.info("[SkyAgent smoke][local-bridge] crossing completed bridge via PathExecutor start={} state={} coords={}",
+                                crossStarted, module.controller().state(), mc.player.blockPosition().toShortString());
+                        stage = 31;
+                        ticks = 0;
+                        return;
+                    }
                     stage = 99; ticks = 0;
+                }
+            }
+            case 31 -> {
+                if (ticks <= 30 && ticks % 5 == 0 && mc.player != null) {
+                    Kelpie.LOGGER.info("[SkyAgent smoke][local-bridge] crossing tick={} coords={} yaw={} pitch={} state={} held='{}'",
+                            ticks, mc.player.blockPosition().toShortString(), mc.player.getYRot(), mc.player.getXRot(),
+                            module.controller().state(), InputManager.heldSummary());
+                }
+                if (module.controller().state() != RunState.RUNNING || ticks >= WALK_TIMEOUT_TICKS) {
+                    Kelpie.LOGGER.info("[SkyAgent smoke][local-bridge] bridge crossing ended state={} reason={} held='{}' coords={}",
+                            module.controller().state(), module.controller().lastStop(), InputManager.heldSummary(),
+                            mc.player == null ? "?" : mc.player.blockPosition().toShortString());
+                    logRecon(mc, "bridge-cross-ended");
+                    Screenshot.grab(mc, true);
+                    InputManager.releaseAll(module);
+                    stage = 99;
+                    ticks = 0;
                 }
             }
             default -> {
