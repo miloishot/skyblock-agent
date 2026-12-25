@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 101 - explicit one-shot gated routine scheduler consumer + tests - 2026-12-25
+
+- Added GatedRoutineScheduler: explicit arm only, no self-arm/timer; tick evaluates gate, denial leaves armed/no counters/start; allowed tick commits and disarms before invoking Starter once; starter rejection/exception counted one attempted run, no retry; not-armed returns scheduler_not_armed. GatedRoutineSchedulerTest (2). Not wired to live module/tick/UI/real starter/SpendLedger; no actual scheduled live run; full 171 suites/747 tests/0 failures/17 skipped.
+
 ### Task 98 - schedule gate service instantiated at real config path - 2026-12-25
 
 - SkyAgentAddon initializes ScheduleGateService(configDir/skyagent/schedule-gate.json) and exposes scheduleGate(); restored disabled, never auto-started; no timer/tick/UI/run consumer yet. Compiles/full tests green 170 suites/745 tests; no new live run.
