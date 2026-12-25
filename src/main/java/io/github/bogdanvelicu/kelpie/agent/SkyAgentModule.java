@@ -229,7 +229,7 @@ public final class SkyAgentModule extends Module {
         BlockPos target = player.blockPosition().offset(dx, 0, dz);
         if (controller.beginScan() && controller.beginPlanning() && controller.beginRunning()) {
             activity = "Debug walk to " + target.toShortString();
-            debugWalk = PathExecutor.walkTo(this, Goal.near(target, 1)).sprint(false);
+            debugWalk = PathExecutor.walkTo(this, Goal.near(target, 1)).sprint(true);
             SessionJournal journal = SkyAgentAddon.journal();
             if (journal != null) {
                 journal.goal(Instant.now(), "debug_walk:" + target.toShortString(), true, "user requested debug walk");
@@ -254,7 +254,7 @@ public final class SkyAgentModule extends Module {
         if (player == null || target == null || controller.state() != RunState.IDLE || debugWalk != null) return false;
         if (controller.beginScan() && controller.beginPlanning() && controller.beginRunning()) {
             activity = "Local recon walk to " + target.toShortString();
-            debugWalk = PathExecutor.walkTo(this, Goal.near(target, 1)).sprint(true);
+            debugWalk = PathExecutor.walkTo(this, Goal.block(target)).sprint(false);
             SessionJournal journal = SkyAgentAddon.journal();
             if (journal != null) {
                 journal.goal(Instant.now(), "local_recon_walk:" + target.toShortString(), true, "dev-only local SkyBlock recon");

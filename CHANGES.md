@@ -4,6 +4,14 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 50 — overhang bridge solver probe still fail-closed — 2026-12-25
+
+- Fixed-target `MinecraftBridgeAccess` for planned support; dev probe aligns via SNEAK overhang (z~16.18), solver rejects `no_exposed_support_face_in_reach_or_line_of_sight`, placed 0/1 held=''. Added solver rejection log. Still no real agent block placement; instrument actual ClipContext hit/direction next. Task43 earlier claim stands corrected.
+
+### Task 49 — bridge live-test correction: no genuine new block placed yet — 2026-12-25
+
+- Solver-backed `MinecraftBridgeAccess` correctly rejected the prior target `(7,99,15)` because it is already solid grass; exact-block Goal walked player to feet z15 (`7,100,15`), next support target `(7,99,16)` is void and adjacent SOUTH side face from above is occluded by the top face of support block z15. Live probe stopped `missing_placement_geometry_0`, placed=0/1, held=''. **Correction: Task 43 one-block "PASS" was a false positive**—old adapter only checked `!isAir` on pre-existing grass and stepped onto existing ground; no dirt was actually consumed/placed. Real bridging remains unverified; needs valid placement geometry (e.g. top-face/support candidate) and inventory-consumption verification.
+
 ### Task 48 — generalized build planner core + solver-backed bridge access — 2026-12-25
 
 - Added `agent.build.BuildPlanner`: general blueprint Target, duplicate/limit validation, deterministic layer→bottom-up→x→z ordering, per-block demand and missing-from-inventory calculation; `BuildPlannerTest` (2).

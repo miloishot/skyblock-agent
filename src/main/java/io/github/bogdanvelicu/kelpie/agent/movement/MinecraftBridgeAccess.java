@@ -25,6 +25,7 @@ import io.github.bogdanvelicu.kelpie.util.rotation.RotationManager;
 public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
     private final Object owner;
     private final int stepX, stepZ;
+    private final Integer fixedTargetX, fixedTargetY, fixedTargetZ;
     private int selectedSlot = -1;
     private final int[] used = new int[9];
     private BridgeGeometry.Placement current;
@@ -33,6 +34,13 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
     public MinecraftBridgeAccess(Object owner, int stepX, int stepZ) {
         if (owner == null || Math.abs(stepX) + Math.abs(stepZ) != 1) throw new IllegalArgumentException("owner/cardinal step required");
         this.owner = owner; this.stepX = stepX; this.stepZ = stepZ;
+        this.fixedTargetX = null; this.fixedTargetY = null; this.fixedTargetZ = null;
+    }
+    /** Fixed planned support target (e.g. edge overhang where player.blockPosition is no longer the support block). */
+    public MinecraftBridgeAccess(Object owner, int targetSupportX, int targetSupportY, int targetSupportZ) {
+        if (owner == null) throw new IllegalArgumentException("owner required");
+        this.owner = owner; this.stepX = 0; this.stepZ = 1;
+        this.fixedTargetX = targetSupportX; this.fixedTargetY = targetSupportY; this.fixedTargetZ = targetSupportZ;
     }
 
     @Override public boolean prepareBlock(int ordinal) {
@@ -55,8 +63,13 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return null;
         BlockPos feet = mc.player.blockPosition();
-        current = BridgeGeometry.next(feet.getX(), feet.getY(), feet.getZ(), stepX, stepZ, 1.62);
-        candidate = solveRealFace(mc, feet.getX() + stepX, feet.getY() - 1, feet.getZ() + stepZ);
+        int tx, ty, tz;
+        if (fixedTargetX != null) { tx = fixedTargetX; ty = fixedTargetY; tz = fixedTargetZ; }
+        else { tx = feet.getX() + stepX; ty = feet.getY() - 1; tz = feet.getZ() + stepZ; }
+        candidate = solveRealFace(mc, tx, ty, tz);
+        current = new BridgeGeometry.Placement(candidate == null ? tx : candidate.supportX(), candidate == null ? ty : candidate.supportY(),
+                candidate == null ? tz : candidate.supportZ(), candidate == null ? 0 : candidate.hitX(), candidate == null ? 0 : candidate.hitY(),
+                candidate == null ? 0 : candidate.hitZ(), 0, 0, tx + 0.5, ty + 1.0, tz + 0.5);
         if (candidate == null) return null;
         return current;
     }
@@ -130,6 +143,8 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
         };
         double ex = mc.player.getX(), ey = mc.player.getY() + 1.62, ez = mc.player.getZ();
         BridgePlacementSolver.Result result = BridgePlacementSolver.solve(ex,ey,ez,tx,ty,tz,4.5,probe);
+        if (!result.found()) io.github.bogdanvelicu.kelpie.Kelpie.LOGGER.info("[SkyAgent bridge-probe] solver failed reason={} eye=({},{},{}) target=({},{},{})",
+                result.reason(), ex, ey, ez, tx, ty, tz);
         return result.found() ? result.candidate() : null;
     }
 }

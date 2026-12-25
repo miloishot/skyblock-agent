@@ -12,6 +12,7 @@ import io.github.bogdanvelicu.kelpie.agent.movement.MinecraftBridgeAccess;
 import io.github.bogdanvelicu.kelpie.config.KeybindManager;
 import io.github.bogdanvelicu.kelpie.module.ModuleManager;
 import io.github.bogdanvelicu.kelpie.util.input.InputManager;
+import io.github.bogdanvelicu.kelpie.util.input.InputKey;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
@@ -44,6 +45,7 @@ final class AgentSmokeDriver {
     private static final boolean LOCAL_JERRY_PROBE = Boolean.getBoolean("skyagent.smokeLocalJerryProbe");
     private static final boolean LOCAL_BRIDGE_PROBE = Boolean.getBoolean("skyagent.smokeLocalBridgeOneBlock");
     private static BridgeTickExecutor bridgeProbe;
+    private static boolean edgeAligned;
     private static boolean localNpcClicked;
     private static int stage;
     private static int ticks;
@@ -320,10 +322,22 @@ final class AgentSmokeDriver {
             }
             case 30 -> {
                 if (ticks < SETTLE_TICKS) break;
+                if (!edgeAligned) {
+                    // Dev probe: sneak-overhang at the edge exposes the side face for a real placement.
+                    InputManager.hold(module, InputKey.SNEAK);
+                    if (mc.player.getZ() < 16.15 && ticks < SETTLE_TICKS + 45) {
+                        InputManager.hold(module, InputKey.FORWARD, 1);
+                        if (ticks % 5 == 0) Kelpie.LOGGER.info("[SkyAgent smoke][local-bridge] aligning edge z={} held='{}'", mc.player.getZ(), InputManager.heldSummary());
+                        break;
+                    }
+                    InputManager.release(module, InputKey.FORWARD);
+                    edgeAligned = true;
+                    Kelpie.LOGGER.info("[SkyAgent smoke][local-bridge] edge aligned z={} coords={} held='{}'", mc.player.getZ(), mc.player.blockPosition().toShortString(), InputManager.heldSummary());
+                }
                 if (bridgeProbe == null) {
                     logRecon(mc, "bridge-edge-arrived");
                     bridgeProbe = new BridgeTickExecutor(new BridgePlanner.Plan(BridgePlanner.Status.BRIDGE, 1, 1, "local_dev_one_block_probe"),
-                            new MinecraftBridgeAccess(module, 0, 1), 40);
+                            new MinecraftBridgeAccess(module, 7, 99, 16), 40);
                     Kelpie.LOGGER.info("[SkyAgent smoke][local-bridge] probe started; coords={} yaw={} pitch={} hotbar0='{}'", mc.player.blockPosition().toShortString(), mc.player.getYRot(), mc.player.getXRot(), mc.player.getInventory().getItem(0).getHoverName().getString());
                 }
                 BridgeTickExecutor.Progress p = bridgeProbe.tick();
@@ -331,6 +345,7 @@ final class AgentSmokeDriver {
                 if (p.status() != BridgeTickExecutor.Status.RUNNING) {
                     logRecon(mc, "bridge-probe-ended");
                     Screenshot.grab(mc, true);
+                    InputManager.releaseAll(module);
                     bridgeProbe = null;
                     stage = 99; ticks = 0;
                 }
