@@ -247,6 +247,23 @@ public final class SkyAgentModule extends Module {
         return debugWalk != null;
     }
 
+    /** Dev-only local SkyBlock recon: walk through the normal agent path executor to an observed world position. */
+    boolean startWalkToForSmoke(BlockPos target) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || target == null || controller.state() != RunState.IDLE || debugWalk != null) return false;
+        if (controller.beginScan() && controller.beginPlanning() && controller.beginRunning()) {
+            activity = "Local recon walk to " + target.toShortString();
+            debugWalk = PathExecutor.walkTo(this, Goal.near(target, 1)).sprint(true);
+            SessionJournal journal = SkyAgentAddon.journal();
+            if (journal != null) {
+                journal.goal(Instant.now(), "local_recon_walk:" + target.toShortString(), true, "dev-only local SkyBlock recon");
+                journal.action(Instant.now(), "local recon walk started", java.util.Map.of("target", target.toShortString()));
+            }
+            return true;
+        }
+        return false;
+    }
+
     private void tickDebugWalk() {
         PathExecutor walk = debugWalk;
         if (walk == null || !walk.isDone()) {

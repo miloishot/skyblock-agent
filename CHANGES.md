@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 35 — local SkyBlock Jerry PathExecutor probe (safe unreachable stop) — 2026-12-25
+
+- Added dev-only `SkyAgentModule.startWalkToForSmoke(BlockPos)` using normal PathExecutor/controller/journal; `smokeLocalJerryProbe` driver attempts real agent walk to local Swofty Jerry default `(9,100,32)`, then (only on arrival) nearby-entity interact/menu slot logging/close; no Move Jerry click/chat.
+- Live local probe stopped fail-closed `no path: goal unreachable in the loaded area`, state STOPPED, held=''; no menu reached. Documented local Swofty Jerry chest-GUI difference vs synthetic onboarding dialogue and next staged-waypoint work.
+
 ### Task 23b — first real SkyAgent movement and panic stop on local Swofty SkyBlock island — 2026-12-25
 
 - Extended dev-only smoke helper: local trial waits for island loading screen to finish and `y>=90` before enabling module; added `smokeLocalSkyblockTrial` and `smokeKeepOpen`; fixed complete log to state agent-module state/helper usage. Local Swofty harness patched generic null-skin reads and rebuilt loader/image.

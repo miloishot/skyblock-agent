@@ -18,7 +18,9 @@ import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.protocol.game.ServerboundInteractPacket;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.core.BlockPos;
 import java.time.Instant;
 
 /**
@@ -35,6 +37,7 @@ final class AgentSmokeDriver {
     private static final boolean ENTER_SKYBLOCK = Boolean.getBoolean("skyagent.smokeEnterSkyBlock");
     private static final boolean KEEP_OPEN = Boolean.getBoolean("skyagent.smokeKeepOpen");
     private static final boolean LOCAL_SKYBLOCK_TRIAL = Boolean.getBoolean("skyagent.smokeLocalSkyblockTrial");
+    private static final boolean LOCAL_JERRY_PROBE = Boolean.getBoolean("skyagent.smokeLocalJerryProbe");
     private static boolean localNpcClicked;
     private static int stage;
     private static int ticks;
@@ -109,9 +112,9 @@ final class AgentSmokeDriver {
                             logRecon(mc, "local-island-loaded");
                             Screenshot.grab(mc, true);
                             module.setEnabled(true);
-                            boolean started = module.startDebugWalkForSmoke();
-                            Kelpie.LOGGER.info("[SkyAgent smoke][local-trial] module enabled; debug walk start={} state={} coords={} yaw={}",
-                                    started, module.controller().state(), mc.player.blockPosition().toShortString(), mc.player.getYRot());
+                            boolean started = LOCAL_JERRY_PROBE ? module.startWalkToForSmoke(new BlockPos(9, 100, 32)) : module.startDebugWalkForSmoke();
+                            Kelpie.LOGGER.info("[SkyAgent smoke][local-trial] module enabled; local action start={} jerryProbe={} state={} coords={} yaw={}",
+                                    started, LOCAL_JERRY_PROBE, module.controller().state(), mc.player.blockPosition().toShortString(), mc.player.getYRot());
                             stage = 4;
                             ticks = 0;
                         } else if (ticks > SETTLE_TICKS * 10) {
@@ -195,6 +198,12 @@ final class AgentSmokeDriver {
                 if (module.controller().state() != RunState.RUNNING || ticks >= WALK_TIMEOUT_TICKS) {
                     Kelpie.LOGGER.info("[SkyAgent smoke] debug walk ended; state={} reason={} held='{}'",
                             module.controller().state(), module.controller().lastStop(), InputManager.heldSummary());
+                    if (LOCAL_JERRY_PROBE && module.controller().state() == RunState.IDLE) {
+                        stage = 20;
+                        ticks = 0;
+                        ticks++;
+                        return;
+                    }
                     if (module.controller().state() == RunState.RUNNING) {
                         module.emergencyStop(io.github.bogdanvelicu.kelpie.agent.core.StopCode.ROUTINE_FAILED,
                                 Severity.WARNING, "smoke debug walk timed out");
@@ -274,6 +283,29 @@ final class AgentSmokeDriver {
                     if (!KEEP_OPEN) mc.stop();
                 }
             }
+            case 20 -> {
+                if (ticks >= SETTLE_TICKS) {
+                    logRecon(mc, "jerry-walk-arrived");
+                    Screenshot.grab(mc, true);
+                    interactWithLocalEntity(mc, new Vec3(9.5, 100, 33.5), "jerry");
+                    stage = 21;
+                    ticks = 0;
+                }
+            }
+            case 21 -> {
+                if (ticks == 20) {
+                    Kelpie.LOGGER.info("[SkyAgent smoke][local-jerry] after-interact {}", describeScreen(mc));
+                    Screenshot.grab(mc, true);
+                    logOpenMenu(mc);
+                }
+                if (ticks >= 45) {
+                    Screenshot.grab(mc, true);
+                    if (mc.player != null) mc.player.closeContainer();
+                    Kelpie.LOGGER.info("[SkyAgent smoke][local-jerry] menu closed by recon helper; agent walk state={}", module.controller().state());
+                    stage = 99;
+                    ticks = 0;
+                }
+            }
             default -> {
             }
         }
@@ -318,6 +350,44 @@ final class AgentSmokeDriver {
         mc.player.connection.send(new ServerboundInteractPacket(best.getId(), InteractionHand.MAIN_HAND, new Vec3(0, 1, 0), false));
         Kelpie.LOGGER.info("[SkyAgent smoke][recon] local-skyblock-npc interact sent entityId={} class={} name='{}' pos={}",
                 best.getId(), best.getClass().getSimpleName(), best.getName().getString(), best.position());
+    }
+
+    private static void interactWithLocalEntity(Minecraft mc, Vec3 target, String label) {
+        if (mc.player == null || mc.level == null) return;
+        Entity best = null; double bestDistance = Double.MAX_VALUE;
+        for (Entity e : mc.level.entitiesForRendering()) {
+            double d = e.position().distanceToSqr(target);
+            if (d < 16.0) {
+                Kelpie.LOGGER.info("[SkyAgent smoke][local-jerry] nearby-entity class={} id={} name='{}' pos={} distance={}",
+                        e.getClass().getSimpleName(), e.getId(), e.getName().getString(), e.position(), Math.sqrt(d));
+                if (d < bestDistance) { best = e; bestDistance = d; }
+            }
+        }
+        if (best == null) { Kelpie.LOGGER.info("[SkyAgent smoke][local-jerry] target not found label={}", label); return; }
+        mc.player.connection.send(new ServerboundInteractPacket(best.getId(), InteractionHand.MAIN_HAND, new Vec3(0, 1, 0), false));
+        Kelpie.LOGGER.info("[SkyAgent smoke][local-jerry] interact sent label={} entityId={} class={} name='{}' pos={}",
+                label, best.getId(), best.getClass().getSimpleName(), best.getName().getString(), best.position());
+    }
+
+    private static void logOpenMenu(Minecraft mc) {
+        if (mc.player == null) return;
+        try {
+            var menu = mc.player.containerMenu;
+            StringBuilder items = new StringBuilder();
+            int nonEmpty = 0;
+            for (int i = 0; i < menu.slots.size(); i++) {
+                ItemStack stack = menu.slots.get(i).getItem();
+                if (!stack.isEmpty()) {
+                    nonEmpty++;
+                    if (items.length() < 900) items.append("slot=").append(i).append(" count=").append(stack.getCount())
+                            .append(" item='").append(stack.getHoverName().getString()).append("'; ");
+                }
+            }
+            Kelpie.LOGGER.info("[SkyAgent smoke][local-jerry] menu class={} slots={} nonEmpty={} items={}",
+                    menu.getClass().getSimpleName(), menu.slots.size(), nonEmpty, items);
+        } catch (RuntimeException e) {
+            Kelpie.LOGGER.info("[SkyAgent smoke][local-jerry] menu-read failed: {}", e.getClass().getSimpleName());
+        }
     }
 
     /**
