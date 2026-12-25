@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 78 - generalized blueprint tick executor core - 2026-12-25
+
+- Added agent.build.BuildTickExecutor over BuildPlanner ordered targets with generic Access: align, prepare, geometry, aim/place, observed block presence before step, observed standing before next target, bounded waits/fail-closed release, DONE terminal. BuildTickExecutorTest (3). Still pure generalized core; real Minecraft Access/schematic/Garden/wand execution not wired; full 166 suites/738 tests/0 failures/17 skipped.
+
 ### Task 77 - Builder Wand/Ruler capability/mode policy pure core - 2026-12-25
 
 - Added agent.build.BuildingToolPolicy exact title+ability lore identification for Builder Wand/Ruler and conservative modeFor: right-click build modes allowed; Ruler collect (sneak-right-click) and storage (left-click) only when collectionAndStorageApproved true (default false); unknown/near-match tools NONE. BuildingToolPolicyTest (2). No live lore/storage/use/wand execution yet; full 165 suites/735 tests/0 failures/17 skipped.
