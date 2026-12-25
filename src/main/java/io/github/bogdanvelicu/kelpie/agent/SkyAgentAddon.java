@@ -26,6 +26,7 @@ public final class SkyAgentAddon {
     public static final String DEBUG_WALK_KEY = "SkyAgent Debug Walk";
     /** Smoke-local manual routine key, registered only under skyagent.smoke. */
     public static final String LOCAL_ROUTINE_KEY = "SkyAgent Local Smoke Routine";
+    public static final String LOCAL_TREE_ROUTINE_KEY = "SkyAgent Local Tree Routine";
     private static boolean initialized;
     private static AgentConfig config = AgentConfig.defaults();
     private static String configWarning;
@@ -47,6 +48,7 @@ public final class SkyAgentAddon {
     KeybindManager.register(DEBUG_WALK_KEY);
     if (Boolean.getBoolean("skyagent.smoke")) {
         KeybindManager.register(LOCAL_ROUTINE_KEY, InputConstants.KEY_F9);
+        KeybindManager.register(LOCAL_TREE_ROUTINE_KEY, InputConstants.KEY_F8);
     }
 
         // Leaving the world is a fail-closed stop for an active run (IDLE stays armed).

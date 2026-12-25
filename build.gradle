@@ -85,6 +85,9 @@ if (project.hasProperty('smokeLocalRoutineTree')) {
 if (project.hasProperty('smokeLocalWaitF9')) {
     jvmArguments.add("-Dskyagent.smokeLocalWaitF9=${project.property('smokeLocalWaitF9')}")
 }
+if (project.hasProperty('smokeLocalWaitF8')) {
+    jvmArguments.add("-Dskyagent.smokeLocalWaitF8=${project.property('smokeLocalWaitF8')}")
+}
         }
     }
 }

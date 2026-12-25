@@ -136,6 +136,15 @@ public final class SkyAgentModule extends Module {
                 Kelpie.LOGGER.info("[SkyAgent routine] manual key F9 start={} (smoke local only)", started);
             }
         }
+        if (Boolean.getBoolean("skyagent.smoke") && KeybindManager.consumeClick(SkyAgentAddon.LOCAL_TREE_ROUTINE_KEY)) {
+            io.github.bogdanvelicu.kelpie.agent.routines.AgentRoutineModule routines = ModuleManager.get(io.github.bogdanvelicu.kelpie.agent.routines.AgentRoutineModule.class);
+            if (routines != null) {
+                if (!routines.isEnabled()) routines.setEnabled(true);
+                boolean started = routines.startRoutine(io.github.bogdanvelicu.kelpie.agent.routines.LocalTreeHarvestRoutine.ID,
+                        io.github.bogdanvelicu.kelpie.agent.routines.LocalTreeHarvestRoutine.GOAL, 600, 5.0);
+                Kelpie.LOGGER.info("[SkyAgent routine] manual key F8 start={} (smoke local tree only)", started);
+            }
+        }
         if (player == null || mc.level == null) {
             if (controller.isActive() || controller.state() == RunState.PAUSED_NEEDS_USER) {
                 emergencyStop(StopCode.DISCONNECTED, Severity.WARNING, "Left the world");

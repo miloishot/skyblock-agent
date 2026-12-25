@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 97 - real F8 manual key starts registered local tree routine live - 2026-12-25
+
+- Registered SkyAgent Local Tree Routine default F8 only under skyagent.smoke; SkyAgentModule F8 consumes, enables AgentRoutineModule, starts local_tree_harvest budget600/5.0. Added smokeLocalWaitF8 waiting driver mode incl settle gate. Real Windows F8 after retry consumed start=true; trunk logs y100..104 broken ticks133/70/70/70/106 -> outcome COMPLETED reason=tree_harvested_logs_5_oak_inventory_5_baseline_0 actions11 ticks525 IDLE. Smoke-only key/hardcoded local; no production UI/Garden/wand/AI/economy/acceptance.
+
 ### Task 96 - real F9 manual key start verified live end-to-end - 2026-12-25
 
 - Added smokeLocalWaitF9 driver mode that waits without starting work. Real F9 keypress to focused local Minecraft window logged manual key F9 start=true (smoke local only), then gap detect -> bridge15/15 -> cross -> Jerry menu verified click -> routine COMPLETED reason=patch_notes_verified_and_closed actions5 ticks356. Driver afterward attempted extra helper interact; MinecraftMenuAccess failed closed no_container_screen_open, no click, IDLE held=''. Smoke-only key now live verified.
