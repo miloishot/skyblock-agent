@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 10 — passive ProfileSnapshot + safe MenuScanner core — 2026-12-25
+
+- Added `ProfileSnapshot` (`Observed<T>`, item/slot/screen/coords records), `AccountReadings`, pure `AccountScanner` with conservative UNKNOWN handling and structural profile classification, and `agent.world.MenuScanner` allow-list read-only probe state machine (paused + private island/garden only, title/tick/slot checks, UNKNOWN_STOP + shouldClose).
+- Added `AccountScannerTest` (4) and `MenuScannerTest` (3). Live Kelpie adapter, owned menu open/read/close routine and clean-profile live inspection are not wired yet.
+
 ### Task 9 — append-only journal + profile continuity — 2026-12-25
 
 - Added `agent.memory.EventCodec`, `JournalStore`, `Compactor`, `ProfileState`, `SessionRecord`, `GoalMemory`: checksummed schema-v1 JSONL events, secret/player-key redaction, legacy-v0 migration, crash/corrupt-tail recovery with preserved backup, atomic daily journals/profile/snapshot compaction, last-N query.
