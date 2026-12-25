@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 16 — ToolSelector + tree-harvest workflow policy core — 2026-12-25
+
+- Added `agent.knowledge.ToolStats`, `agent.movement.ToolSelector`, `agent.workflow.TreeHarvestWorkflow`: verified-axe logs/sec ranking, unverified fallback/stop, safe/aim/range gating, Foraging-only Throwing Axe eligibility with explicit 20-tick cooldown and no Park Enthusiast bonus, Hub/no-throw, lore-change/fallback baseline swing, verified harvest/finish and tree-disappeared/full/unsafe stops.
+- Added `ToolSelectorTest` (2), `TreeHarvestWorkflowTest` (4). No live inventory/lore/InputManager routine execution or recorder yet.
+
 ### Task 15 — local TaskCompiler + coverage-route synthesizer pure core — 2026-12-25
 
 - Added `agent.planner.GatherResourceActivity`, `GatherTreeResourceActivity`, `TaskCompiler` and `agent.world.RoutePlan`, `CoverageRouteSynthesizer`: verified tree template mapping (unknown rejected), deterministic beam width32 route selection over safe TreeResources with travel/service/budget/target/max stops, replan after vanished nodes, regrowth retry, unsafe exclusion, explanation and naive-nearest comparison.
