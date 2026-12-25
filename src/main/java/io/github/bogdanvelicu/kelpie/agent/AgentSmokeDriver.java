@@ -100,13 +100,18 @@ final class AgentSmokeDriver {
             case 3 -> {
                 if (ticks >= SCREENSHOT_TICKS) {
                     boolean started = module.startDebugWalkForSmoke();
-                    Kelpie.LOGGER.info("[SkyAgent smoke] debug walk start={} state={} note='{}'",
-                            started, module.controller().state(), module.controller().statusNote());
+                    Kelpie.LOGGER.info("[SkyAgent smoke] debug walk start={} state={} note='{}' handLookConfig={}",
+                            started, module.controller().state(), module.controller().statusNote(),
+                            SkyAgentAddon.config().handLookEnabled);
                     stage = 4;
                     ticks = 0;
                 }
             }
             case 4 -> {
+                if (ticks <= 30 && mc.player != null) {
+                    Kelpie.LOGGER.info("[SkyAgent smoke][camera] walkTick={} yaw={} pitch={} state={}",
+                            ticks, mc.player.getYRot(), mc.player.getXRot(), module.controller().state());
+                }
                 if (ticks == 8) {
                     Screenshot.grab(mc, true);
                     Kelpie.LOGGER.info("[SkyAgent smoke] walking screenshot requested; state={} held='{}'",

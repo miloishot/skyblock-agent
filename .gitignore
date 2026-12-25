@@ -39,3 +39,4 @@ bin/
 /crash-reports/
 /.env
 *.secret
+/server-console.log

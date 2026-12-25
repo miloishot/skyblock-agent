@@ -8,7 +8,8 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 - Added `agent.rotation.HandLook` target planner: rest/dead-zone hysteresis and bounded corner anticipation lead around the existing `WalkSteer` look-ahead direction.
 - `PathExecutor.look` now uses `Easing.HAND` for non-precise walking only when `AgentConfig.handLookEnabled` is true (or explicit `handLook(true)` override). Precise jump/water aim, flight aim, exact `humanize(false)` and the default `HumanLook` path are unchanged. Keys still come from `WalkSteer` with actual player yaw.
-- Added `HandLookTest` (4) and deterministic `HandLookCameraTraceTest` (2); documented modes/tuning/limits in `docs/CAMERA.md`. Live singleplayer A/B review remains pending; default stays off.
+- Added `HandLookTest` (4) and deterministic `HandLookCameraTraceTest` (2); documented modes/tuning/limits in `docs/CAMERA.md`. Default stays off until reviewed.
+- Dev smoke driver logs `handLookConfig` and actual `yaw/pitch` for the first 30 debug-walk ticks (gated by `-Dskyagent.smoke=true`, logging only). Live local A/B on flat world passed: both modes reached IDLE in 13 ticks; baseline immediate flick vs HandLook 5-tick reaction/gradual settle; default kept HumanLook/off after review.
 
 ### Task 6 — Easing.HAND / HandLook manager integration — 2026-12-25
 
