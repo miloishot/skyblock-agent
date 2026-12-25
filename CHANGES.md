@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 58 - two-block bridge loop + direction-aware overhang alignment - 2026-12-25
+
+- Added multi-block target advancement and alignForPlacement (bounded timeout); fixed backward sneaking via smooth RotationManager look toward bridge direction. Live local Swofty: 2/2 dirt placed at z16,z17, count 16->15->14, ray/target verification per block, DONE held SNEAK. Dev loop only; no PathExecutor fallback/general build executor/wand/storage yet.
+
 ### Round 58 — honest completion audit (not complete) — 2026-12-25
 
 - Recorded remaining-gates audit in docs/verification: local pure cores + one-block smooth bridge/real movement/Jerry menu verified, but onboarding 0/3, Garden/tree-foraging proof, general build/wand/ruler/PathExecutor fallback, live AI/economy/gated scheduling remain incomplete. No goal completion claim.
