@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "verifiedLive": false,
+  "source": "synthetic-unverified fixture; no compatible SkyBlock server was available. Do not treat as live recon.",
+  "worldScope": "private_island",
+  "steps": [
+    {"state":"APPROACH_JERRY","jerryVisible":true,"distanceToJerry":10.0,"expectedAction":"WALK_TO_JERRY"},
+    {"state":"WAIT_DIALOG","dialogueOpen":true,"dialogueOption":"Talk to Jerry","expectedAction":"CLICK_VERIFIED_OPTION"},
+    {"state":"VERIFY_OBJECTIVE","screenTitle":"Objective","objectiveComplete":true,"expectedAction":"NONE"},
+    {"state":"APPROACH_MINION","minionVisible":true,"distanceToMinion":2.0,"expectedAction":"COLLECT_MINION"},
+    {"state":"VERIFY_COLLECT","minionCollected":true,"expectedAction":"NONE"},
+    {"state":"APPROACH_PORTAL","distanceToPortal":2.0,"expectedAction":"USE_PORTAL"},
+    {"state":"WAIT_HUB","inHub":true,"worldScope":"hub","privateIsland":false,"expectedAction":"DONE"}
+  ]
+}

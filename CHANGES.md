@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Tasks 23–24 — onboarding recon prep + pure state machine — 2026-12-25
+
+- Added `docs/runbooks/onboarding-recon.md`, explicit synthetic-unverified `src/test/resources/agent/onboarding/fresh_profile_sequence.json`, pure `agent.routines.onboarding.OnboardingRoutine` observed-state machine (no hardcoded coords/chat; verified option allowlist; wrong scope/unknown screen/entity/player/safety/timeout stops), and `OnboardingRoutineTest` (3).
+- No live fresh-profile recon, real Minecraft observers/action execution or registration; Task25 first-slice not accepted. Added prepared `docs/runbooks/first-live-trial.md` and `docs/verification/first-slice.md` (0/3 runs).
+
 ### Task 21b — live SafetyCoordinator actuator wiring + smoke — 2026-12-25
 
 - Added `SkyAgentAddon.safety` / `SafetyCoordinator` game actuator; `SkyAgentModule.emergencyStop` now trips atomic `StopProtocol`, cancels owned walk/routines, releases all inputs, resets rotations, blocks controller into STOPPED (`StopCode.SAFETY_GATE` added), alerts/logs and journals incident/end via SessionJournal. Explicit re-enable resets latch. Chat pending hook is no-op (no live sender).
