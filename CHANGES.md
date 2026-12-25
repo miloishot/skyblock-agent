@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 39 — bridge place-verify-step executor pure state machine — 2026-12-25
+
+- Added `agent.movement.BridgeExecutor`: only BridgePlanner BRIDGE starts; strict prepare→place+observe→only if APPEARED step+observe→only if STANDING increment; missing block/placement/step/hazard fail closed with releaseAll and permanent STOPPED; DONE terminal/no repeat. `BridgeExecutorTest` (4). No game Access adapter/PathExecutor fallback/live block yet.
+
 ### Task 38 — smart bridge safety planner pure core — 2026-12-25
 
 - Added `agent.movement.BridgePlanner` + `Policy.defaultSafe`: straight cardinal same-level gap scan, fluids/hazards/unknown/off-level/blocked clearance fail closed, private/Garden only, max gap 24, reserve 1, requires real available solid blocks ≥ gap+reserve; NO_BRIDGE for walkable ground, BRIDGE with exact required count, or STOP reason. `BridgePlannerTest` (4).
