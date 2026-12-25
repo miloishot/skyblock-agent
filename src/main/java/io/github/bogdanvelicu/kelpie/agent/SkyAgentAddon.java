@@ -24,6 +24,8 @@ public final class SkyAgentAddon {
     public static final String PANIC_KEY = "SkyAgent Panic";
     /** Controls entry; unbound by default so a dev walk can never start by accident. */
     public static final String DEBUG_WALK_KEY = "SkyAgent Debug Walk";
+    /** Smoke-local manual routine key, registered only under skyagent.smoke. */
+    public static final String LOCAL_ROUTINE_KEY = "SkyAgent Local Smoke Routine";
     private static boolean initialized;
     private static AgentConfig config = AgentConfig.defaults();
     private static String configWarning;
@@ -42,7 +44,10 @@ public final class SkyAgentAddon {
         loadConfig();
         secretStatus = new SecretProvider().status();
         KeybindManager.register(PANIC_KEY, InputConstants.KEY_F10);
-        KeybindManager.register(DEBUG_WALK_KEY);
+    KeybindManager.register(DEBUG_WALK_KEY);
+    if (Boolean.getBoolean("skyagent.smoke")) {
+        KeybindManager.register(LOCAL_ROUTINE_KEY, InputConstants.KEY_F9);
+    }
 
         // Leaving the world is a fail-closed stop for an active run (IDLE stays armed).
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {

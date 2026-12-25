@@ -19,12 +19,14 @@ import net.minecraft.world.phys.Vec3;
  * Delegates movement/bridging/crossing to SkyAgentModule's bounded gap fallback and verifies final position/no inputs.
  */
 public final class LocalGapBridgeWalkRoutine implements Routine {
+    public static final String ID = "local_gap_bridge_walk";
+    public static final String GOAL = "gap_walk_local_9_100_32";
     private static final BlockPos LOCAL_TARGET = new BlockPos(9, 100, 32);
     private boolean started;
     private int phase, waitTicks;
     private boolean jerryOpened, patchNotesOpened, closed;
-    public String id() { return "local_gap_bridge_walk"; }
-    public String goalId() { return "gap_walk_local_9_100_32"; }
+    public String id() { return ID; }
+    public String goalId() { return GOAL; }
     public boolean implemented() { return true; }
     public Precondition precheck(TaskContext context) {
         SkyAgentModule module = ModuleManager.get(SkyAgentModule.class);

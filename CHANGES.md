@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 76 - smoke-local F9 manual routine key entry - 2026-12-25
+
+- Registered SkyAgent Local Smoke Routine F9 only under skyagent.smoke; SkyAgentModule consumes click, enables AgentRoutineModule, manually starts LocalGapBridgeWalkRoutine via public ID/GOAL constants. Compiles; F9 not physically tested; no normal key/production routine/acceptance change.
+
 ### Task 74 - three consecutive local routine sessions COMPLETED (local stability only) - 2026-12-25
 
 - Ran 3 consecutive fresh dev-client local Swofty sessions manually starting smoke LocalGapBridgeWalkRoutine (not KEEP_OPEN). All exit0; each gap detect -> bridge15/15 -> cross9,100,32 -> Jerry interact -> selector allowed slot11 Patch Notes -> close verified; outcomes COMPLETED reason=patch_notes_verified_and_closed actions=5 ticks355/357/357. Logs task74-run1/2/3. Still smoke local demo/hardcoded coords/no AI/chat/user-present fresh Hypixel profile: NOT formal onboarding acceptance (0/3).

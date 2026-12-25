@@ -122,6 +122,15 @@ public final class SkyAgentModule extends Module {
     public void onTick() {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer player = mc.player;
+        if (Boolean.getBoolean("skyagent.smoke") && KeybindManager.consumeClick(SkyAgentAddon.LOCAL_ROUTINE_KEY)) {
+            io.github.bogdanvelicu.kelpie.agent.routines.AgentRoutineModule routines = ModuleManager.get(io.github.bogdanvelicu.kelpie.agent.routines.AgentRoutineModule.class);
+            if (routines != null) {
+                if (!routines.isEnabled()) routines.setEnabled(true);
+                boolean started = routines.startRoutine(io.github.bogdanvelicu.kelpie.agent.routines.LocalGapBridgeWalkRoutine.ID,
+                        io.github.bogdanvelicu.kelpie.agent.routines.LocalGapBridgeWalkRoutine.GOAL, 400, 5.0);
+                Kelpie.LOGGER.info("[SkyAgent routine] manual key F9 start={} (smoke local only)", started);
+            }
+        }
         if (player == null || mc.level == null) {
             if (controller.isActive() || controller.state() == RunState.PAUSED_NEEDS_USER) {
                 emergencyStop(StopCode.DISCONNECTED, Severity.WARNING, "Left the world");
