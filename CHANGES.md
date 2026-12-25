@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 88 - registered local tree harvest routine COMPLETED live - 2026-12-25
+
+- Added smoke-only LocalTreeHarvestRoutine (ID local_tree_harvest, GOAL gap_walk_local_tree_4_100_10) registered in AgentRoutineModule under smoke. Manual start: breaks observed Oak Logs y100..104 via smooth aim/ATTACK, walks normal PathExecutor to trunk base for drops, waits pickup, verifies IDLE/target/no held/inventory increase. Live outcome COMPLETED reason=tree_harvested_logs_5_oak_inventory_5_baseline_0 actions=11 ticks=533. Hardcoded local oak column/dev routine only; no ToolSelector/XP/leaves cleanup/general tree discovery/Garden/wand/acceptance.
+
 ### Task 87 - local tree harvest -> PathExecutor pickup -> oak logs in inventory - 2026-12-25
 
 - After five real oak logs broken, driver started normal PathExecutor to trunk base (4,100,10); pickup walk logs tick10 coords6,100,8 oakLogs=0 -> tick20 coords4,100,10 oakLogs=8; settled coords4,100,10 oakLogs=8 held='' IDLE. Real drop pickup/inventory increase; five explicitly broken vs 8 inventory not reconciled (possible branch/server drops, audit open). Dev probe only, no workflow/routine/Garden/acceptance.

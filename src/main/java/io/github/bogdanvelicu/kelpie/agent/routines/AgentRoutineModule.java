@@ -24,6 +24,7 @@ public final class AgentRoutineModule extends Module {
                 "SkyAgent owned routines: verified allow-list, explicit manual start, bounded action budget. Starts disarmed.");
         if (Boolean.getBoolean("skyagent.smoke")) {
             registry.register(new LocalGapBridgeWalkRoutine());
+            registry.register(new LocalTreeHarvestRoutine());
         }
     }
 

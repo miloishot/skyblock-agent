@@ -291,7 +291,7 @@ public final class SkyAgentModule extends Module {
     }
 
     /** Dev-only local SkyBlock recon: walk through the normal agent path executor to an observed world position. */
-    boolean startWalkToForSmoke(BlockPos target) {
+    public boolean startWalkToForSmoke(BlockPos target) {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null || target == null || controller.state() != RunState.IDLE || debugWalk != null) return false;
         if (controller.beginScan() && controller.beginPlanning() && controller.beginRunning()) {

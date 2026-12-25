@@ -62,6 +62,7 @@ final class AgentSmokeDriver {
     private static final boolean LOCAL_AUTO_GAP_DETECT = Boolean.getBoolean("skyagent.smokeLocalAutoGapDetect");
     private static final boolean LOCAL_ROUTINE_GAP_WALK = Boolean.getBoolean("skyagent.smokeLocalRoutineGapWalk");
     private static final boolean LOCAL_BREAK_LOG = Boolean.getBoolean("skyagent.smokeLocalBreakLog");
+    private static final boolean LOCAL_ROUTINE_TREE = Boolean.getBoolean("skyagent.smokeLocalRoutineTree");
     private static boolean edgeAligned;
     private static boolean bridgeGhostShot;
     private static int localLogsBroken;
@@ -141,7 +142,8 @@ final class AgentSmokeDriver {
                             Screenshot.grab(mc, true);
                             if (LOCAL_JERRY_PROBE) logTerrainColumns(mc);
                             module.setEnabled(true);
-                            boolean started = LOCAL_BREAK_LOG ? module.startLocalLogProbeForSmoke(new BlockPos(4, 100, 10))
+                            boolean started = LOCAL_ROUTINE_TREE ? startRoutineTreeHarvest()
+                                    : LOCAL_BREAK_LOG ? module.startLocalLogProbeForSmoke(new BlockPos(4, 100, 10))
                                     : LOCAL_ROUTINE_GAP_WALK ? startRoutineGapWalk()
                                     : LOCAL_AUTO_GAP_DETECT ? module.startAutoGapBridgeWalkForSmoke(new BlockPos(9, 100, 32))
                                     : LOCAL_AUTO_GAP_WALK ? module.startAutoGapBridgeWalkForSmoke(new BlockPos(9, 100, 32), new BlockPos(7, 99, 16), 15, 0, 1)
@@ -230,13 +232,13 @@ final class AgentSmokeDriver {
                     Kelpie.LOGGER.info("[SkyAgent smoke] walking screenshot requested; state={} held='{}'",
                             module.controller().state(), InputManager.heldSummary());
                 }
-                if (module.controller().state() != RunState.RUNNING || (ticks >= WALK_TIMEOUT_TICKS && !LOCAL_AUTO_GAP_WALK && !LOCAL_AUTO_GAP_DETECT && !LOCAL_ROUTINE_GAP_WALK)) {
+                if (module.controller().state() != RunState.RUNNING || (ticks >= WALK_TIMEOUT_TICKS && !LOCAL_AUTO_GAP_WALK && !LOCAL_AUTO_GAP_DETECT && !LOCAL_ROUTINE_GAP_WALK && !LOCAL_ROUTINE_TREE)) {
                     Kelpie.LOGGER.info("[SkyAgent smoke] debug walk ended; state={} reason={} held='{}'",
                             module.controller().state(), module.controller().lastStop(), InputManager.heldSummary());
                     if (LOCAL_BRIDGE_PROBE && module.controller().state() == RunState.IDLE) {
                         stage = 30; ticks = 0; ticks++; return;
                     }
-                    if ((LOCAL_AUTO_GAP_WALK || LOCAL_AUTO_GAP_DETECT || LOCAL_ROUTINE_GAP_WALK) && module.controller().state() == RunState.IDLE) {
+                    if ((LOCAL_AUTO_GAP_WALK || LOCAL_AUTO_GAP_DETECT || LOCAL_ROUTINE_GAP_WALK || LOCAL_ROUTINE_TREE) && module.controller().state() == RunState.IDLE) {
                         logRecon(mc, "auto-gap-walk-arrived");
                         Screenshot.grab(mc, true);
                         if (mc.player != null && mc.player.blockPosition().getZ() >= 31) {
@@ -676,6 +678,16 @@ final class AgentSmokeDriver {
         routines.setEnabled(true);
         boolean ok = routines.startRoutine("local_gap_bridge_walk", "gap_walk_local_9_100_32", 400, 5.0);
         Kelpie.LOGGER.info("[SkyAgent smoke][routine] enabled={} started={} activity={}", routines.isEnabled(), ok, routines.activity());
+        return ok;
+    }
+
+    private static boolean startRoutineTreeHarvest() {
+        AgentRoutineModule routines = ModuleManager.get(AgentRoutineModule.class);
+        if (routines == null) return false;
+        routines.setEnabled(true);
+        boolean ok = routines.startRoutine(io.github.bogdanvelicu.kelpie.agent.routines.LocalTreeHarvestRoutine.ID,
+                io.github.bogdanvelicu.kelpie.agent.routines.LocalTreeHarvestRoutine.GOAL, 600, 5.0);
+        Kelpie.LOGGER.info("[SkyAgent smoke][routine-tree] enabled={} started={} activity={}", routines.isEnabled(), ok, routines.activity());
         return ok;
     }
 }
