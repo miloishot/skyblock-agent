@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 13 — owned routine contract/registry/session/module shell — 2026-12-25
+
+- Added `agent.routines.Routine`, `ActionDecision`, `TaskContext`, `RoutineRegistry`, `RoutineSession`, default-off `AgentRoutineModule`: verified allow-list, precondition/step/verify/finish/fail/stop, bounded action budget, one active routine, stop/world-change cleanup, no step after terminal, terminal outcome listener/journal action.
+- Added `RoutineSessionTest` (6). No real routine registered/implemented yet; no manual key/HUD/AgentController rescan integration yet.
+
 ### Task 12 — mood/curiosity daily planner + activity envelope pure core — 2026-12-25
 
 - Added `agent.planner.DriveModel`, `MoodSampler`, `UtilityScorer`, `ActivityEnvelope`, `SessionPlan`, `DailyPlanner`: seeded bounded mood/drift, transparent utility (drives × risk/feasibility × novelty/diminishing outcome × energy/priority), top-3 weighted choice, optional small secondary, fatigue/failure-shortened varied breaks/micro-pauses, readable why/success/stop and explicit user-start/no-unattended flags.
