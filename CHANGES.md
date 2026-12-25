@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 82 - gated scheduler pure gate core + tests - 2026-12-25
+
+- Added agent.scheduler.GatedScheduler: requires explicit user enable, no safety stop, private/Garden context, active local-time window incl overnight, daily run cap, daily/monthly estimated cost caps; manual start still required on pass; invalid/missing fail closed. GatedSchedulerTest (2). No actual schedule/timer/ledger/UI wiring yet; full 167 suites/740 tests/0 failures/17 skipped.
+
 ### Task 81 - generalized build Access honors target block id exactly - 2026-12-25
 
 - MinecraftBridgeAccess BuildTickExecutor overload prepareBlock(ordinal,target) now requires exact known-safe hotbar item id == target.blockId(), no silent fallback; legacy bridge prepareBlock(int) remains any-safe for auto fallback. Compiles/full 166 suites/738 tests pass; not separately live re-run; still straight-bridge-specialized geometry/standing.
