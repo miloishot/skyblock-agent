@@ -34,6 +34,8 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
     private boolean pendingPlacement;
     private String selectedItemId;
     private int countBeforePlacement;
+    private int alignOrdinal = -1;
+    private boolean alignAimSent;
 
     public MinecraftBridgeAccess(Object owner, int stepX, int stepZ) {
         if (owner == null || Math.abs(stepX) + Math.abs(stepZ) != 1) throw new IllegalArgumentException("owner/cardinal step required");
@@ -46,6 +48,36 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
         this.owner = owner; this.stepX = 0; this.stepZ = 1;
         this.fixedTargetX = targetSupportX; this.fixedTargetY = targetSupportY; this.fixedTargetZ = targetSupportZ;
         this.targetX = targetSupportX; this.targetY = targetSupportY; this.targetZ = targetSupportZ;
+    }
+    /** Multi-block straight bridge: base is first air target support position; each ordinal advances by step. */
+    public MinecraftBridgeAccess(Object owner, int baseTargetX, int baseTargetY, int baseTargetZ, int stepX, int stepZ) {
+        if (owner == null || Math.abs(stepX) + Math.abs(stepZ) != 1) throw new IllegalArgumentException("owner/cardinal step required");
+        this.owner = owner; this.stepX = stepX; this.stepZ = stepZ;
+        this.fixedTargetX = baseTargetX; this.fixedTargetY = baseTargetY; this.fixedTargetZ = baseTargetZ;
+        this.targetX = baseTargetX; this.targetY = baseTargetY; this.targetZ = baseTargetZ;
+    }
+
+    @Override public boolean alignForPlacement(int ordinal) {
+        Minecraft mc = Minecraft.getInstance();
+        if (fixedTargetX == null || mc.player == null) return true;
+        int tx = fixedTargetX + stepX * ordinal, ty = fixedTargetY, tz = fixedTargetZ + stepZ * ordinal;
+        if (mc.player.getY() < ty + 0.5) throw new IllegalStateException("player fell during bridge alignment");
+        // Current dev multi-block direction is +Z; face the bridge direction and sneak to edge overhang.
+        if (stepZ == 1) {
+            if (mc.player.getZ() >= tz + 0.15) { InputManager.release(owner, InputKey.FORWARD); return true; }
+            if (alignOrdinal != ordinal) { alignOrdinal = ordinal; alignAimSent = false; }
+            InputManager.hold(owner, InputKey.SNEAK);
+            if (!alignAimSent) {
+                // Turn toward the bridge direction smoothly; previous placement aim points back/down at the old face.
+                RotationManager.lookAt(owner, new net.minecraft.world.phys.Vec3(mc.player.getX(), mc.player.getY() + 1.62, mc.player.getZ() + 4.0),
+                        RotationManager.PRIORITY_PATH, 45.0f);
+                alignAimSent = true;
+            }
+            if (!RotationManager.isOnTarget(3.0f)) { InputManager.release(owner, InputKey.FORWARD); return false; }
+            InputManager.hold(owner, InputKey.FORWARD, 1);
+            return false;
+        }
+        return true;
     }
 
     @Override public boolean prepareBlock(int ordinal) {
@@ -71,7 +103,7 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
         if (mc.player == null) return null;
         BlockPos feet = mc.player.blockPosition();
         int tx, ty, tz;
-        if (fixedTargetX != null) { tx = fixedTargetX; ty = fixedTargetY; tz = fixedTargetZ; }
+        if (fixedTargetX != null) { tx = fixedTargetX + stepX * ordinal; ty = fixedTargetY; tz = fixedTargetZ + stepZ * ordinal; }
         else { tx = feet.getX() + stepX; ty = feet.getY() - 1; tz = feet.getZ() + stepZ; }
         targetX = tx; targetY = ty; targetZ = tz;
         candidate = solveRealFace(mc, tx, ty, tz);

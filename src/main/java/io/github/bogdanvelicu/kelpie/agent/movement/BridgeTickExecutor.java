@@ -8,6 +8,8 @@ package io.github.bogdanvelicu.kelpie.agent.movement;
 public final class BridgeTickExecutor {
     public enum Status { RUNNING, DONE, STOPPED }
     public interface Access {
+        /** Optional tick-safe edge/aim positioning before a block ordinal; false means wait. */
+        default boolean alignForPlacement(int ordinal) { return true; }
         boolean prepareBlock(int ordinal);
         BridgeGeometry.Placement placementFor(int ordinal);
         void aimAt(int ordinal, BridgeGeometry.Placement placement);
@@ -58,6 +60,11 @@ public final class BridgeTickExecutor {
 
     private Progress prepare() {
         int ordinal = placed;
+        if (!access.alignForPlacement(ordinal)) {
+            if (++waitTicks >= maxWaitTicks) return stop("alignment_timeout_step_" + ordinal);
+            return snapshot("aligning_for_placement", "waiting_for_safe_edge_alignment");
+        }
+        waitTicks = 0;
         if (!access.prepareBlock(ordinal)) return stop("no_placeable_block_for_step_" + ordinal);
         current = access.placementFor(ordinal);
         if (current == null) return stop("missing_placement_geometry_" + ordinal);
