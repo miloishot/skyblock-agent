@@ -68,6 +68,8 @@ final class AgentSmokeDriver {
     private static final boolean LOCAL_WAIT_F8 = Boolean.getBoolean("skyagent.smokeLocalWaitF8");
     private static final boolean LOCAL_SCHEDULED_GAP = Boolean.getBoolean("skyagent.smokeLocalScheduledGap");
     private static final boolean LOCAL_GENERAL_L_BUILD = Boolean.getBoolean("skyagent.smokeLocalGeneralLBuild");
+    private static final boolean LOCAL_COLUMN_BUILD = Boolean.getBoolean("skyagent.smokeLocalColumnBuild");
+    private static final boolean LOCAL_ROW_BUILD = Boolean.getBoolean("skyagent.smokeLocalRowBuild");
     private static List<BuildPlanner.Target> localLBuildTargets;
     private static io.github.bogdanvelicu.kelpie.agent.scheduler.GatedRoutineScheduler localScheduler;
     private static boolean edgeAligned;
@@ -156,7 +158,9 @@ final class AgentSmokeDriver {
                             return;
                         }
                         module.setEnabled(true);
-                            boolean started = LOCAL_GENERAL_L_BUILD ? startLocalGeneralLBuild(mc, module)
+                            boolean started = LOCAL_ROW_BUILD ? startLocalRowBuild(mc, module)
+                                    : LOCAL_COLUMN_BUILD ? startLocalColumnBuild(mc, module)
+                                    : LOCAL_GENERAL_L_BUILD ? startLocalGeneralLBuild(mc, module)
                                     : LOCAL_SCHEDULED_GAP ? startScheduledGap()
                                     : (LOCAL_WAIT_F9 || LOCAL_WAIT_F8) ? true
                                     : LOCAL_ROUTINE_TREE ? startRoutineTreeHarvest()
@@ -170,7 +174,7 @@ final class AgentSmokeDriver {
                                     started, LOCAL_JERRY_PROBE, module.controller().state(), mc.player.blockPosition().toShortString(), mc.player.getYRot());
                             stage = 4;
                             if (LOCAL_BREAK_LOG) stage = 40;
-                            if (LOCAL_GENERAL_L_BUILD) stage = 45;
+                            if (LOCAL_GENERAL_L_BUILD || LOCAL_COLUMN_BUILD || LOCAL_ROW_BUILD) stage = 45;
                             ticks = 0;
                         } else if (ticks > SETTLE_TICKS * 10) {
                             logRecon(mc, "local-island-timeout");
@@ -630,6 +634,50 @@ final class AgentSmokeDriver {
         if (!plan.accepted()) return false;
         boolean started = module.startGeneralBlueprintForSmoke(plan, new io.github.bogdanvelicu.kelpie.agent.build.MinecraftBuildAccess(module));
         Kelpie.LOGGER.info("[SkyAgent smoke][local-general-l] start={} state={}", started, module.controller().state());
+        return started;
+    }
+
+    private static boolean startLocalColumnBuild(Minecraft mc, SkyAgentModule module) {
+        List<BuildPlanner.Target> targets = new ArrayList<>();
+        outer:
+        for (int z = 13; z >= 10; z--) for (int x = 12; x >= 9; x--) {
+            boolean ok = true;
+            for (int y = 100; y <= 104; y++) if (!mc.level.getBlockState(new BlockPos(x, y, z)).isAir()) { ok = false; break; }
+            if (!ok || !mc.level.getBlockState(new BlockPos(x, 99, z)).isSolid()) continue;
+            for (int y = 100; y <= 104; y++) targets.add(new BuildPlanner.Target(x, y, z, "minecraft:dirt", 0));
+            break outer;
+        }
+        localLBuildTargets = targets;
+        BuildPlanner.Plan plan = BuildPlanner.plan(targets, 20);
+        Kelpie.LOGGER.info("[SkyAgent smoke][local-column] targets={} planAccepted={} reason={}",
+                targets.stream().map(t -> "(" + t.x() + "," + t.y() + "," + t.z() + ")").toList(), plan.accepted(), plan.reason());
+        if (!plan.accepted()) return false;
+        boolean started = module.startGeneralBlueprintForSmoke(plan, new io.github.bogdanvelicu.kelpie.agent.build.MinecraftBuildAccess(module));
+        Kelpie.LOGGER.info("[SkyAgent smoke][local-column] start={} state={}", started, module.controller().state());
+        return started;
+    }
+
+    private static boolean startLocalRowBuild(Minecraft mc, SkyAgentModule module) {
+        List<BuildPlanner.Target> targets = new ArrayList<>();
+        outer:
+        for (int z = 11; z >= 10; z--) for (int x = 12; x >= 8; x--) {
+            boolean ok = true;
+            for (int k = 0; k < 5; k++) {
+                BlockPos feet = new BlockPos(x, 100, z + k);
+                if (!mc.level.getBlockState(feet).isAir() || !mc.level.getBlockState(feet.below()).isSolid()
+                        || !mc.level.getBlockState(feet.above()).isAir()) { ok = false; break; }
+            }
+            if (!ok) continue;
+            for (int k = 0; k < 5; k++) targets.add(new BuildPlanner.Target(x, 100, z + k, "minecraft:dirt", 0));
+            break outer;
+        }
+        localLBuildTargets = targets;
+        BuildPlanner.Plan plan = BuildPlanner.plan(targets, 20);
+        Kelpie.LOGGER.info("[SkyAgent smoke][local-row] targets={} planAccepted={} reason={}",
+                targets.stream().map(t -> "(" + t.x() + "," + t.y() + "," + t.z() + ")").toList(), plan.accepted(), plan.reason());
+        if (!plan.accepted()) return false;
+        boolean started = module.startGeneralBlueprintForSmoke(plan, new io.github.bogdanvelicu.kelpie.agent.build.MinecraftBuildAccess(module));
+        Kelpie.LOGGER.info("[SkyAgent smoke][local-row] start={} state={}", started, module.controller().state());
         return started;
     }
 

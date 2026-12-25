@@ -106,6 +106,12 @@ if (project.hasProperty('smokeLocalGeneralLBuild')) {
 if (project.hasProperty('smokeLBuildChoice')) {
     jvmArguments.add("-Dskyagent.smokeLBuildChoice=${project.property('smokeLBuildChoice')}")
 }
+if (project.hasProperty('smokeLocalColumnBuild')) {
+    jvmArguments.add("-Dskyagent.smokeLocalColumnBuild=${project.property('smokeLocalColumnBuild')}")
+}
+if (project.hasProperty('smokeLocalRowBuild')) {
+    jvmArguments.add("-Dskyagent.smokeLocalRowBuild=${project.property('smokeLocalRowBuild')}")
+}
         }
     }
 }

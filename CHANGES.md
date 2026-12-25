@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Farm schematic research + 5-row PASS / vertical 5-column fail-closed 3/5 - 2026-12-26
+
+- Researched official Farming Council per-crop tutorials (no universal all-farm schematic) and mcbuild old two-part Timedeo pumpkin litematic; Builder Wand wiki 241 same-type connected faces, crops unsupported/buggy, undo last, Garden use unverified. Bot on local Swofty (Dirt proxy): 5-block ground row (9,100,11..15) fully PASS 5/5 real Dirt, Dirt16->11, stands7,7->6,10->6,12, IDLE held empty; vertical 5-column (12,100..104,13) built 3/5 real Dirt (counts16->13) from stands9,100,12 and11,101,12 then STOPPED no viable higher standing/reach for top faces, y103/y104 air, no false success. Improvements: flexible interior aim sampling, stand vertical search dy -4..+2, actionable executor exception reason. Still no live Builder Wand/Ruler/Garden/crops/water/tilling; full171 suites/748 tests/0 failures.
+
 ### General blueprint build Access + live L-shape at two Swofty locations PASS - 2026-12-26
 
 - Added agent.build.MinecraftBuildAccess implementing BuildTickExecutor.Access for arbitrary nearby targets: pre-validated real standing blocks, normal PathExecutor Goal.oneOf navigation, actual-eye exposed support-face ray solve (UP/WEST live), smooth RotationManager aim, vanilla useItemOn, exact block + hotbar count decrease verification, then advanceWithoutStepping (next target re-plans). BuildTickExecutor gains optional advanceWithoutStepping default false preserving bridge contract; new unit test 2-target stay placement. Dev smoke startGeneralBlueprintForSmoke/ownership + driver smokeLocalGeneralLBuild/smokeLBuildChoice. Live placed dirt L at (9,100,12),(9,100,13),(10,100,12) and second location (9,100,11),(9,100,12),(10,100,11): 3/3 real blocks each, Dirt16->13, stands 7,9 ->6,11 ->7,10 and 7,8 ->6,10 ->7,9, IDLE held empty; full 171 suites/748 tests/0 failures/17 skipped. Still flat-ground small slice, no arbitrary terrain/schematic/Garden/wand/storage/rollback; no ban-proof claim.
