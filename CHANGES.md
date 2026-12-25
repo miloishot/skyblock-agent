@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 53 — smooth RotationManager-gated real placement probe — 2026-12-25
+
+- `MinecraftBridgeAccess` no longer direct-sets yaw/pitch: `RotationManager.lookAt(...PRIORITY_AIM,25f)`; placement deferred until `isOnTarget(2f)`, then real `useItemOn(BlockHitResult)`. Target-cell verification fixed to planned air target (not existing support), standing requires target block present/tighter tolerance; ray clip inward epsilon fixes boundary miss. Live local overhang probe: waiting_for_observed_block several ticks → DONE placed=1/1 at `(7,99,16)` after ray matched SOUTH face `(7,99,15)`. Dev one-block only; no PathExecutor fallback/Garden/wand/debug overlay yet.
+
 ### Task 50 — overhang bridge solver probe still fail-closed — 2026-12-25
 
 - Fixed-target `MinecraftBridgeAccess` for planned support; dev probe aligns via SNEAK overhang (z~16.18), solver rejects `no_exposed_support_face_in_reach_or_line_of_sight`, placed 0/1 held=''. Added solver rejection log. Still no real agent block placement; instrument actual ClipContext hit/direction next. Task43 earlier claim stands corrected.

@@ -26,10 +26,12 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
     private final Object owner;
     private final int stepX, stepZ;
     private final Integer fixedTargetX, fixedTargetY, fixedTargetZ;
+    private int targetX, targetY, targetZ;
     private int selectedSlot = -1;
     private final int[] used = new int[9];
     private BridgeGeometry.Placement current;
     private BridgePlacementSolver.Candidate candidate;
+    private boolean pendingPlacement;
 
     public MinecraftBridgeAccess(Object owner, int stepX, int stepZ) {
         if (owner == null || Math.abs(stepX) + Math.abs(stepZ) != 1) throw new IllegalArgumentException("owner/cardinal step required");
@@ -41,6 +43,7 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
         if (owner == null) throw new IllegalArgumentException("owner required");
         this.owner = owner; this.stepX = 0; this.stepZ = 1;
         this.fixedTargetX = targetSupportX; this.fixedTargetY = targetSupportY; this.fixedTargetZ = targetSupportZ;
+        this.targetX = targetSupportX; this.targetY = targetSupportY; this.targetZ = targetSupportZ;
     }
 
     @Override public boolean prepareBlock(int ordinal) {
@@ -66,6 +69,7 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
         int tx, ty, tz;
         if (fixedTargetX != null) { tx = fixedTargetX; ty = fixedTargetY; tz = fixedTargetZ; }
         else { tx = feet.getX() + stepX; ty = feet.getY() - 1; tz = feet.getZ() + stepZ; }
+        targetX = tx; targetY = ty; targetZ = tz;
         candidate = solveRealFace(mc, tx, ty, tz);
         current = new BridgeGeometry.Placement(candidate == null ? tx : candidate.supportX(), candidate == null ? ty : candidate.supportY(),
                 candidate == null ? tz : candidate.supportZ(), candidate == null ? 0 : candidate.hitX(), candidate == null ? 0 : candidate.hitY(),
@@ -78,28 +82,30 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
         if (candidate == null) return;
-        double ex = mc.player.getX(), ey = mc.player.getY() + 1.62, ez = mc.player.getZ();
-        double dx = candidate.hitX() - ex, dy = candidate.hitY() - ey, dz = candidate.hitZ() - ez;
-        float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
-        float pitch = (float) Math.max(-90, Math.min(90, -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx*dx + dz*dz)))));
-        mc.player.setYRot(yaw); mc.player.setXRot(pitch);
+        // Smooth camera only: RotationManager owns the turn; never direct-set yaw/pitch on the player.
+        RotationManager.lookAt(owner, new net.minecraft.world.phys.Vec3(candidate.hitX(), candidate.hitY(), candidate.hitZ()),
+                RotationManager.PRIORITY_AIM, 25.0f);
     }
 
     @Override public void requestPlace(int ordinal) {
         if (selectedSlot < 0) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (selectedSlot < 0 || candidate == null || mc.player == null) return;
-        InputManager.selectHotbar(selectedSlot);
-        Direction direction = Direction.valueOf(candidate.face().name());
-        BlockHitResult hit = new BlockHitResult(new net.minecraft.world.phys.Vec3(candidate.hitX(), candidate.hitY(), candidate.hitZ()),
-                direction, new BlockPos(candidate.supportX(), candidate.supportY(), candidate.supportZ()), false);
-        mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
+        // Deferred until blockPresent observes the camera has settled on the solved face.
+        pendingPlacement = selectedSlot >= 0 && candidate != null;
     }
 
     @Override public boolean blockPresent(int ordinal, BridgeGeometry.Placement placement) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return false;
-        return !mc.level.getBlockState(new BlockPos(placement.supportX(), placement.supportY(), placement.supportZ())).isAir();
+        if (pendingPlacement) {
+            if (!RotationManager.isOnTarget(2.0f)) return false;
+            pendingPlacement = false;
+            InputManager.selectHotbar(selectedSlot);
+            Direction direction = Direction.valueOf(candidate.face().name());
+            BlockHitResult hit = new BlockHitResult(new net.minecraft.world.phys.Vec3(candidate.hitX(), candidate.hitY(), candidate.hitZ()),
+                    direction, new BlockPos(candidate.supportX(), candidate.supportY(), candidate.supportZ()), false);
+            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
+        }
+        return !mc.level.getBlockState(new BlockPos(targetX, targetY, targetZ)).isAir();
     }
 
     @Override public void requestStep(int ordinal, BridgeGeometry.Placement placement) {
@@ -110,7 +116,8 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         if (p == null) return false;
-        boolean standing = Math.abs(p.getX() - placement.stepX()) < 0.35 && Math.abs(p.getZ() - placement.stepZ()) < 0.35
+        boolean standing = !mc.level.getBlockState(new BlockPos(targetX, targetY, targetZ)).isAir()
+                && Math.abs(p.getX() - placement.stepX()) < 0.30 && Math.abs(p.getZ() - placement.stepZ()) < 0.30
                 && Math.abs(p.getY() - placement.stepY()) < 0.4;
         if (standing) InputManager.release(owner, InputKey.FORWARD);
         return standing;
@@ -120,6 +127,7 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
         InputManager.releaseAll(owner);
         RotationManager.cancelAll(owner);
         InputManager.release(owner, InputKey.FORWARD);
+        pendingPlacement = false;
     }
 
     /** Real level probe + geometric hit-ray check used by BridgePlacementSolver before any vanilla useItemOn. */
@@ -135,10 +143,18 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
             }
             public boolean clearRay(double ex,double ey,double ez,double hx,double hy,double hz,BridgePlacementSolver.Face face) {
                 var from = new net.minecraft.world.phys.Vec3(ex,ey,ez);
-                var hit = mc.level.clip(new ClipContext(from, new net.minecraft.world.phys.Vec3(hx,hy,hz), ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player));
-                if (!(hit instanceof BlockHitResult b) || hit.getType() != HitResult.Type.BLOCK) return false;
+                // Clip a hair inside the support: ending exactly on the face plane can report MISS due to floating precision.
+                var to = new net.minecraft.world.phys.Vec3(hx - face.dx * 0.02, hy - face.dy * 0.02, hz - face.dz * 0.02);
+                var hit = mc.level.clip(new ClipContext(from, to, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player));
+                if (!(hit instanceof BlockHitResult b) || hit.getType() != HitResult.Type.BLOCK) {
+                    io.github.bogdanvelicu.kelpie.Kelpie.LOGGER.info("[SkyAgent bridge-probe] clip-miss face={} hitType={}", face.name(), hit.getType());
+                    return false;
+                }
                 int sx = tx - face.dx, sy = ty - face.dy, sz = tz - face.dz;
-                return b.getBlockPos().equals(new BlockPos(sx,sy,sz)) && b.getDirection() == Direction.valueOf(face.name());
+                Direction expectedDir = Direction.valueOf(face.name());
+                io.github.bogdanvelicu.kelpie.Kelpie.LOGGER.info("[SkyAgent bridge-probe] clip face={} expectedSupport=({},{},{}) expectedDir={} actualBlock={} actualDir={} loc={}",
+                        face.name(), sx, sy, sz, expectedDir, b.getBlockPos(), b.getDirection(), b.getLocation());
+                return b.getBlockPos().equals(new BlockPos(sx,sy,sz)) && b.getDirection() == expectedDir;
             }
         };
         double ex = mc.player.getX(), ey = mc.player.getY() + 1.62, ez = mc.player.getZ();
