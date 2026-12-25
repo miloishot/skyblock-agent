@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 114 - paid-test restart cap denial preserves committed artificial spend - 2026-12-25
+
+- Fresh client on paid-test file runsToday1 spend0.25: explicit smoke enable+arm=true; tick1 allowed=false daily_run_cap armed=true; no gap/probe/routine, agentState IDLE runsToday1; file unchanged runsToday1 spentToday0.25 spentMonth0.25. Confirms restart denial before starter does not alter prior committed spend. Smoke-only artificial cost; no real AI/ledger/UI/timer/Garden/acceptance.
+
 ### Task 112 - live allowed scheduled run commits/persists artificial $0.25 estimate - 2026-12-25
 
 - Added smokeLocalScheduledPaid plan estimated0.25 daily5 monthly10; live on separate schedule-gate-paid-test.json: tick1 allowed=true gate_committed_and_routine_started armed=false -> gap routine bridge15/15 cross9,100,32 COMPLETED actions5 ticks357; persisted runsToday1 spentToday0.25 spentMonth0.25. Complements Task106 denied low-cap wrote nothing. Artificial estimates only, not real AI pricing/SpendLedger; smoke programmatic/local; normal profile file untouched.
