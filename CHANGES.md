@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 90 - tree routine 3/3 COMPLETED after 60-tick island-settle gate - 2026-12-25
+
+- Diagnosed Task89 third-run timeout race: Swofty island CREATE completed ~2s after probe started on preloaded client terrain. Driver LOCAL_ROUTINE_TREE now waits 60 extra ready ticks before enabling/starting. Three fresh sequential runs all COMPLETED local_tree_harvest actions11 ticks525; inventory baseline0 -> oakLogs 7/5/5 for five broken logs (runs2/3 exact; run1 extra2 unexplained, only verify increase). Smoke local stability hardening only; no general tree/Garden/wand/acceptance.
+
 ### Task 89 - repeated local tree routine runs 2 COMPLETED, 1 fail-closed - 2026-12-25
 
 - Driver now waits for RoutineSession terminal instead of first intermediate SkyAgent IDLE during tree routine; ran three fresh sequential local tree routines exit0. Runs1/2 COMPLETED reason tree_harvested_logs_5_oak_inventory_5_baseline_0 actions11 ticks530/529. Run3 first log remained Oak Log through 160 ATTACK ticks -> probe TIMEOUT -> routine STOPPED safety:ROUTINE_FAILED local log probe timeout actions1 ticks161 held=''. Cause undiagnosed; honest 2/3 only, timeout fails closed; do not claim stable tree 3/3.

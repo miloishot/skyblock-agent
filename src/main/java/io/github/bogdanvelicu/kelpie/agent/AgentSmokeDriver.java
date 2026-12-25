@@ -67,6 +67,7 @@ final class AgentSmokeDriver {
     private static boolean edgeAligned;
     private static boolean bridgeGhostShot;
     private static int localLogsBroken;
+    private static int localReadyTicks;
     private static boolean localNpcClicked;
     private static int stage;
     private static int ticks;
@@ -141,8 +142,14 @@ final class AgentSmokeDriver {
                                 && (mc.isWindowActive() || (SkyAgentAddon.config() != null && SkyAgentAddon.config().localBackgroundMode))) {
                             logRecon(mc, "local-island-loaded");
                             Screenshot.grab(mc, true);
-                            if (LOCAL_JERRY_PROBE) logTerrainColumns(mc);
-                            module.setEnabled(true);
+                        if (LOCAL_JERRY_PROBE) logTerrainColumns(mc);
+                        if (LOCAL_ROUTINE_TREE && localReadyTicks < 60) {
+                            localReadyTicks++;
+                            if (localReadyTicks % 15 == 0) Kelpie.LOGGER.info("[SkyAgent smoke][local-trial] waiting island create/settle ticks={}/60 coords={}", localReadyTicks, mc.player.blockPosition().toShortString());
+                            ticks++;
+                            return;
+                        }
+                        module.setEnabled(true);
                             boolean started = LOCAL_ROUTINE_TREE ? startRoutineTreeHarvest()
                                     : LOCAL_BREAK_LOG ? module.startLocalLogProbeForSmoke(new BlockPos(4, 100, 10))
                                     : LOCAL_ROUTINE_GAP_WALK ? startRoutineGapWalk()
