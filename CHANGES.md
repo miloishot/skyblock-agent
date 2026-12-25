@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 12 — mood/curiosity daily planner + activity envelope pure core — 2026-12-25
+
+- Added `agent.planner.DriveModel`, `MoodSampler`, `UtilityScorer`, `ActivityEnvelope`, `SessionPlan`, `DailyPlanner`: seeded bounded mood/drift, transparent utility (drives × risk/feasibility × novelty/diminishing outcome × energy/priority), top-3 weighted choice, optional small secondary, fatigue/failure-shortened varied breaks/micro-pauses, readable why/success/stop and explicit user-start/no-unattended flags.
+- Added `MoodSamplerTest` (3) and `DailyPlannerTest` (5), including 30-day varied feasible simulation. No persistence/live starter integration yet.
+
 ### Task 11 — progression requirements + upgrade planner pure core — 2026-12-25
 
 - Added `agent.progression.Requirement`, `ProgressState`, `UpgradeCandidate`, `GapAnalyzer`, `CollectionPlan`, `AcquisitionPlan`, `UpgradePlanner`: pure requirement gaps, Balanced caps (reserve/per-purchase/daily deployment), seven outcomes, stepping-stone and veto/priority ranking, stale/missing price DEFER, evidence/confidence reasons.
