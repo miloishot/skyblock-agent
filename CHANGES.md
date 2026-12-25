@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 112 - live allowed scheduled run commits/persists artificial $0.25 estimate - 2026-12-25
+
+- Added smokeLocalScheduledPaid plan estimated0.25 daily5 monthly10; live on separate schedule-gate-paid-test.json: tick1 allowed=true gate_committed_and_routine_started armed=false -> gap routine bridge15/15 cross9,100,32 COMPLETED actions5 ticks357; persisted runsToday1 spentToday0.25 spentMonth0.25. Complements Task106 denied low-cap wrote nothing. Artificial estimates only, not real AI pricing/SpendLedger; smoke programmatic/local; normal profile file untouched.
+
 ### Task 106 - live nonzero-cost daily budget cap denies scheduled start - 2026-12-25
 
 - Added smoke-only schedule file override (skyagent.smokeScheduleFile only when skyagent.smoke true) and smokeLocalScheduledLowCap plan dailyCap0.10 estimated0.25. Live log arm=true; tick1 allowed=false reason=daily_budget_cap armed=true; DENIED agentState=IDLE runsToday=0; no gap/probe/routine; separate budget-test file not created (denial wrote nothing). Normal profile schedule file untouched. Smoke programmatic/hardcoded/local only; no real AI cost/SpendLedger/UI/timer/Garden/wand/economy/acceptance.

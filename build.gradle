@@ -94,6 +94,9 @@ if (project.hasProperty('smokeLocalScheduledGap')) {
 if (project.hasProperty('smokeLocalScheduledLowCap')) {
     jvmArguments.add("-Dskyagent.smokeLocalScheduledLowCap=${project.property('smokeLocalScheduledLowCap')}")
 }
+if (project.hasProperty('smokeLocalScheduledPaid')) {
+    jvmArguments.add("-Dskyagent.smokeLocalScheduledPaid=${project.property('smokeLocalScheduledPaid')}")
+}
 if (project.hasProperty('smokeScheduleFile')) {
     jvmArguments.add("-Dskyagent.smokeScheduleFile=${project.property('smokeScheduleFile')}")
 }

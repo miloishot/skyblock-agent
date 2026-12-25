@@ -744,12 +744,13 @@ final class AgentSmokeDriver {
         gate.enable(); // explicit smoke-test user approval for this local run only
         localScheduler = new io.github.bogdanvelicu.kelpie.agent.scheduler.GatedRoutineScheduler();
         boolean lowCap = Boolean.getBoolean("skyagent.smokeLocalScheduledLowCap");
+        boolean paid = Boolean.getBoolean("skyagent.smokeLocalScheduledPaid");
         io.github.bogdanvelicu.kelpie.agent.scheduler.GatedScheduler.Window window = new io.github.bogdanvelicu.kelpie.agent.scheduler.GatedScheduler.Window(
                 java.time.ZoneOffset.UTC, java.time.LocalTime.MIDNIGHT, java.time.LocalTime.of(23, 59, 59, 999_000_000), false);
         boolean armed = localScheduler.arm(new io.github.bogdanvelicu.kelpie.agent.scheduler.GatedRoutineScheduler.Plan(
                 io.github.bogdanvelicu.kelpie.agent.routines.LocalGapBridgeWalkRoutine.ID,
                 io.github.bogdanvelicu.kelpie.agent.routines.LocalGapBridgeWalkRoutine.GOAL, window, 400, 1,
-                lowCap ? 0.10 : 5.0, 10.0, lowCap ? 0.25 : 0.0));
+                lowCap ? 0.10 : 5.0, 10.0, (lowCap || paid) ? 0.25 : 0.0));
         Kelpie.LOGGER.info("[SkyAgent smoke][scheduled-gap] explicit smoke enable + arm={} gateEnabled={}", armed, gate.isEnabled());
         return armed;
     }
