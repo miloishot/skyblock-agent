@@ -21,6 +21,7 @@ public final class BridgeInventoryPolicy {
         public Selection { sourceSlots = List.copyOf(sourceSlots); }
     }
     private BridgeInventoryPolicy() { }
+    public static boolean isKnownSafe(String itemId) { return itemId != null && KNOWN_SAFE.contains(itemId); }
     public static Selection select(List<Slot> hotbar, int requiredBlocks, int reserveBlocks) {
         if (hotbar == null || requiredBlocks < 1 || reserveBlocks < 0) return new Selection(false, 0, List.of(), "invalid_inventory_or_requirement");
         List<Slot> usable = new ArrayList<>();

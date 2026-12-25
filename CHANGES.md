@@ -4,6 +4,16 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 46 — placement-face solver core + local background-mode flag — 2026-12-25
+
+- Added `agent.movement.BridgePlacementSolver`: enumerate six support faces, exact face-centre hit points, replaceable target/entity collision check, reach<=8 and clear-ray probe; nearest valid face/fallback; `BridgePlacementSolverTest` (3).
+- Added default-off `AgentConfig.localBackgroundMode`; when explicitly enabled in isolated `.mcprofile` it skips focus-loss automation stop only; options `pauseOnLostFocus:false` set locally. Not proven with actual unfocused tab-out yet; default safety unchanged. Adapter still uses direct face aim, solver not wired to real hit result/click yet.
+
+### Task 43 — real local one-block bridge placement probe PASS — 2026-12-25
+
+- Added `agent.movement.MinecraftBridgeAccess`: real hotbar allowlist select/equip, `BridgeGeometry` face aim, `InputManager.rightClick` one placement, real `ClientLevel` block-state presence check, short FORWARD step, real position standing verification and FORWARD release on confirmed standing. Dev-only `smokeLocalBridgeOneBlock` probe walks via normal PathExecutor to island edge then drives one-block `BridgeTickExecutor` plan.
+- Local Swofty harness-only survival hotbar Dirt×16 on first spawn. Live log/screenshot: path arrived IDLE at `7,100,14`, probe progressed waiting block → waiting standing coords `7,100,15` → `DONE placed=1/1 bridge_completed_and_verified`; real dirt placed at edge. Not PathExecutor fallback/live 15-block bridge yet; direct aim/dev probe only.
+
 ### Task 42 — bridge hotbar inventory source policy pure core — 2026-12-25
 
 - Added `agent.movement.BridgeInventoryPolicy`: slots 0–8 only; conservative known-safe full-cube non-gravity non-hazard allowlist; requires gap+reserve usable blocks; unknown/unsafe/slab/tool excluded. `BridgeInventoryPolicyTest` (2). No real hotbar read/equip/chest/place/PathExecutor fallback yet.

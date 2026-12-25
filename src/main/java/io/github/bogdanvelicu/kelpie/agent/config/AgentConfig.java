@@ -26,6 +26,12 @@ public final class AgentConfig {
     /** Natural HandLook camera opt-in. Stays off until Task 7 singleplayer A/B review; existing SMOOTH remains default. */
     public boolean handLookEnabled = false;
 
+    /**
+     * Local test-profile only: keep injected automation ticks running while the Minecraft window is unfocused.
+     * Default false preserves the normal FOCUS_LOST fail-closed safety stop. Never enable for public play by default.
+     */
+    public boolean localBackgroundMode = false;
+
     /** Optional per-capability overrides; absent entries use the registry's safe defaults (new/high-risk disabled). */
     public Map<String, Boolean> movementCapabilities = new LinkedHashMap<>();
 

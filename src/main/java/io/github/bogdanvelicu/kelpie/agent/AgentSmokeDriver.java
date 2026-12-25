@@ -5,6 +5,10 @@ import io.github.bogdanvelicu.kelpie.agent.core.RunState;
 import io.github.bogdanvelicu.kelpie.agent.core.Severity;
 import io.github.bogdanvelicu.kelpie.agent.memory.ProfileSnapshot;
 import io.github.bogdanvelicu.kelpie.agent.world.GameAccountReader;
+import io.github.bogdanvelicu.kelpie.agent.movement.BridgeGeometry;
+import io.github.bogdanvelicu.kelpie.agent.movement.BridgePlanner;
+import io.github.bogdanvelicu.kelpie.agent.movement.BridgeTickExecutor;
+import io.github.bogdanvelicu.kelpie.agent.movement.MinecraftBridgeAccess;
 import io.github.bogdanvelicu.kelpie.config.KeybindManager;
 import io.github.bogdanvelicu.kelpie.module.ModuleManager;
 import io.github.bogdanvelicu.kelpie.util.input.InputManager;
@@ -38,6 +42,8 @@ final class AgentSmokeDriver {
     private static final boolean KEEP_OPEN = Boolean.getBoolean("skyagent.smokeKeepOpen");
     private static final boolean LOCAL_SKYBLOCK_TRIAL = Boolean.getBoolean("skyagent.smokeLocalSkyblockTrial");
     private static final boolean LOCAL_JERRY_PROBE = Boolean.getBoolean("skyagent.smokeLocalJerryProbe");
+    private static final boolean LOCAL_BRIDGE_PROBE = Boolean.getBoolean("skyagent.smokeLocalBridgeOneBlock");
+    private static BridgeTickExecutor bridgeProbe;
     private static boolean localNpcClicked;
     private static int stage;
     private static int ticks;
@@ -108,12 +114,14 @@ final class AgentSmokeDriver {
                         } else if (ticks > SETTLE_TICKS && ticks <= SETTLE_TICKS + 60) {
                             glideTowardLocalNpc(mc, (ticks - SETTLE_TICKS) / 60.0);
                             if (ticks == SETTLE_TICKS + 60) enterLocalSkyBlock(mc);
-                        } else if (ticks > SETTLE_TICKS + 70 && mc.player != null && mc.player.blockPosition().getY() >= 90 && mc.gui.screen() == null) {
+                        } else if (ticks > SETTLE_TICKS + 70 && mc.player != null && mc.player.blockPosition().getY() >= 90 && mc.gui.screen() == null
+                                && (mc.isWindowActive() || (SkyAgentAddon.config() != null && SkyAgentAddon.config().localBackgroundMode))) {
                             logRecon(mc, "local-island-loaded");
                             Screenshot.grab(mc, true);
                             if (LOCAL_JERRY_PROBE) logTerrainColumns(mc);
                             module.setEnabled(true);
-                            boolean started = LOCAL_JERRY_PROBE ? module.startWalkToForSmoke(new BlockPos(9, 100, 12)) : module.startDebugWalkForSmoke();
+                            boolean started = LOCAL_BRIDGE_PROBE ? module.startWalkToForSmoke(new BlockPos(7, 100, 15))
+                                    : LOCAL_JERRY_PROBE ? module.startWalkToForSmoke(new BlockPos(9, 100, 12)) : module.startDebugWalkForSmoke();
                             Kelpie.LOGGER.info("[SkyAgent smoke][local-trial] module enabled; local action start={} jerryProbe={} state={} coords={} yaw={}",
                                     started, LOCAL_JERRY_PROBE, module.controller().state(), mc.player.blockPosition().toShortString(), mc.player.getYRot());
                             stage = 4;
@@ -199,6 +207,9 @@ final class AgentSmokeDriver {
                 if (module.controller().state() != RunState.RUNNING || ticks >= WALK_TIMEOUT_TICKS) {
                     Kelpie.LOGGER.info("[SkyAgent smoke] debug walk ended; state={} reason={} held='{}'",
                             module.controller().state(), module.controller().lastStop(), InputManager.heldSummary());
+                    if (LOCAL_BRIDGE_PROBE && module.controller().state() == RunState.IDLE) {
+                        stage = 30; ticks = 0; ticks++; return;
+                    }
                     if (LOCAL_JERRY_PROBE && module.controller().state() == RunState.IDLE) {
                         stage = 20;
                         ticks = 0;
@@ -305,6 +316,23 @@ final class AgentSmokeDriver {
                     Kelpie.LOGGER.info("[SkyAgent smoke][local-jerry] menu closed by recon helper; agent walk state={}", module.controller().state());
                     stage = 99;
                     ticks = 0;
+                }
+            }
+            case 30 -> {
+                if (ticks < SETTLE_TICKS) break;
+                if (bridgeProbe == null) {
+                    logRecon(mc, "bridge-edge-arrived");
+                    bridgeProbe = new BridgeTickExecutor(new BridgePlanner.Plan(BridgePlanner.Status.BRIDGE, 1, 1, "local_dev_one_block_probe"),
+                            new MinecraftBridgeAccess(module, 0, 1), 40);
+                    Kelpie.LOGGER.info("[SkyAgent smoke][local-bridge] probe started; coords={} yaw={} pitch={} hotbar0='{}'", mc.player.blockPosition().toShortString(), mc.player.getYRot(), mc.player.getXRot(), mc.player.getInventory().getItem(0).getHoverName().getString());
+                }
+                BridgeTickExecutor.Progress p = bridgeProbe.tick();
+                if (ticks % 5 == 0 || p.status() != BridgeTickExecutor.Status.RUNNING) Kelpie.LOGGER.info("[SkyAgent smoke][local-bridge] status={} placed={}/{} phase={} reason={} coords={} held='{}'", p.status(), p.placedBlocks(), p.requiredBlocks(), p.phase(), p.reason(), mc.player.blockPosition().toShortString(), InputManager.heldSummary());
+                if (p.status() != BridgeTickExecutor.Status.RUNNING) {
+                    logRecon(mc, "bridge-probe-ended");
+                    Screenshot.grab(mc, true);
+                    bridgeProbe = null;
+                    stage = 99; ticks = 0;
                 }
             }
             default -> {

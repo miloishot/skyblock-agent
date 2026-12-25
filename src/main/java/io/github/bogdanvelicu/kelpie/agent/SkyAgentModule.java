@@ -124,7 +124,8 @@ public final class SkyAgentModule extends Module {
             return;
         }
 
-        if (!mc.isWindowActive() && controller.state() != RunState.IDLE
+        boolean backgroundMode = SkyAgentAddon.config() != null && SkyAgentAddon.config().localBackgroundMode;
+        if (!backgroundMode && !mc.isWindowActive() && controller.state() != RunState.IDLE
                 && controller.state() != RunState.STOPPED && controller.state() != RunState.OFF) {
             emergencyStop(StopCode.FOCUS_LOST, Severity.WARNING, "Window lost focus");
             return;
@@ -228,7 +229,7 @@ public final class SkyAgentModule extends Module {
         BlockPos target = player.blockPosition().offset(dx, 0, dz);
         if (controller.beginScan() && controller.beginPlanning() && controller.beginRunning()) {
             activity = "Debug walk to " + target.toShortString();
-            debugWalk = PathExecutor.walkTo(this, Goal.near(target, 1)).sprint(true);
+            debugWalk = PathExecutor.walkTo(this, Goal.near(target, 1)).sprint(false);
             SessionJournal journal = SkyAgentAddon.journal();
             if (journal != null) {
                 journal.goal(Instant.now(), "debug_walk:" + target.toShortString(), true, "user requested debug walk");
