@@ -95,7 +95,12 @@ public final class SkyAgentAddon {
         }
         safety = new SafetyCoordinator();
         // Loads persisted counters/latch into a disabled controller; no timer or auto-start is wired here.
-        scheduleGate = new ScheduleGateService(FabricLoader.getInstance().getConfigDir().resolve("skyagent").resolve("schedule-gate.json"));
+        Path schedulePath = FabricLoader.getInstance().getConfigDir().resolve("skyagent").resolve("schedule-gate.json");
+        String smokeScheduleFile = System.getProperty("skyagent.smokeScheduleFile");
+        if (Boolean.getBoolean("skyagent.smoke") && smokeScheduleFile != null && !smokeScheduleFile.isBlank()) {
+            schedulePath = Path.of(smokeScheduleFile);
+        }
+        scheduleGate = new ScheduleGateService(schedulePath);
         AgentSmokeDriver.initIfRequested();
     }
 

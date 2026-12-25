@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 106 - live nonzero-cost daily budget cap denies scheduled start - 2026-12-25
+
+- Added smoke-only schedule file override (skyagent.smokeScheduleFile only when skyagent.smoke true) and smokeLocalScheduledLowCap plan dailyCap0.10 estimated0.25. Live log arm=true; tick1 allowed=false reason=daily_budget_cap armed=true; DENIED agentState=IDLE runsToday=0; no gap/probe/routine; separate budget-test file not created (denial wrote nothing). Normal profile schedule file untouched. Smoke programmatic/hardcoded/local only; no real AI cost/SpendLedger/UI/timer/Garden/wand/economy/acceptance.
+
 ### Task 103 - live restart persisted daily cap denies second scheduled launch - 2026-12-25
 
 - Driver now logs and ends smoke wait on scheduler denial. Fresh second client after Task102 persisted runsToday1: explicit enable+arm=true; tick1 allowed=false reason=daily_run_cap armed=true; no gap/probe/routine started, agentState IDLE runsToday1; persisted file remains runsToday1. Real process-restart persistence/gate fail-closed before starter verified. Smoke programmatic enable/arm/hardcoded plan/cost0 only; no normal timer/UI/real AI budget/ledger/Garden/acceptance.
