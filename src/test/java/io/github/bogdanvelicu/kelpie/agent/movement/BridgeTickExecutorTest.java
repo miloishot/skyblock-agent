@@ -70,4 +70,30 @@ class BridgeTickExecutorTest {
         BridgeTickExecutor rejected = new BridgeTickExecutor(new BridgePlanner.Plan(BridgePlanner.Status.STOP,0,0,"hazard"), new Fake(), 2);
         assertEquals(BridgeTickExecutor.Status.STOPPED, rejected.tick().status());
     }
+
+    @Test
+    void alignmentWaitIsBoundedTimesOutAndReleasesWithoutPreparingOrPlacing() {
+        List<String> calls = new ArrayList<>();
+        BridgeTickExecutor.Access waiting = new BridgeTickExecutor.Access() {
+            public boolean alignForPlacement(int ordinal) { calls.add("align"+ordinal); return false; }
+            public boolean prepareBlock(int ordinal) { calls.add("prepare"+ordinal); return true; }
+            public BridgeGeometry.Placement placementFor(int ordinal) { calls.add("placement"+ordinal); return PLACE; }
+            public void aimAt(int ordinal, BridgeGeometry.Placement p) { calls.add("aim"+ordinal); }
+            public void requestPlace(int ordinal) { calls.add("place"+ordinal); }
+            public boolean blockPresent(int ordinal, BridgeGeometry.Placement p) { calls.add("observeBlock"+ordinal); return true; }
+            public void requestStep(int ordinal, BridgeGeometry.Placement p) { calls.add("step"+ordinal); }
+            public boolean standingOn(int ordinal, BridgeGeometry.Placement p) { calls.add("observeStand"+ordinal); return true; }
+            public void releaseAll(String reason) { calls.add("release:"+reason); }
+        };
+        BridgeTickExecutor e = new BridgeTickExecutor(PLAN, waiting, 3);
+        assertEquals("waiting_for_safe_edge_alignment", e.tick().reason());
+        assertEquals("waiting_for_safe_edge_alignment", e.tick().reason());
+        BridgeTickExecutor.Progress stop = e.tick();
+        assertEquals(BridgeTickExecutor.Status.STOPPED, stop.status());
+        assertEquals("alignment_timeout_step_0", stop.reason());
+        assertEquals(0, stop.placedBlocks());
+        assertFalse(calls.stream().anyMatch(c -> c.startsWith("prepare") || c.startsWith("place") || c.startsWith("aim")));
+        assertEquals("release:alignment_timeout_step_0", calls.get(calls.size()-1));
+        int n = calls.size(); e.tick(); assertEquals(n, calls.size());
+    }
 }
