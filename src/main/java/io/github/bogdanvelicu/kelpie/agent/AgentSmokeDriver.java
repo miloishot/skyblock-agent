@@ -64,6 +64,7 @@ final class AgentSmokeDriver {
     private static final boolean LOCAL_ROUTINE_GAP_WALK = Boolean.getBoolean("skyagent.smokeLocalRoutineGapWalk");
     private static final boolean LOCAL_BREAK_LOG = Boolean.getBoolean("skyagent.smokeLocalBreakLog");
     private static final boolean LOCAL_ROUTINE_TREE = Boolean.getBoolean("skyagent.smokeLocalRoutineTree");
+    private static final boolean LOCAL_WAIT_F9 = Boolean.getBoolean("skyagent.smokeLocalWaitF9");
     private static boolean edgeAligned;
     private static boolean bridgeGhostShot;
     private static int localLogsBroken;
@@ -150,7 +151,8 @@ final class AgentSmokeDriver {
                             return;
                         }
                         module.setEnabled(true);
-                            boolean started = LOCAL_ROUTINE_TREE ? startRoutineTreeHarvest()
+                            boolean started = LOCAL_WAIT_F9 ? true
+                                    : LOCAL_ROUTINE_TREE ? startRoutineTreeHarvest()
                                     : LOCAL_BREAK_LOG ? module.startLocalLogProbeForSmoke(new BlockPos(4, 100, 10))
                                     : LOCAL_ROUTINE_GAP_WALK ? startRoutineGapWalk()
                                     : LOCAL_AUTO_GAP_DETECT ? module.startAutoGapBridgeWalkForSmoke(new BlockPos(9, 100, 32))
@@ -242,13 +244,20 @@ final class AgentSmokeDriver {
                 }
                 AgentRoutineModule treeRoutineModule = LOCAL_ROUTINE_TREE ? ModuleManager.get(AgentRoutineModule.class) : null;
                 boolean treeRoutineStillBusy = treeRoutineModule != null && treeRoutineModule.session().state() == RoutineSession.State.RUNNING;
-                if ((module.controller().state() != RunState.RUNNING && !treeRoutineStillBusy) || (ticks >= WALK_TIMEOUT_TICKS && !LOCAL_AUTO_GAP_WALK && !LOCAL_AUTO_GAP_DETECT && !LOCAL_ROUTINE_GAP_WALK && !LOCAL_ROUTINE_TREE)) {
+                if (LOCAL_WAIT_F9) {
+                    AgentRoutineModule routines = ModuleManager.get(AgentRoutineModule.class);
+                    if (routines != null && routines.session().state() == RoutineSession.State.IDLE && module.controller().state() == RunState.IDLE) {
+                        if (ticks % 100 == 0) Kelpie.LOGGER.info("[SkyAgent smoke][local-trial] waiting for manual F9 key ticks={} held='{}' coords={}", ticks, InputManager.heldSummary(), mc.player.blockPosition().toShortString());
+                        ticks++; return;
+                    }
+                }
+                if ((module.controller().state() != RunState.RUNNING && !treeRoutineStillBusy) || (ticks >= WALK_TIMEOUT_TICKS && !LOCAL_AUTO_GAP_WALK && !LOCAL_AUTO_GAP_DETECT && !LOCAL_ROUTINE_GAP_WALK && !LOCAL_ROUTINE_TREE && !LOCAL_WAIT_F9)) {
                     Kelpie.LOGGER.info("[SkyAgent smoke] debug walk ended; state={} reason={} held='{}'",
                             module.controller().state(), module.controller().lastStop(), InputManager.heldSummary());
                     if (LOCAL_BRIDGE_PROBE && module.controller().state() == RunState.IDLE) {
                         stage = 30; ticks = 0; ticks++; return;
                     }
-                    if ((LOCAL_AUTO_GAP_WALK || LOCAL_AUTO_GAP_DETECT || LOCAL_ROUTINE_GAP_WALK || LOCAL_ROUTINE_TREE) && module.controller().state() == RunState.IDLE) {
+                    if ((LOCAL_AUTO_GAP_WALK || LOCAL_AUTO_GAP_DETECT || LOCAL_ROUTINE_GAP_WALK || LOCAL_ROUTINE_TREE || LOCAL_WAIT_F9) && module.controller().state() == RunState.IDLE) {
                         logRecon(mc, "auto-gap-walk-arrived");
                         Screenshot.grab(mc, true);
                         if (mc.player != null && mc.player.blockPosition().getZ() >= 31) {

@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 96 - real F9 manual key start verified live end-to-end - 2026-12-25
+
+- Added smokeLocalWaitF9 driver mode that waits without starting work. Real F9 keypress to focused local Minecraft window logged manual key F9 start=true (smoke local only), then gap detect -> bridge15/15 -> cross -> Jerry menu verified click -> routine COMPLETED reason=patch_notes_verified_and_closed actions5 ticks356. Driver afterward attempted extra helper interact; MinecraftMenuAccess failed closed no_container_screen_open, no click, IDLE held=''. Smoke-only key now live verified.
+
 ### Task 94 - file-backed schedule gate service facade - 2026-12-25
 
 - Added ScheduleGateService(Path): loads store (always disabled), explicit enable/disable/latchSafety, evaluate, commitRunStart persists only allowed run, latch persists. ScheduleGateServiceTest shows committed counters/latch survive reload, require explicit enable again, denied not persisted. Not wired to actual config/module timer/UI/real ledger/live run; full 170 suites/745 tests/0 failures/17 skipped.
