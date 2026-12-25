@@ -4,6 +4,12 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 7 — opt-in walking HandLook + camera trace — 2026-12-25
+
+- Added `agent.rotation.HandLook` target planner: rest/dead-zone hysteresis and bounded corner anticipation lead around the existing `WalkSteer` look-ahead direction.
+- `PathExecutor.look` now uses `Easing.HAND` for non-precise walking only when `AgentConfig.handLookEnabled` is true (or explicit `handLook(true)` override). Precise jump/water aim, flight aim, exact `humanize(false)` and the default `HumanLook` path are unchanged. Keys still come from `WalkSteer` with actual player yaw.
+- Added `HandLookTest` (4) and deterministic `HandLookCameraTraceTest` (2); documented modes/tuning/limits in `docs/CAMERA.md`. Live singleplayer A/B review remains pending; default stays off.
+
 ### Task 6 — Easing.HAND / HandLook manager integration — 2026-12-25
 
 - Added `RotationRequest.Easing.HAND` and pure tick adapter `agent.rotation.HandTurn`; RotationManager keeps per-owner hand sessions across per-tick request replacement and clears them on world reset. Existing SMOOTH/LINEAR/TRACK paths unchanged.

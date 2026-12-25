@@ -1,6 +1,8 @@
 package io.github.bogdanvelicu.kelpie.util.path;
 
 import io.github.bogdanvelicu.kelpie.util.hypixel.AreaRules;
+import io.github.bogdanvelicu.kelpie.agent.SkyAgentAddon;
+import io.github.bogdanvelicu.kelpie.agent.rotation.HandLook;
 
 import io.github.bogdanvelicu.kelpie.util.client.Clock;
 import io.github.bogdanvelicu.kelpie.module.Module;
@@ -186,6 +188,15 @@ public final class PathExecutor {
     /** Humanised camera and movement (default on); off = face the walking line exactly. */
     public PathExecutor humanize(boolean v) {
         humanize = v;
+        return this;
+    }
+
+    /**
+     * Opt-in HandLook walking camera (default from {@code SkyAgentAddon.config().handLookEnabled}, which is false).
+     * Natural ticks use HAND; precise jump/water cases and flight aim keep their existing precise SMOOTH/TRACK path.
+     */
+    public PathExecutor handLook(boolean v) {
+        useHandLook = v;
         return this;
     }
 
@@ -1506,6 +1517,8 @@ public final class PathExecutor {
     private final WalkSteer.Progress progress = new WalkSteer.Progress();
     private HumanLook human;
     private boolean humanize = true;
+    private boolean useHandLook = SkyAgentAddon.config().handLookEnabled;
+    private HandLook handLookPlanner;
 
     /**
      * Camera while walking. Humanised (default): a lazy, slightly noisy aim at a point ahead on the ground (see
@@ -1535,6 +1548,16 @@ public final class PathExecutor {
                 pitch = r.pitch();
             }
         }
+        if (useHandLook && !precise) {
+            if (handLookPlanner == null) {
+                handLookPlanner = new HandLook();
+            }
+            float[] lookAt = handLookPlanner.update(yaw, pitch);
+            RotationManager.request(this, RotationTarget.angles(lookAt[0], lookAt[1]), RotationManager.PRIORITY_PATH,
+                    rotationSpeed).easing(RotationRequest.Easing.HAND);
+            return;
+        }
+        // Precise jump/water cases (and the default when handLook is off) keep the existing HumanLook + SMOOTH path.
         float[] a = human.update(yaw, pitch, precise);
         float off = (float) Math.hypot(Rotation.wrap(a[0] - p.getYRot()), a[1] - p.getXRot());
         RotationManager.request(this, RotationTarget.angles(a[0], a[1]), RotationManager.PRIORITY_PATH,
