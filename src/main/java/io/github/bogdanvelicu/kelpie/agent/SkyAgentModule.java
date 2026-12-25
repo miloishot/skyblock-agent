@@ -6,6 +6,7 @@ import io.github.bogdanvelicu.kelpie.agent.core.Severity;
 import io.github.bogdanvelicu.kelpie.agent.core.StopCode;
 import io.github.bogdanvelicu.kelpie.agent.core.StopReason;
 import io.github.bogdanvelicu.kelpie.agent.config.AgentConfig;
+import io.github.bogdanvelicu.kelpie.agent.memory.SessionJournal;
 import io.github.bogdanvelicu.kelpie.config.KeybindManager;
 import io.github.bogdanvelicu.kelpie.module.Category;
 import io.github.bogdanvelicu.kelpie.module.Module;
@@ -25,6 +26,7 @@ import net.minecraft.core.BlockPos;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.time.Instant;
 
 /**
  * SkyAgent's Kelpie module shell (Task 2).
@@ -84,6 +86,10 @@ public final class SkyAgentModule extends Module {
         debugWalk = null;
         activity = "Ready";
         controller.enable();
+        SessionJournal journal = SkyAgentAddon.journal();
+        if (journal != null) {
+            journal.start(Instant.now(), "SkyAgent module enabled");
+        }
     }
 
     @Override
@@ -93,6 +99,10 @@ public final class SkyAgentModule extends Module {
         RotationManager.cancelAll(this);
         InputManager.releaseAll(this);
         controller.disable();
+        SessionJournal journal = SkyAgentAddon.journal();
+        if (journal != null) {
+            journal.stop(Instant.now(), "module disabled", null, null);
+        }
     }
 
     @Override
@@ -170,6 +180,10 @@ public final class SkyAgentModule extends Module {
         // Release every held key/click, including helper owners without control; next ticks cannot re-hold disabled owners.
         InputManager.releaseEverything("SkyAgent stop: " + detail);
         StopReason reason = controller.stop(code, severity, detail);
+        SessionJournal journal = SkyAgentAddon.journal();
+        if (journal != null) {
+            journal.stop(Instant.now(), "Stopped: " + reason.detail(), code.name(), reason.detail());
+        }
         ChatUtil.sendPrefixed("§cStopped: " + reason.detail());
     }
 
@@ -188,6 +202,11 @@ public final class SkyAgentModule extends Module {
         if (controller.beginScan() && controller.beginPlanning() && controller.beginRunning()) {
             activity = "Debug walk to " + target.toShortString();
             debugWalk = PathExecutor.walkTo(this, Goal.near(target, 1)).sprint(true);
+            SessionJournal journal = SkyAgentAddon.journal();
+            if (journal != null) {
+                journal.goal(Instant.now(), "debug_walk:" + target.toShortString(), true, "user requested debug walk");
+                journal.action(Instant.now(), "debug walk started", java.util.Map.of("target", target.toShortString()));
+            }
         }
     }
 
@@ -210,6 +229,10 @@ public final class SkyAgentModule extends Module {
         if (walk.hasArrived()) {
             activity = "Ready";
             controller.complete("Debug walk arrived");
+            SessionJournal journal = SkyAgentAddon.journal();
+            if (journal != null) {
+                journal.action(Instant.now(), "Debug walk arrived", java.util.Map.of("outcome", "ARRIVED"));
+            }
         } else {
             String why = walk.failure();
             emergencyStop(StopCode.ROUTINE_FAILED, Severity.WARNING,

@@ -4,6 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import io.github.bogdanvelicu.kelpie.agent.config.AgentConfig;
 import io.github.bogdanvelicu.kelpie.agent.config.AgentConfigStore;
 import io.github.bogdanvelicu.kelpie.agent.config.SecretProvider;
+import io.github.bogdanvelicu.kelpie.agent.memory.SessionJournal;
 import io.github.bogdanvelicu.kelpie.config.KeybindManager;
 import io.github.bogdanvelicu.kelpie.module.ModuleManager;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -12,6 +13,7 @@ import net.fabricmc.fabric.api.client.screen.v1.ScreenKeyboardEvents;
 import net.fabricmc.loader.api.FabricLoader;
 
 import java.nio.file.Path;
+import java.time.ZoneId;
 
 /**
  * Startup wiring for the SkyAgent layer: extra feature keys, screen-scoped F10 panic handling and disconnect stop.
@@ -26,6 +28,7 @@ public final class SkyAgentAddon {
     private static AgentConfig config = AgentConfig.defaults();
     private static String configWarning;
     private static SecretProvider.SecretStatus secretStatus = new SecretProvider.SecretStatus(false, false);
+    private static SessionJournal journal;
 
     private SkyAgentAddon() {
     }
@@ -74,6 +77,12 @@ public final class SkyAgentAddon {
             config = AgentConfig.defaults();
             configWarning = "Config unavailable; using safe defaults: " + e.getMessage();
         }
+        try {
+            journal = SessionJournal.open(FabricLoader.getInstance().getConfigDir().resolve("skyagent").resolve("memory"),
+                    ZoneId.of(config.timezone));
+        } catch (java.io.IOException | RuntimeException e) {
+            journal = null;
+        }
         AgentSmokeDriver.initIfRequested();
     }
 
@@ -84,6 +93,11 @@ public final class SkyAgentAddon {
     /** Non-null when the config file was unreadable/invalid and safe defaults are in use. */
     public static String configWarning() {
         return configWarning;
+    }
+
+    /** Persistent session journal, or null if the memory directory could not be opened (never blocks startup). */
+    public static SessionJournal journal() {
+        return journal;
     }
 
     /** Presence booleans only; never exposes key values. */

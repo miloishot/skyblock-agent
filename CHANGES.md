@@ -9,6 +9,12 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 - Added `agent.memory.EventCodec`, `JournalStore`, `Compactor`, `ProfileState`, `SessionRecord`, `GoalMemory`: checksummed schema-v1 JSONL events, secret/player-key redaction, legacy-v0 migration, crash/corrupt-tail recovery with preserved backup, atomic daily journals/profile/snapshot compaction, last-N query.
 - Added `JournalStoreTest` (6): append/replay/restart, corrupt tail, checksum tamper, Asia/Singapore boundaries/idempotent compaction, secret scan, v0 migration. No production game caller yet; future path `.mcprofile/config/skyagent/memory/`.
 
+### Task 9b — live session journal wiring — 2026-12-25
+
+- Added `SessionJournal` facade and initialized it from `SkyAgentAddon` at `<configDir>/skyagent/memory` using configured timezone (failure null-safe).
+- `SkyAgentModule` now records enable/session start, debug-walk goal/action/arrival, emergency-stop safety incident + session end + compaction, and module-disable end.
+- Added `SessionJournalTest` (3). Live local flat-world smoke wrote 8 checksummed events and compacted `profile.json`, `journals/2026-12-25.{json,txt}`, `snapshots/latest.json`; archived under `docs/verification/skyagent-task9b-memory-live/`. Budget/playbook live producers still pending.
+
 ### Task 8 — capability registry / resource model / bridge (pure core) — 2026-12-25
 
 - Added bundled `assets/skyagent/movement_capabilities.json` (12 abilities; high-risk/new default disabled) with `CapabilityRegistry` validation, `ResourceModel` health/mana/Soulflow/cooldown checks and `CapabilityBridge` checks + filtering of exact existing `TravelAbility.of(TeleportItem)` implementations.
