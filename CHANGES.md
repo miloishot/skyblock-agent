@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 11 — progression requirements + upgrade planner pure core — 2026-12-25
+
+- Added `agent.progression.Requirement`, `ProgressState`, `UpgradeCandidate`, `GapAnalyzer`, `CollectionPlan`, `AcquisitionPlan`, `UpgradePlanner`: pure requirement gaps, Balanced caps (reserve/per-purchase/daily deployment), seven outcomes, stepping-stone and veto/priority ranking, stale/missing price DEFER, evidence/confidence reasons.
+- Added `UpgradePlannerTest` (7). No ItemKnowledge catalogue or journal wiring yet; no network/model involved.
+
 ### Task 10 — passive ProfileSnapshot + safe MenuScanner core — 2026-12-25
 
 - Added `ProfileSnapshot` (`Observed<T>`, item/slot/screen/coords records), `AccountReadings`, pure `AccountScanner` with conservative UNKNOWN handling and structural profile classification, and `agent.world.MenuScanner` allow-list read-only probe state machine (paused + private island/garden only, title/tick/slot checks, UNKNOWN_STOP + shouldClose).
