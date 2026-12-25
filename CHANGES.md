@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 102 - live smoke gated scheduler starts registered routine end-to-end - 2026-12-25
+
+- Driver smokeLocalScheduledGap explicitly enables SkyAgentAddon.scheduleGate and arms GatedRoutineScheduler for local_gap_bridge_walk (smoke-only, UTC window, maxRuns1 $5/$10 cap, estimated0); ticks real scheduler against file-backed gate/store/starter AgentRoutineModule. Log explicit arm=true; tick1 allowed=true gate_committed_and_routine_started armed=false; gap detect -> bridge15/15 -> cross9,100,32 -> Jerry verified click -> COMPLETED actions5 ticks355. Persisted schedule-gate.json runsToday1 day2026-12-25 safetyStop false. Smoke programmatic enable/arm/hardcoded local only; no normal UI/timer/real ledger/AI cost/production routine/Garden/wand/acceptance.
+
 ### Task 101 - explicit one-shot gated routine scheduler consumer + tests - 2026-12-25
 
 - Added GatedRoutineScheduler: explicit arm only, no self-arm/timer; tick evaluates gate, denial leaves armed/no counters/start; allowed tick commits and disarms before invoking Starter once; starter rejection/exception counted one attempted run, no retry; not-armed returns scheduler_not_armed. GatedRoutineSchedulerTest (2). Not wired to live module/tick/UI/real starter/SpendLedger; no actual scheduled live run; full 171 suites/747 tests/0 failures/17 skipped.

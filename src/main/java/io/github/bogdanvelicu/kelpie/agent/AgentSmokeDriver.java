@@ -66,6 +66,8 @@ final class AgentSmokeDriver {
     private static final boolean LOCAL_ROUTINE_TREE = Boolean.getBoolean("skyagent.smokeLocalRoutineTree");
     private static final boolean LOCAL_WAIT_F9 = Boolean.getBoolean("skyagent.smokeLocalWaitF9");
     private static final boolean LOCAL_WAIT_F8 = Boolean.getBoolean("skyagent.smokeLocalWaitF8");
+    private static final boolean LOCAL_SCHEDULED_GAP = Boolean.getBoolean("skyagent.smokeLocalScheduledGap");
+    private static io.github.bogdanvelicu.kelpie.agent.scheduler.GatedRoutineScheduler localScheduler;
     private static boolean edgeAligned;
     private static boolean bridgeGhostShot;
     private static int localLogsBroken;
@@ -152,7 +154,8 @@ final class AgentSmokeDriver {
                             return;
                         }
                         module.setEnabled(true);
-                            boolean started = (LOCAL_WAIT_F9 || LOCAL_WAIT_F8) ? true
+                            boolean started = LOCAL_SCHEDULED_GAP ? startScheduledGap()
+                                    : (LOCAL_WAIT_F9 || LOCAL_WAIT_F8) ? true
                                     : LOCAL_ROUTINE_TREE ? startRoutineTreeHarvest()
                                     : LOCAL_BREAK_LOG ? module.startLocalLogProbeForSmoke(new BlockPos(4, 100, 10))
                                     : LOCAL_ROUTINE_GAP_WALK ? startRoutineGapWalk()
@@ -245,6 +248,17 @@ final class AgentSmokeDriver {
                 }
                 AgentRoutineModule treeRoutineModule = (LOCAL_ROUTINE_TREE || LOCAL_WAIT_F8) ? ModuleManager.get(AgentRoutineModule.class) : null;
                 boolean treeRoutineStillBusy = treeRoutineModule != null && treeRoutineModule.session().state() == RoutineSession.State.RUNNING;
+                if (LOCAL_SCHEDULED_GAP && localScheduler != null && localScheduler.isArmed()) {
+                    io.github.bogdanvelicu.kelpie.agent.scheduler.GatedScheduler.Decision sd = localScheduler.tick(System.currentTimeMillis(), true,
+                            SkyAgentAddon.scheduleGate(), (id, goal, budget) -> {
+                                AgentRoutineModule routines = ModuleManager.get(AgentRoutineModule.class);
+                                if (routines == null) return false;
+                                routines.setEnabled(true);
+                                return routines.startRoutine(id, goal, budget, 5.0);
+                            });
+                    if (ticks < 3 || ticks % 100 == 0) Kelpie.LOGGER.info("[SkyAgent smoke][scheduled-gap] tick={} allowed={} reason={} armed={}", ticks, sd.allowed(), sd.reason(), localScheduler.isArmed());
+                    ticks++; return;
+                }
                 if (LOCAL_WAIT_F9) {
                     AgentRoutineModule routines = ModuleManager.get(AgentRoutineModule.class);
                     if (routines != null && routines.session().state() == RoutineSession.State.IDLE && module.controller().state() == RunState.IDLE) {
@@ -259,13 +273,13 @@ final class AgentSmokeDriver {
                         ticks++; return;
                     }
                 }
-                if ((module.controller().state() != RunState.RUNNING && !treeRoutineStillBusy) || (ticks >= WALK_TIMEOUT_TICKS && !LOCAL_AUTO_GAP_WALK && !LOCAL_AUTO_GAP_DETECT && !LOCAL_ROUTINE_GAP_WALK && !LOCAL_ROUTINE_TREE && !LOCAL_WAIT_F9 && !LOCAL_WAIT_F8)) {
+                if ((module.controller().state() != RunState.RUNNING && !treeRoutineStillBusy) || (ticks >= WALK_TIMEOUT_TICKS && !LOCAL_AUTO_GAP_WALK && !LOCAL_AUTO_GAP_DETECT && !LOCAL_ROUTINE_GAP_WALK && !LOCAL_ROUTINE_TREE && !LOCAL_WAIT_F9 && !LOCAL_WAIT_F8 && !LOCAL_SCHEDULED_GAP)) {
                     Kelpie.LOGGER.info("[SkyAgent smoke] debug walk ended; state={} reason={} held='{}'",
                             module.controller().state(), module.controller().lastStop(), InputManager.heldSummary());
                     if (LOCAL_BRIDGE_PROBE && module.controller().state() == RunState.IDLE) {
                         stage = 30; ticks = 0; ticks++; return;
                     }
-                    if ((LOCAL_AUTO_GAP_WALK || LOCAL_AUTO_GAP_DETECT || LOCAL_ROUTINE_GAP_WALK || LOCAL_ROUTINE_TREE || LOCAL_WAIT_F9 || LOCAL_WAIT_F8) && module.controller().state() == RunState.IDLE) {
+                    if ((LOCAL_AUTO_GAP_WALK || LOCAL_AUTO_GAP_DETECT || LOCAL_ROUTINE_GAP_WALK || LOCAL_ROUTINE_TREE || LOCAL_WAIT_F9 || LOCAL_WAIT_F8 || LOCAL_SCHEDULED_GAP) && module.controller().state() == RunState.IDLE) {
                         logRecon(mc, "auto-gap-walk-arrived");
                         Screenshot.grab(mc, true);
                         if (mc.player != null && mc.player.blockPosition().getZ() >= 31) {
@@ -716,5 +730,19 @@ final class AgentSmokeDriver {
                 io.github.bogdanvelicu.kelpie.agent.routines.LocalTreeHarvestRoutine.GOAL, 600, 5.0);
         Kelpie.LOGGER.info("[SkyAgent smoke][routine-tree] enabled={} started={} activity={}", routines.isEnabled(), ok, routines.activity());
         return ok;
+    }
+
+    private static boolean startScheduledGap() {
+        io.github.bogdanvelicu.kelpie.agent.scheduler.ScheduleGateService gate = SkyAgentAddon.scheduleGate();
+        if (gate == null) return false;
+        gate.enable(); // explicit smoke-test user approval for this local run only
+        localScheduler = new io.github.bogdanvelicu.kelpie.agent.scheduler.GatedRoutineScheduler();
+        io.github.bogdanvelicu.kelpie.agent.scheduler.GatedScheduler.Window window = new io.github.bogdanvelicu.kelpie.agent.scheduler.GatedScheduler.Window(
+                java.time.ZoneOffset.UTC, java.time.LocalTime.MIDNIGHT, java.time.LocalTime.of(23, 59, 59, 999_000_000), false);
+        boolean armed = localScheduler.arm(new io.github.bogdanvelicu.kelpie.agent.scheduler.GatedRoutineScheduler.Plan(
+                io.github.bogdanvelicu.kelpie.agent.routines.LocalGapBridgeWalkRoutine.ID,
+                io.github.bogdanvelicu.kelpie.agent.routines.LocalGapBridgeWalkRoutine.GOAL, window, 400, 1, 5.0, 10.0, 0.0));
+        Kelpie.LOGGER.info("[SkyAgent smoke][scheduled-gap] explicit smoke enable + arm={} gateEnabled={}", armed, gate.isEnabled());
+        return armed;
     }
 }

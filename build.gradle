@@ -88,6 +88,9 @@ if (project.hasProperty('smokeLocalWaitF9')) {
 if (project.hasProperty('smokeLocalWaitF8')) {
     jvmArguments.add("-Dskyagent.smokeLocalWaitF8=${project.property('smokeLocalWaitF8')}")
 }
+if (project.hasProperty('smokeLocalScheduledGap')) {
+    jvmArguments.add("-Dskyagent.smokeLocalScheduledGap=${project.property('smokeLocalScheduledGap')}")
+}
         }
     }
 }
