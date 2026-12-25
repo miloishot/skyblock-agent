@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 56 — live debug ghost overlay screenshot — 2026-12-25
+
+- Dev bridge probe captures screenshot while ghost RUNNING; live green 3D ghost box/beam/text visible over void target during smooth-camera placement; then probe reached DONE placed=1/1 at `(7,99,16)`. Text scale oversized; HUD painting/toggle/face-normal still pending. Screenshot/log archived in Task56 evidence.
+
 ### Task 55 — Fabric world-space ghost overlay renderer — 2026-12-25
 
 - Added `agent.build.BuildDebugRenderer` using existing Render3D.blockBox/line/text, hooked from Kelpie tick before Render3D.snapshotTick; bridge dev probe publishes dirt target ghost each tick with phase/reason. Compiles/full tests pass; no live overlay screenshot/HUD painting/toggle yet.

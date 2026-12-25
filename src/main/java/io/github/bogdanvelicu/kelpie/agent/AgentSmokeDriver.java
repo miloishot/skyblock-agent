@@ -50,6 +50,7 @@ final class AgentSmokeDriver {
     private static final boolean LOCAL_BRIDGE_PROBE = Boolean.getBoolean("skyagent.smokeLocalBridgeOneBlock");
     private static BridgeTickExecutor bridgeProbe;
     private static boolean edgeAligned;
+    private static boolean bridgeGhostShot;
     private static boolean localNpcClicked;
     private static int stage;
     private static int ticks;
@@ -348,6 +349,11 @@ final class AgentSmokeDriver {
                 BuildDebugRenderer.publish(BuildDebugModel.snapshot(
                         BuildPlanner.plan(List.of(new BuildPlanner.Target(7, 99, 16, "minecraft:dirt", 0)), 4),
                         p.placedBlocks(), 0, true, p.phase(), p.reason()));
+                if (!bridgeGhostShot && p.status() == BridgeTickExecutor.Status.RUNNING) {
+                    bridgeGhostShot = true;
+                    Screenshot.grab(mc, true);
+                    Kelpie.LOGGER.info("[SkyAgent smoke][local-bridge] ghost overlay screenshot requested phase={} reason={}", p.phase(), p.reason());
+                }
                 if (ticks % 5 == 0 || p.status() != BridgeTickExecutor.Status.RUNNING) Kelpie.LOGGER.info("[SkyAgent smoke][local-bridge] status={} placed={}/{} phase={} reason={} coords={} held='{}'", p.status(), p.placedBlocks(), p.requiredBlocks(), p.phase(), p.reason(), mc.player.blockPosition().toShortString(), InputManager.heldSummary());
                 if (p.status() != BridgeTickExecutor.Status.RUNNING) {
                     logRecon(mc, "bridge-probe-ended");
