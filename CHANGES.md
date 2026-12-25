@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 22 — offline adversarial scenario suite — 2026-12-25
+
+- Added `OfflineAdversarialScenarioTest` (6) covering close watcher/Hub false positive/check-like chat/unexpected GUI/teleport/death stops, price swap/stale/missing/disagreement deferral, missing axe/low mana/Soulflow/unlicensed capability/disabled ability, cap/malformed/timeout Jev, 30-day mood/budget month boundary, corrupt journal/playbook recovery/invalidation.
+- Added `PriceConsensus` helper (safe agreement/stale/missing/disagreement).
+
 ### Task 21 — safety detectors + fail-closed stop protocol pure core — 2026-12-25
 
 - Added `agent.safety.CheckDetector`, `WorldChangeDetector`, `PlayerObservationDetector`, `FailsafeRegistry`, `AlertService`, `StopProtocol`: priority local signals, private/Garden sustained close-watcher only, world baseline/change, atomic latch before cleanup, exception-isolated cancel/release/keep-open/block/alert/journal steps, idempotent already-tripped, explicit user reset only.
