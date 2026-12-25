@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 14 — surveyor/resource map/tree grouper pure core — 2026-12-25
+
+- Added `agent.world.ResourceNode`, `SurveyBudget`, `ResourceMap`, `Surveyor`, `TreeGrouper`: observed-only nodes, nearest-first budgeted chunk snapshot polling with pause/resume/no-rescan, client patch, chunk unload and WorldScope fingerprint invalidation, safe target filters; connected log grouping with trunk/work positions, tiny-pile/hazard/contested/inaccessible flags and deterministic TreeResource output.
+- Added `SurveyorTest` (5), `TreeGrouperTest` (2). No live BlockScanner/chunk adapter or path consumer yet.
+
 ### Task 13 — owned routine contract/registry/session/module shell — 2026-12-25
 
 - Added `agent.routines.Routine`, `ActionDecision`, `TaskContext`, `RoutineRegistry`, `RoutineSession`, default-off `AgentRoutineModule`: verified allow-list, precondition/step/verify/finish/fail/stop, bounded action budget, one active routine, stop/world-change cleanup, no step after terminal, terminal outcome listener/journal action.
