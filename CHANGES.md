@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 19 — Jev judgment policy/gate + synthetic calibration core — 2026-12-25
+
+- Added `agent.ai.judgment.JudgmentPolicy`, `JevGate`: local-first short-circuit, pinned jev-1.16.0 atomic YES/NO questions, sanitized bounded state request + payload hash, asymmetric high-confidence SAFE/STOP vs low-confidence/malformed/timeout/error UNKNOWN-blocking, no raw state in result.
+- Added `JevGateTest` (5) with held-out synthetic 12-case calibration metrics. No live Jev call or real context/tick integration yet.
+
 ### Task 18 — async AI transport, typed clients, pricing and spend ledger (mock core) — 2026-12-25
 
 - Added `agent.ai.AiException`, `AiTransport` (JDK HttpClient bounded daemon executor/timeouts/no redirects/response cap/one retry for 429 or idempotent 5xx), `PricingTable`, atomic combined-provider `SpendLedger` (preflight cap/record actual/month rollover/corrupt fail-closed), `JevClient` (pinned jev-1.16.0, typed parse, cache), `DeepSeekClient` (fixed endpoint, short max tokens/no tools).
