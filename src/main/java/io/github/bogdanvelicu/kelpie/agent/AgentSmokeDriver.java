@@ -29,6 +29,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.inventory.ContainerInput;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
@@ -398,6 +399,16 @@ final class AgentSmokeDriver {
             case 32 -> {
                 if (ticks == 20) {
                     Kelpie.LOGGER.info("[SkyAgent smoke][local-jerry-after-bridge] after-interact {}", describeScreen(mc));
+                    Screenshot.grab(mc, true);
+                    logOpenMenu(mc);
+                }
+                if (ticks == 25 && mc.player != null) {
+                    int containerId = mc.player.containerMenu.containerId;
+                    mc.gameMode.handleContainerInput(containerId, 11, 0, ContainerInput.PICKUP, mc.player);
+                    Kelpie.LOGGER.info("[SkyAgent smoke][local-jerry-after-bridge] clicked verified slot11 Patch Notes");
+                }
+                if (ticks == 30) {
+                    Kelpie.LOGGER.info("[SkyAgent smoke][local-jerry-after-bridge] after-click {}", describeScreen(mc));
                     Screenshot.grab(mc, true);
                     logOpenMenu(mc);
                 }
