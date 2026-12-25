@@ -67,6 +67,8 @@ final class AgentSmokeDriver {
     private static final boolean LOCAL_WAIT_F9 = Boolean.getBoolean("skyagent.smokeLocalWaitF9");
     private static final boolean LOCAL_WAIT_F8 = Boolean.getBoolean("skyagent.smokeLocalWaitF8");
     private static final boolean LOCAL_SCHEDULED_GAP = Boolean.getBoolean("skyagent.smokeLocalScheduledGap");
+    private static final boolean LOCAL_GENERAL_L_BUILD = Boolean.getBoolean("skyagent.smokeLocalGeneralLBuild");
+    private static List<BuildPlanner.Target> localLBuildTargets;
     private static io.github.bogdanvelicu.kelpie.agent.scheduler.GatedRoutineScheduler localScheduler;
     private static boolean edgeAligned;
     private static boolean bridgeGhostShot;
@@ -154,7 +156,8 @@ final class AgentSmokeDriver {
                             return;
                         }
                         module.setEnabled(true);
-                            boolean started = LOCAL_SCHEDULED_GAP ? startScheduledGap()
+                            boolean started = LOCAL_GENERAL_L_BUILD ? startLocalGeneralLBuild(mc, module)
+                                    : LOCAL_SCHEDULED_GAP ? startScheduledGap()
                                     : (LOCAL_WAIT_F9 || LOCAL_WAIT_F8) ? true
                                     : LOCAL_ROUTINE_TREE ? startRoutineTreeHarvest()
                                     : LOCAL_BREAK_LOG ? module.startLocalLogProbeForSmoke(new BlockPos(4, 100, 10))
@@ -167,6 +170,7 @@ final class AgentSmokeDriver {
                                     started, LOCAL_JERRY_PROBE, module.controller().state(), mc.player.blockPosition().toShortString(), mc.player.getYRot());
                             stage = 4;
                             if (LOCAL_BREAK_LOG) stage = 40;
+                            if (LOCAL_GENERAL_L_BUILD) stage = 45;
                             ticks = 0;
                         } else if (ticks > SETTLE_TICKS * 10) {
                             logRecon(mc, "local-island-timeout");
@@ -535,6 +539,29 @@ final class AgentSmokeDriver {
                     stage = 99; ticks = 0;
                 }
             }
+            case 45 -> {
+                if (ticks % 20 == 0 && mc.player != null) {
+                    Kelpie.LOGGER.info("[SkyAgent smoke][local-general-l] tick={} state={} coords={} yaw={} pitch={} dirt={} held='{}'",
+                            ticks, module.controller().state(), mc.player.blockPosition().toShortString(), mc.player.getYRot(), mc.player.getXRot(),
+                            itemCount(mc, "minecraft:dirt"), InputManager.heldSummary());
+                }
+                if (module.controller().state() != RunState.RUNNING || ticks > 500) {
+                    int verified = 0;
+                    StringBuilder blocks = new StringBuilder();
+                    if (localLBuildTargets != null) for (BuildPlanner.Target t : localLBuildTargets) {
+                        String actual = BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(new BlockPos(t.x(), t.y(), t.z())).getBlock()).toString();
+                        boolean ok = actual.equals(t.blockId()); if (ok) verified++;
+                        if (blocks.length() > 0) blocks.append(",");
+                        blocks.append("(").append(t.x()).append(",").append(t.y()).append(",").append(t.z()).append(")=").append(actual).append(ok ? ":OK" : ":BAD");
+                    }
+                    Kelpie.LOGGER.info("[SkyAgent smoke][local-general-l] ENDED state={} reason={} expected={} verified={}/{} blocks={} dirt={} held='{}' coords={}",
+                            module.controller().state(), module.controller().lastStop(), localLBuildTargets == null ? 0 : localLBuildTargets.size(), verified,
+                            localLBuildTargets == null ? 0 : localLBuildTargets.size(), blocks, itemCount(mc, "minecraft:dirt"), InputManager.heldSummary(),
+                            mc.player == null ? "?" : mc.player.blockPosition().toShortString());
+                    Screenshot.grab(mc, true);
+                    stage = 99; ticks = 0;
+                }
+            }
             default -> {
             }
         }
@@ -563,6 +590,47 @@ final class AgentSmokeDriver {
             if (!stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals("minecraft:oak_log")) count += stack.getCount();
         }
         return count;
+    }
+
+    private static int itemCount(Minecraft mc, String id) {
+        if (mc.player == null) return -1;
+        int count = 0;
+        for (int i = 0; i < mc.player.getInventory().getContainerSize(); i++) {
+            var stack = mc.player.getInventory().getItem(i);
+            if (!stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(id)) count += stack.getCount();
+        }
+        return count;
+    }
+
+    private static boolean startLocalGeneralLBuild(Minecraft mc, SkyAgentModule module) {
+        List<int[]> bases = new ArrayList<>();
+        for (int z = 13; z >= 10; z--) for (int x = 12; x >= 9; x--) {
+            int[][] cells = {{x, z}, {x, z + 1}, {x + 1, z}};
+            boolean ok = true;
+            for (int[] c : cells) {
+                BlockPos feet = new BlockPos(c[0], 100, c[1]);
+                if (!mc.level.getBlockState(feet).isAir() || !mc.level.getBlockState(feet.below()).isSolid()
+                        || !mc.level.getBlockState(feet.above()).isAir()) { ok = false; break; }
+            }
+            if (!ok) continue;
+            bases.add(new int[]{x, z});
+        }
+        int choice = Math.floorMod(Integer.getInteger("skyagent.smokeLBuildChoice", 0), Math.max(1, bases.size()));
+        List<BuildPlanner.Target> targets = new ArrayList<>();
+        if (!bases.isEmpty()) {
+            int bx = bases.get(choice)[0], bz = bases.get(choice)[1];
+            int[][] cells = {{bx, bz}, {bx, bz + 1}, {bx + 1, bz}};
+            for (int[] c : cells) targets.add(new BuildPlanner.Target(c[0], 100, c[1], "minecraft:dirt", 0));
+        }
+        localLBuildTargets = targets;
+        BuildPlanner.Plan plan = BuildPlanner.plan(targets, 20);
+        Kelpie.LOGGER.info("[SkyAgent smoke][local-general-l] discovered bases={} choice={} targets={} planAccepted={} reason={}",
+                bases.stream().map(b -> "(" + b[0] + "," + b[1] + ")").toList(), choice,
+                targets.stream().map(t -> "(" + t.x() + "," + t.y() + "," + t.z() + ")").toList(), plan.accepted(), plan.reason());
+        if (!plan.accepted()) return false;
+        boolean started = module.startGeneralBlueprintForSmoke(plan, new io.github.bogdanvelicu.kelpie.agent.build.MinecraftBuildAccess(module));
+        Kelpie.LOGGER.info("[SkyAgent smoke][local-general-l] start={} state={}", started, module.controller().state());
+        return started;
     }
 
     /** Dev-only local-stack helper: click the Swofty Prototype Lobby SkyBlock NPC to enter the local island. */

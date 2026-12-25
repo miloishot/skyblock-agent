@@ -65,6 +65,9 @@ public final class SkyAgentModule extends Module {
     private final AgentController controller = new AgentController();
     private PathExecutor debugWalk;
     private BuildTickExecutor autoGapBridge;
+    private BuildTickExecutor smokeGeneralBuild;
+    private BuildTickExecutor.Access smokeGeneralAccess;
+    private String lastGeneralBuildLog = "";
     private BlockPos autoGapFinalTarget;
     private BlockPos autoGapFirst;
     private int autoGapCount, autoGapStepX, autoGapStepZ;
@@ -99,6 +102,9 @@ public final class SkyAgentModule extends Module {
     protected void onEnable() {
         debugWalk = null;
         autoGapBridge = null;
+        smokeGeneralBuild = null;
+        smokeGeneralAccess = null;
+        lastGeneralBuildLog = "";
         autoGapStage = 0;
         activity = "Ready";
         // Enabling after a stop is the explicit user reset for the safety latch.
@@ -189,6 +195,32 @@ public final class SkyAgentModule extends Module {
                 emergencyStop(StopCode.ROUTINE_FAILED, Severity.WARNING, "gap bridge failed: " + why);
             }
         }
+        if (smokeGeneralBuild != null) {
+            BuildTickExecutor.Progress p = smokeGeneralBuild.tick();
+            String key = p.status() + ":" + p.placedBlocks() + ":" + p.phase() + ":" + p.reason();
+            if (!key.equals(lastGeneralBuildLog)) {
+                lastGeneralBuildLog = key;
+                Kelpie.LOGGER.info("[SkyAgent general-build] status={} placed={}/{} phase={} reason={} coords={} held='{}'",
+                        p.status(), p.placedBlocks(), p.requiredBlocks(), p.phase(), p.reason(),
+                        mc.player == null ? "?" : mc.player.blockPosition().toShortString(), InputManager.heldSummary());
+            }
+            if (p.status() != BuildTickExecutor.Status.RUNNING) {
+                BuildTickExecutor finished = smokeGeneralBuild;
+                smokeGeneralBuild = null;
+                if (p.status() == BuildTickExecutor.Status.DONE) {
+                    if (smokeGeneralAccess != null) smokeGeneralAccess.releaseAll("general_build_done");
+                    smokeGeneralAccess = null;
+                    InputManager.releaseAll(this); RotationManager.cancelAll(this);
+                    activity = "Ready";
+                    controller.complete("General blueprint completed and verified");
+                    Kelpie.LOGGER.info("[SkyAgent general-build] DONE placed={}/{} targets; released inputs held='{}'",
+                            p.placedBlocks(), p.requiredBlocks(), InputManager.heldSummary());
+                } else {
+                    smokeGeneralAccess = null;
+                    emergencyStop(StopCode.ROUTINE_FAILED, Severity.WARNING, "general build failed: " + p.reason());
+                }
+            }
+        }
         if (localLogPhase > 0) tickLocalLogProbe();
     }
 
@@ -246,6 +278,8 @@ public final class SkyAgentModule extends Module {
             debugWalk = null;
         } 
         autoGapBridge = null;
+        smokeGeneralBuild = null;
+        smokeGeneralAccess = null;
         autoGapStage = 0;
         activity = "Stopping";
         PathExecutor.cancelAll(this);
@@ -378,6 +412,19 @@ public final class SkyAgentModule extends Module {
         localLogTarget = logPos; localLogPhase = 1; localLogTicks = 0;
         activity = "Local log probe aim " + logPos.toShortString();
         Kelpie.LOGGER.info("[SkyAgent log-probe] start target={} block={}", logPos.toShortString(), Minecraft.getInstance().level.getBlockState(logPos).getBlock().getName().getString());
+        return true;
+    }
+
+    /** Dev-only entry to drive any BuildTickExecutor plan/Access through the module's controller/input ownership. */
+    public boolean startGeneralBlueprintForSmoke(BuildPlanner.Plan plan, BuildTickExecutor.Access access) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null || plan == null || access == null || controller.state() != RunState.IDLE || smokeGeneralBuild != null) return false;
+        if (!(controller.beginScan() && controller.beginPlanning() && controller.beginRunning())) return false;
+        smokeGeneralBuild = new BuildTickExecutor(plan, access, 160);
+        smokeGeneralAccess = access;
+        lastGeneralBuildLog = "";
+        activity = "General blueprint: " + plan.orderedTargets().size() + " targets";
+        Kelpie.LOGGER.info("[SkyAgent general-build] START targets={} demand={}", plan.orderedTargets().size(), plan.requiredByBlock());
         return true;
     }
     private void tickLocalLogProbe() {

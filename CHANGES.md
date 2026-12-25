@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### General blueprint build Access + live L-shape at two Swofty locations PASS - 2026-12-26
+
+- Added agent.build.MinecraftBuildAccess implementing BuildTickExecutor.Access for arbitrary nearby targets: pre-validated real standing blocks, normal PathExecutor Goal.oneOf navigation, actual-eye exposed support-face ray solve (UP/WEST live), smooth RotationManager aim, vanilla useItemOn, exact block + hotbar count decrease verification, then advanceWithoutStepping (next target re-plans). BuildTickExecutor gains optional advanceWithoutStepping default false preserving bridge contract; new unit test 2-target stay placement. Dev smoke startGeneralBlueprintForSmoke/ownership + driver smokeLocalGeneralLBuild/smokeLBuildChoice. Live placed dirt L at (9,100,12),(9,100,13),(10,100,12) and second location (9,100,11),(9,100,12),(10,100,11): 3/3 real blocks each, Dirt16->13, stands 7,9 ->6,11 ->7,10 and 7,8 ->6,10 ->7,9, IDLE held empty; full 171 suites/748 tests/0 failures/17 skipped. Still flat-ground small slice, no arbitrary terrain/schematic/Garden/wand/storage/rollback; no ban-proof claim.
+
 ### Task 114 - paid-test restart cap denial preserves committed artificial spend - 2026-12-25
 
 - Fresh client on paid-test file runsToday1 spend0.25: explicit smoke enable+arm=true; tick1 allowed=false daily_run_cap armed=true; no gap/probe/routine, agentState IDLE runsToday1; file unchanged runsToday1 spentToday0.25 spentMonth0.25. Confirms restart denial before starter does not alter prior committed spend. Smoke-only artificial cost; no real AI/ledger/UI/timer/Garden/acceptance.
