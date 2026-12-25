@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 93 - persistent schedule counter store pure core - 2026-12-25
+
+- Added ScheduleGateController.Snapshot/restoreDisabled (always disabled on restore, valid nonneg finite counters; preserves safety latch/day/month/spend). Added ScheduleGateStore local atomic JSON with LocalDate/YearMonth adapters; missing/corrupt/invalid -> disabled zero controller; null save false. ScheduleGateStoreTest (2). Not wired to real config/journal/timer/UI/SpendLedger/live schedule; full 169 suites/744 tests/0 failures/17 skipped.
+
 ### Task 92 - stateful schedule gate controller/counters pure core - 2026-12-25
 
 - Added in-memory ScheduleGateController: default disabled, enable/disable, latchSafety disables+blocks; evaluate uses GatedScheduler with day/month counters; commitRunStart increments runs/spend only if allowed, denials change nothing; day rollover resets daily but keeps monthly, month rollover resets monthly. ScheduleGateControllerTest (2). No timer/tick/disk persistence/real ledger/UI/live scheduled run; full 168 suites/742 tests/0 failures/17 skipped.

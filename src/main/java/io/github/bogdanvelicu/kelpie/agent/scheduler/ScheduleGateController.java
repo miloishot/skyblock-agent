@@ -10,6 +10,7 @@ import java.time.ZonedDateTime;
  * then explicitly commit a run start; caps and spend only change on commit. Day/month rollover resets the right scope.
  */
 public final class ScheduleGateController {
+    public record Snapshot(boolean safetyStop, LocalDate day, YearMonth month, int runsToday, double spentTodayUsd, double spentMonthUsd) { }
     private boolean enabled, safetyStop;
     private LocalDate day;
     private YearMonth month;
@@ -24,6 +25,16 @@ public final class ScheduleGateController {
     public synchronized int runsToday() { return runsToday; }
     public synchronized double spentTodayUsd() { return spentTodayUsd; }
     public synchronized double spentMonthUsd() { return spentMonthUsd; }
+    public synchronized Snapshot snapshot() { return new Snapshot(safetyStop, day, month, runsToday, spentTodayUsd, spentMonthUsd); }
+    /** Restore persisted counters; enabled always returns false so a restart can never auto-arm a schedule. */
+    public static synchronized ScheduleGateController restoreDisabled(Snapshot s) {
+        ScheduleGateController c = new ScheduleGateController();
+        if (s == null || s.runsToday() < 0 || !Double.isFinite(s.spentTodayUsd()) || s.spentTodayUsd() < 0
+                || !Double.isFinite(s.spentMonthUsd()) || s.spentMonthUsd() < 0) return c;
+        c.safetyStop = s.safetyStop(); c.day = s.day(); c.month = s.month(); c.runsToday = s.runsToday();
+        c.spentTodayUsd = s.spentTodayUsd(); c.spentMonthUsd = s.spentMonthUsd(); c.enabled = false;
+        return c;
+    }
 
     public synchronized GatedScheduler.Decision evaluate(long epochMs, GatedScheduler.Window window, boolean privateOrGarden,
             int maxRunsPerDay, double dailyCapUsd, double monthlyCapUsd, double estimatedRunCostUsd) {
