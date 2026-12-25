@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 89 - repeated local tree routine runs 2 COMPLETED, 1 fail-closed - 2026-12-25
+
+- Driver now waits for RoutineSession terminal instead of first intermediate SkyAgent IDLE during tree routine; ran three fresh sequential local tree routines exit0. Runs1/2 COMPLETED reason tree_harvested_logs_5_oak_inventory_5_baseline_0 actions11 ticks530/529. Run3 first log remained Oak Log through 160 ATTACK ticks -> probe TIMEOUT -> routine STOPPED safety:ROUTINE_FAILED local log probe timeout actions1 ticks161 held=''. Cause undiagnosed; honest 2/3 only, timeout fails closed; do not claim stable tree 3/3.
+
 ### Task 88 - registered local tree harvest routine COMPLETED live - 2026-12-25
 
 - Added smoke-only LocalTreeHarvestRoutine (ID local_tree_harvest, GOAL gap_walk_local_tree_4_100_10) registered in AgentRoutineModule under smoke. Manual start: breaks observed Oak Logs y100..104 via smooth aim/ATTACK, walks normal PathExecutor to trunk base for drops, waits pickup, verifies IDLE/target/no held/inventory increase. Live outcome COMPLETED reason=tree_harvested_logs_5_oak_inventory_5_baseline_0 actions=11 ticks=533. Hardcoded local oak column/dev routine only; no ToolSelector/XP/leaves cleanup/general tree discovery/Garden/wand/acceptance.

@@ -15,6 +15,7 @@ import io.github.bogdanvelicu.kelpie.agent.build.BuildPlanner;
 import io.github.bogdanvelicu.kelpie.agent.build.BuildTickExecutor;
 import io.github.bogdanvelicu.kelpie.agent.menu.MenuActionSelector;
 import io.github.bogdanvelicu.kelpie.agent.routines.AgentRoutineModule;
+import io.github.bogdanvelicu.kelpie.agent.routines.RoutineSession;
 import io.github.bogdanvelicu.kelpie.agent.menu.MinecraftMenuAccess;
 import io.github.bogdanvelicu.kelpie.config.KeybindManager;
 import io.github.bogdanvelicu.kelpie.module.ModuleManager;
@@ -232,7 +233,9 @@ final class AgentSmokeDriver {
                     Kelpie.LOGGER.info("[SkyAgent smoke] walking screenshot requested; state={} held='{}'",
                             module.controller().state(), InputManager.heldSummary());
                 }
-                if (module.controller().state() != RunState.RUNNING || (ticks >= WALK_TIMEOUT_TICKS && !LOCAL_AUTO_GAP_WALK && !LOCAL_AUTO_GAP_DETECT && !LOCAL_ROUTINE_GAP_WALK && !LOCAL_ROUTINE_TREE)) {
+                AgentRoutineModule treeRoutineModule = LOCAL_ROUTINE_TREE ? ModuleManager.get(AgentRoutineModule.class) : null;
+                boolean treeRoutineStillBusy = treeRoutineModule != null && treeRoutineModule.session().state() == RoutineSession.State.RUNNING;
+                if ((module.controller().state() != RunState.RUNNING && !treeRoutineStillBusy) || (ticks >= WALK_TIMEOUT_TICKS && !LOCAL_AUTO_GAP_WALK && !LOCAL_AUTO_GAP_DETECT && !LOCAL_ROUTINE_GAP_WALK && !LOCAL_ROUTINE_TREE)) {
                     Kelpie.LOGGER.info("[SkyAgent smoke] debug walk ended; state={} reason={} held='{}'",
                             module.controller().state(), module.controller().lastStop(), InputManager.heldSummary());
                     if (LOCAL_BRIDGE_PROBE && module.controller().state() == RunState.IDLE) {
