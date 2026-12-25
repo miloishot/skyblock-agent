@@ -60,6 +60,7 @@ final class AgentSmokeDriver {
     private static final boolean LOCAL_AUTO_GAP_WALK = Boolean.getBoolean("skyagent.smokeLocalAutoGapWalk");
     private static final boolean LOCAL_AUTO_GAP_DETECT = Boolean.getBoolean("skyagent.smokeLocalAutoGapDetect");
     private static final boolean LOCAL_ROUTINE_GAP_WALK = Boolean.getBoolean("skyagent.smokeLocalRoutineGapWalk");
+    private static final boolean LOCAL_BREAK_LOG = Boolean.getBoolean("skyagent.smokeLocalBreakLog");
     private static boolean edgeAligned;
     private static boolean bridgeGhostShot;
     private static boolean localNpcClicked;
@@ -138,7 +139,8 @@ final class AgentSmokeDriver {
                             Screenshot.grab(mc, true);
                             if (LOCAL_JERRY_PROBE) logTerrainColumns(mc);
                             module.setEnabled(true);
-                            boolean started = LOCAL_ROUTINE_GAP_WALK ? startRoutineGapWalk()
+                            boolean started = LOCAL_BREAK_LOG ? module.startLocalLogProbeForSmoke(new BlockPos(4, 100, 10))
+                                    : LOCAL_ROUTINE_GAP_WALK ? startRoutineGapWalk()
                                     : LOCAL_AUTO_GAP_DETECT ? module.startAutoGapBridgeWalkForSmoke(new BlockPos(9, 100, 32))
                                     : LOCAL_AUTO_GAP_WALK ? module.startAutoGapBridgeWalkForSmoke(new BlockPos(9, 100, 32), new BlockPos(7, 99, 16), 15, 0, 1)
                                     : LOCAL_BRIDGE_PROBE ? module.startWalkToForSmoke(new BlockPos(7, 100, 15))
@@ -146,6 +148,7 @@ final class AgentSmokeDriver {
                             Kelpie.LOGGER.info("[SkyAgent smoke][local-trial] module enabled; local action start={} jerryProbe={} state={} coords={} yaw={}",
                                     started, LOCAL_JERRY_PROBE, module.controller().state(), mc.player.blockPosition().toShortString(), mc.player.getYRot());
                             stage = 4;
+                            if (LOCAL_BREAK_LOG) stage = 40;
                             ticks = 0;
                         } else if (ticks > SETTLE_TICKS * 10) {
                             logRecon(mc, "local-island-timeout");
@@ -438,6 +441,19 @@ final class AgentSmokeDriver {
                             module.controller().state(), InputManager.heldSummary());
                     stage = 99;
                     ticks = 0;
+                }
+            }
+            case 40 -> {
+                if (ticks % 20 == 0 && mc.player != null) {
+                    Kelpie.LOGGER.info("[SkyAgent smoke][local-log] tick={} state={} targetBlock={} coords={} held='{}'",
+                            ticks, module.controller().state(), mc.level.getBlockState(new BlockPos(4,100,10)).getBlock().getName().getString(),
+                            mc.player.blockPosition().toShortString(), InputManager.heldSummary());
+                }
+                if (module.controller().state() != RunState.RUNNING || ticks > 220) {
+                    Kelpie.LOGGER.info("[SkyAgent smoke][local-log] ended state={} reason={} targetAir={} held='{}'",
+                            module.controller().state(), module.controller().lastStop(), mc.level.getBlockState(new BlockPos(4,100,10)).isAir(), InputManager.heldSummary());
+                    Screenshot.grab(mc, true);
+                    stage = 99; ticks = 0;
                 }
             }
             default -> {

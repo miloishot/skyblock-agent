@@ -69,6 +69,9 @@ public final class SkyAgentModule extends Module {
     private BlockPos autoGapFirst;
     private int autoGapCount, autoGapStepX, autoGapStepZ;
     private int autoGapStage;
+    private int localLogPhase;
+    private int localLogTicks;
+    private BlockPos localLogTarget;
     private String activity = "Ready";
 
     public SkyAgentModule() {
@@ -177,6 +180,7 @@ public final class SkyAgentModule extends Module {
                 emergencyStop(StopCode.ROUTINE_FAILED, Severity.WARNING, "gap bridge failed: " + why);
             }
         }
+        if (localLogPhase > 0) tickLocalLogProbe();
     }
 
     /** Called by the screen-scoped panic handler. */
@@ -356,6 +360,39 @@ public final class SkyAgentModule extends Module {
         Kelpie.LOGGER.info("[SkyAgent gap-fallback] detected contiguous gap: firstTarget={} count={} step=({},{})", firstTarget.toShortString(), gap, stepX, stepZ);
         return startAutoGapBridgeWalkForSmoke(target, firstTarget, gap, stepX, stepZ);
     }
+
+    /** Dev-only tree primitive probe on local Swofty: smooth aim at an observed oak log then hold real ATTACK. */
+    public boolean startLocalLogProbeForSmoke(BlockPos logPos) {
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (p == null || logPos == null || controller.state() != RunState.IDLE) return false;
+        if (!(controller.beginScan() && controller.beginPlanning() && controller.beginRunning())) return false;
+        localLogTarget = logPos; localLogPhase = 1; localLogTicks = 0;
+        activity = "Local log probe aim " + logPos.toShortString();
+        Kelpie.LOGGER.info("[SkyAgent log-probe] start target={} block={}", logPos.toShortString(), Minecraft.getInstance().level.getBlockState(logPos).getBlock().getName().getString());
+        return true;
+    }
+    private void tickLocalLogProbe() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null || localLogTarget == null) { releaseLocalLogProbe(); emergencyStop(StopCode.ROUTINE_FAILED, Severity.WARNING, "log probe lost world"); return; }
+        if (mc.level.getBlockState(localLogTarget).isAir()) {
+            Kelpie.LOGGER.info("[SkyAgent log-probe] BROKEN target={} phase={} ticks={} held='{}'", localLogTarget.toShortString(), localLogPhase, localLogTicks, InputManager.heldSummary());
+            localLogPhase = 0; InputManager.releaseAll(this); RotationManager.cancelAll(this);
+            activity = "Ready"; controller.complete("Local oak log broken");
+            SessionJournal journal = SkyAgentAddon.journal();
+            if (journal != null) journal.action(Instant.now(), "local oak log broken", java.util.Map.of("target", localLogTarget.toShortString()));
+            return;
+        }
+        localLogTicks++;
+        if (localLogTicks > 160) { Kelpie.LOGGER.info("[SkyAgent log-probe] TIMEOUT target={} held='{}'", localLogTarget.toShortString(), InputManager.heldSummary()); releaseLocalLogProbe(); emergencyStop(StopCode.ROUTINE_FAILED, Severity.WARNING, "local log probe timeout"); return; }
+        if (localLogPhase == 1) {
+            if (localLogTicks == 1) RotationManager.lookAt(this, new net.minecraft.world.phys.Vec3(localLogTarget.getX()+0.5, localLogTarget.getY()+0.5, localLogTarget.getZ()+0.5), RotationManager.PRIORITY_AIM, 25f);
+            if (RotationManager.isOnTarget(3f) && localLogTicks > 3) { localLogPhase = 2; InputManager.hold(this, io.github.bogdanvelicu.kelpie.util.input.InputKey.ATTACK, 160); Kelpie.LOGGER.info("[SkyAgent log-probe] camera on target; ATTACK held target={}", localLogTarget.toShortString()); }
+            else if (localLogTicks % 10 == 0) Kelpie.LOGGER.info("[SkyAgent log-probe] aiming target={} ticks={} onTarget={} yaw={} pitch={}", localLogTarget.toShortString(), localLogTicks, RotationManager.isOnTarget(3f), mc.player.getYRot(), mc.player.getXRot());
+        } else if (localLogTicks % 20 == 0) {
+            Kelpie.LOGGER.info("[SkyAgent log-probe] mining target={} ticks={} block={} held='{}'", localLogTarget.toShortString(), localLogTicks, mc.level.getBlockState(localLogTarget).getBlock().getName().getString(), InputManager.heldSummary());
+        }
+    }
+    private void releaseLocalLogProbe() { localLogPhase = 0; InputManager.release(this, io.github.bogdanvelicu.kelpie.util.input.InputKey.ATTACK); InputManager.releaseAll(this); RotationManager.cancelAll(this); }
 
     private void tickDebugWalk() {
         PathExecutor walk = debugWalk;

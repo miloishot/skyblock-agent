@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 85 - first real local tree-foraging log break PASS (dev primitive) - 2026-12-25
+
+- Added dev-only startLocalLogProbeForSmoke/tick: smooth RotationManager lookAt oak log (4,100,10), onTarget gate, real InputKey.ATTACK hold; log remains Oak Log then observed Air at139 ticks; complete IDLE and releaseAll held=''. Log task85. Tree primitive only: no drop/inventory verification, no ToolSelector/TreeHarvestWorkflow integration, no routine registration; full 167 suites/740 tests/0 failures/17 skipped.
+
 ### Task 83 - latest-code registered local routine regression PASS - 2026-12-25
 
 - Fresh dev client exit0 on latest code: gap fallback bridge DONE15/15 -> crossing complete9,100,32 -> Jerry interact entity286 -> verified selector slot11 -> outcome COMPLETED actions5 ticks357. Local smoke regression only, not acceptance0/3; confirms exact target block id selection did not regress dirt bridge'### Task 82 - gated scheduler pure gate core + tests - 2026-12-25
