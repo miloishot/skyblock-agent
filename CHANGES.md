@@ -4,6 +4,29 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 2 — SkyAgent control shell — 2026-12-25
+
+- Added pure `agent.core.AgentController` state machine (`OFF/IDLE/SCANNING/PLANNING/RUNNING/PAUSED_NEEDS_USER/STOPPED`) with terminal, idempotent `StopReason` recording and clock-driven transition timestamps. Only `RUNNING` permits actuation.
+- Registered `SkyAgentModule` (default off, never restored on launch) with a status HUD showing state, activity, held inputs, last stop, AI availability and cloud budget.
+- Added an unbound-by-default singleplayer debug walk through Kelpie's `PathExecutor`; it is a smoke action, not a routine, and never starts automatically.
+- Added `SkyAgentAddon` wiring: F10 default panic key in Controls, F10 handling inside screens, focus-loss stop while active, disconnect stop while active, and hard-stop cleanup that cancels owned walks/rotations, disables other controlling Kelpie modules and releases all synthetic inputs.
+- Extended `KeybindManager` with an extra-key registration overload that accepts a default vanilla key code (used only for the F10 panic key). Existing keys remain unbound by default.
+- Added English labels for the SkyAgent toggle, panic key and debug walk key.
+
+### Task 3 — Agent config, secrets, redaction — 2026-12-25
+
+- Added `AgentConfig` + `AgentConfigStore`: JSON at the game config directory `skyagent/config.json` (`.mcprofile/config/skyagent/config.json` in the clean profile). Defaults include US$5/month cloud cap, Asia/Singapore, Jev `jev-1.16.0`, DeepSeek `deepseek-flash`, and the Balanced economy caps. Invalid/corrupt files fall back to defaults with a HUD warning and are not overwritten.
+- Added `SecretProvider`: reads `DEEPSEEK_API_KEY` and `TYPESAFE_API_KEY` from the environment only; exposes presence/availability booleans to the HUD, never key values.
+- Added `SecretRedactor` + `RedactingLogger`: redact known secrets, Bearer/Authorization headers, `sk-`/`apikey_` shapes, token query parameters and Discord webhook URLs before any log sink.
+- `SkyAgentAddon.init` now loads config and secret presence; the HUD shows AI readiness and the configured budget cap. No cloud API request is made by the shell.
+
+### Tests added — 2026-12-25
+
+- `AgentControllerTest` (8): full transition/validity matrix, pause/resume, stop from every state, idempotent first-reason retention, timestamps, reset.
+- `AgentConfigTest` (6): defaults, missing-file create/reload, custom round-trip, corrupt JSON fallback without overwrite, invalid values rejection/fallback, empty file.
+- `SecretProviderTest` (4): environment lookup/presence, missing/blank keys => local mode, config toggles, summary carries no key values.
+- `SecretRedactorTest` (4): known/pattern redaction, harmless text/null, logger sink has no fake secrets, double-redaction stability.
+
 ### Fork baseline — 2026-12-25
 
 - Imported Kelpie at `ad4cf970dd7f0faa3bc3fafad3099d801b46eed8`; source initially byte-identical to the audited snapshot.

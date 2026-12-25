@@ -59,6 +59,9 @@ public class Kelpie implements ClientModInitializer {
         // Load saved enabled-state / settings, then auto-save on any later change.
         ConfigManager.init();
 
+        // SkyAgent extra keys (F10 panic), screen-scoped panic and disconnect stop. After keybind/config init.
+        io.github.bogdanvelicu.kelpie.agent.SkyAgentAddon.init();
+
         // Actuation framework (input/rotation/path/world): start-of-tick input before vanilla reads it.
         Actuation.init();
         io.github.bogdanvelicu.kelpie.util.client.ActionRecorder.init();

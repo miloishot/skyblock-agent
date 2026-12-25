@@ -23,5 +23,8 @@
   "key.kelpie.pathfinder_debug_hud": "Toggle Pathfinder Debug HUD",
   "key.kelpie.profit_tracker": "Toggle Profit Tracker",
   "key.kelpie.rotation_debug_hud": "Toggle Rotation Debug HUD",
+  "key.kelpie.skyagent": "Toggle SkyAgent",
+  "key.kelpie.skyagent_panic": "SkyAgent Panic Stop (default F10)",
+  "key.kelpie.skyagent_debug_walk": "SkyAgent Debug Walk (singleplayer only)",
   "key.kelpie.voidgloom_macro": "Toggle Voidgloom Macro"
 }

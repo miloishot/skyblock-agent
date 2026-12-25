@@ -1,5 +1,6 @@
 package io.github.bogdanvelicu.kelpie.module;
 
+import io.github.bogdanvelicu.kelpie.agent.SkyAgentModule;
 import io.github.bogdanvelicu.kelpie.modules.crimson.FactionQuests;
 import io.github.bogdanvelicu.kelpie.modules.combat.MobFarm;
 import io.github.bogdanvelicu.kelpie.modules.hud.DebugLogHud;
@@ -50,6 +51,7 @@ public final class ModuleRegistry {
         register(new PathfinderDebugHud());
         register(new ProfitTracker());
         register(new RotationDebugHud());
+        register(new SkyAgentModule());
         register(new VoidgloomMacro());
         // --- new modules go here (alphabetical) ---
     }

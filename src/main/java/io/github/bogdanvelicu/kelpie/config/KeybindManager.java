@@ -97,8 +97,16 @@ public final class KeybindManager {
      * constructor (before {@link #init}); read it through {@link #isDown(String)} / {@link #consumeClick(String)}.
      */
     public static void register(String id) {
+        register(id, UNBOUND);
+    }
+
+    /**
+     * An extra key with a default vanilla key code. Call after {@link #init(Iterable)} so the Kelpie key
+     * category exists; the player can still rebind it in Controls. Used by SkyAgent for its F10 panic key.
+     */
+    public static void register(String id, int defaultKeyCode) {
         if (!extra.containsKey(id)) {
-            extra.put(id, category == null ? null : create(id));
+            extra.put(id, category == null ? null : create(id, defaultKeyCode));
         }
     }
 
@@ -125,7 +133,11 @@ public final class KeybindManager {
     }
 
     private static KeyMapping create(String id) {
-        KeyMapping mapping = new KeyMapping("key.kelpie." + Module.slug(id), UNBOUND, category);
+        return create(id, UNBOUND);
+    }
+
+    private static KeyMapping create(String id, int keyCode) {
+        KeyMapping mapping = new KeyMapping("key.kelpie." + Module.slug(id), keyCode, category);
         KeyMappingHelper.registerKeyMapping(mapping);
         return mapping;
     }

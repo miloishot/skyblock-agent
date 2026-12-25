@@ -1,0 +1,262 @@
+package io.github.bogdanvelicu.kelpie.agent;
+
+import io.github.bogdanvelicu.kelpie.agent.core.AgentController;
+import io.github.bogdanvelicu.kelpie.agent.core.RunState;
+import io.github.bogdanvelicu.kelpie.agent.core.Severity;
+import io.github.bogdanvelicu.kelpie.agent.core.StopCode;
+import io.github.bogdanvelicu.kelpie.agent.core.StopReason;
+import io.github.bogdanvelicu.kelpie.agent.config.AgentConfig;
+import io.github.bogdanvelicu.kelpie.config.KeybindManager;
+import io.github.bogdanvelicu.kelpie.module.Category;
+import io.github.bogdanvelicu.kelpie.module.Module;
+import io.github.bogdanvelicu.kelpie.module.ModuleManager;
+import io.github.bogdanvelicu.kelpie.setting.BooleanSetting;
+import io.github.bogdanvelicu.kelpie.setting.NumberSetting;
+import io.github.bogdanvelicu.kelpie.util.client.ChatUtil;
+import io.github.bogdanvelicu.kelpie.util.hud.HudCanvas;
+import io.github.bogdanvelicu.kelpie.util.hud.HudComponent;
+import io.github.bogdanvelicu.kelpie.util.input.InputManager;
+import io.github.bogdanvelicu.kelpie.util.path.Goal;
+import io.github.bogdanvelicu.kelpie.util.path.PathExecutor;
+import io.github.bogdanvelicu.kelpie.util.rotation.RotationManager;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * SkyAgent's Kelpie module shell (Task 2).
+ *
+ * <p>The module being enabled only arms SkyAgent: it shows the HUD and accepts a start action but performs no
+ * movement until a routine is explicitly started. F10 (or the configured panic key) is a hard stop from every state:
+ * it releases all owned/other held inputs, cancels our walks/rotations, disables any other controlling Kelpie
+ * modules and leaves this module enabled showing STOPPED until the user toggles it off/on.
+ *
+ * <p>The singleplayer debug walk is a development smoke action, not an Agent routine. It walks a few blocks forward
+ * through Kelpie's normal PathExecutor so the baseline can exercise owned inputs and panic release before the first
+ * real routine exists. It is never started automatically.
+ */
+public final class SkyAgentModule extends Module {
+    private static final int PANEL_X = 4;
+    private static final int PANEL_Y = 132;
+    private static final int PAD = 3;
+    private static final int ROW_GAP = 1;
+    private static final int PANEL_BG = 0x90000000;
+    private static final int LABEL_COLOR = 0xFFAAAAAA;
+    private static final int VALUE_COLOR = 0xFF55FF55;
+    private static final int MUTED_COLOR = 0xFFCCCCCC;
+    private static final int DANGER_COLOR = 0xFFFF5555;
+    private static final int PAUSE_COLOR = 0xFFFFFF55;
+
+    private final BooleanSetting showHud = bool("Show HUD", "Draw the SkyAgent status panel.", true);
+    private final NumberSetting debugWalkDistance = number("Debug Walk Distance",
+            "Blocks forward for the singleplayer debug walk smoke action.", 4, 2, 12, 1);
+
+    private final AgentController controller = new AgentController();
+    private PathExecutor debugWalk;
+    private String activity = "Ready";
+
+    public SkyAgentModule() {
+        super("SkyAgent", Category.MISC,
+                "SkyAgent control shell: status HUD, F10 panic stop and on-demand routines. Starts disarmed.");
+    }
+
+    /** Never restore an enabled agent state from a previous launch; enabling is always a deliberate user action. */
+    @Override
+    public boolean restoresOnLaunch() {
+        return false;
+    }
+
+    /** Other Kelpie modules must stand down while SkyAgent scans, plans, runs or debug-walks. */
+    @Override
+    public boolean hasControl() {
+        return isEnabled() && (controller.isActive() || debugWalk != null);
+    }
+
+    public AgentController controller() {
+        return controller;
+    }
+
+    @Override
+    protected void onEnable() {
+        debugWalk = null;
+        activity = "Ready";
+        controller.enable();
+    }
+
+    @Override
+    protected void onDisable() {
+        debugWalk = null;
+        PathExecutor.cancelAll(this);
+        RotationManager.cancelAll(this);
+        InputManager.releaseAll(this);
+        controller.disable();
+    }
+
+    @Override
+    public void onTick() {
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer player = mc.player;
+        if (player == null || mc.level == null) {
+            if (controller.isActive() || controller.state() == RunState.PAUSED_NEEDS_USER) {
+                emergencyStop(StopCode.DISCONNECTED, Severity.WARNING, "Left the world");
+            }
+            return;
+        }
+
+        // Emergency stop is checked before any other work and also while paused.
+        if (KeybindManager.consumeClick(SkyAgentAddon.PANIC_KEY)) {
+            emergencyStop(StopCode.PANIC_KEY, Severity.CRITICAL, "F10 panic stop");
+            return;
+        }
+
+        if (!mc.isWindowActive() && controller.state() != RunState.IDLE
+                && controller.state() != RunState.STOPPED && controller.state() != RunState.OFF) {
+            emergencyStop(StopCode.FOCUS_LOST, Severity.WARNING, "Window lost focus");
+            return;
+        }
+
+        if (controller.state() == RunState.STOPPED) {
+            return;
+        }
+
+        if (KeybindManager.consumeClick(SkyAgentAddon.DEBUG_WALK_KEY)) {
+            startDebugWalk(player);
+        }
+        if (debugWalk != null) {
+            tickDebugWalk();
+        }
+    }
+
+    /** Called by the screen-scoped panic handler. */
+    public void panic(String detail) {
+        if (isEnabled()) {
+            emergencyStop(StopCode.PANIC_KEY, Severity.CRITICAL, detail);
+        }
+    }
+
+    /** Called when the client leaves the world. IDLE stays armed; active work stops. */
+    public void onConnectionLost() {
+        if (!isEnabled()) {
+            return;
+        }
+        RunState state = controller.state();
+        if (state.active() || state == RunState.PAUSED_NEEDS_USER) {
+            emergencyStop(StopCode.DISCONNECTED, Severity.WARNING, "Disconnected from world");
+        }
+    }
+
+    /** Hard stop from every state; the first reason wins and the module stays enabled displaying STOPPED. */
+    public void emergencyStop(StopCode code, Severity severity, String detail) {
+        if (controller.state() == RunState.STOPPED) {
+            return;
+        }
+        if (debugWalk != null) {
+            debugWalk.cancel();
+            debugWalk = null;
+        }
+        activity = "Stopped";
+        PathExecutor.cancelAll(this);
+        RotationManager.cancelAll(this);
+
+        // SkyAgent owns the stop. Other Kelpie modules with control are disabled so they cannot re-hold keys.
+        for (Module other : ModuleManager.getModules()) {
+            if (other != this && other.isEnabled() && other.hasControl()) {
+                other.setEnabled(false);
+            }
+        }
+        // Release every held key/click, including helper owners without control; next ticks cannot re-hold disabled owners.
+        InputManager.releaseEverything("SkyAgent stop: " + detail);
+        StopReason reason = controller.stop(code, severity, detail);
+        ChatUtil.sendPrefixed("§cStopped: " + reason.detail());
+    }
+
+    private void startDebugWalk(LocalPlayer player) {
+        if (controller.state() != RunState.IDLE || debugWalk != null) {
+            return;
+        }
+        int distance = (int) Math.round(debugWalkDistance.getDouble());
+        double yaw = Math.toRadians(player.getYRot());
+        int dx = (int) Math.round(-Math.sin(yaw) * distance);
+        int dz = (int) Math.round(Math.cos(yaw) * distance);
+        if (dx == 0 && dz == 0) {
+            dz = distance;
+        }
+        BlockPos target = player.blockPosition().offset(dx, 0, dz);
+        if (controller.beginScan() && controller.beginPlanning() && controller.beginRunning()) {
+            activity = "Debug walk to " + target.toShortString();
+            debugWalk = PathExecutor.walkTo(this, Goal.near(target, 1)).sprint(true);
+        }
+    }
+
+    private void tickDebugWalk() {
+        PathExecutor walk = debugWalk;
+        if (walk == null || !walk.isDone()) {
+            return;
+        }
+        debugWalk = null;
+        if (walk.hasArrived()) {
+            activity = "Ready";
+            controller.complete("Debug walk arrived");
+        } else {
+            String why = walk.failure();
+            emergencyStop(StopCode.ROUTINE_FAILED, Severity.WARNING,
+                    "Debug walk failed: " + (why == null || why.isBlank() ? "unknown" : why));
+        }
+    }
+
+    @Override
+    public HudComponent hudComponent() {
+        return new HudComponent() {
+            @Override
+            public boolean visible() {
+                return showHud.isEnabled();
+            }
+
+            @Override
+            public void render(HudCanvas c) {
+                RunState state = controller.state();
+                StopReason stop = controller.lastStop();
+                AgentConfig config = SkyAgentAddon.config();
+                String held = InputManager.heldSummary();
+                String activityText = state == RunState.STOPPED || state == RunState.PAUSED_NEEDS_USER
+                        ? controller.statusNote() : activity;
+                List<String[]> rows = new ArrayList<>();
+                rows.add(new String[]{"State", state.name().replace('_', ' ')});
+                rows.add(new String[]{"Activity", activityText});
+                rows.add(new String[]{"Inputs", held.isEmpty() ? "none" : held});
+                rows.add(new String[]{"Last stop", stop == null ? "--" : stop.code() + ": " + stop.detail()});
+                rows.add(new String[]{"AI", SkyAgentAddon.secretStatus().summary(config)});
+                rows.add(new String[]{"Budget", String.format(java.util.Locale.ROOT, "$%.2f/month cap", config.monthlyCloudBudgetUsd)});
+                if (SkyAgentAddon.configWarning() != null) {
+                    rows.add(new String[]{"Config", SkyAgentAddon.configWarning()});
+                }
+                int labelW = 0;
+                int valueW = 0;
+                for (String[] row : rows) {
+                    labelW = Math.max(labelW, c.textWidth(row[0]));
+                    valueW = Math.max(valueW, c.textWidth(row[1]));
+                }
+                int valueX = PANEL_X + PAD + labelW + 8;
+                int panelW = valueX - PANEL_X + valueW + PAD;
+                int rowH = c.lineHeight() + ROW_GAP;
+                int panelH = PAD * 2 + rows.size() * rowH - ROW_GAP;
+                c.rect(PANEL_X, PANEL_Y, panelW, panelH, PANEL_BG);
+                int color = switch (state) {
+                    case OFF, IDLE -> MUTED_COLOR;
+                    case SCANNING, PLANNING, RUNNING -> VALUE_COLOR;
+                    case PAUSED_NEEDS_USER -> PAUSE_COLOR;
+                    case STOPPED -> DANGER_COLOR;
+                };
+                int y = PANEL_Y + PAD;
+                for (String[] row : rows) {
+                    c.text(row[0], PANEL_X + PAD, y, LABEL_COLOR);
+                    c.text(row[1], valueX, y, color);
+                    y += rowH;
+                }
+            }
+        };
+    }
+}
