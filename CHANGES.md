@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 41 — tick-driven bridge place/observe/step executor core — 2026-12-25
+
+- Added `agent.movement.BridgeTickExecutor`: non-blocking tick protocol prepare→aim→requestPlace→observed blockPresent→only then requestStep→observed standingOn→count; bounded waits, timeout/missing/exception fail closed releaseAll/latch; DONE/STOPPED terminal. `BridgeTickExecutorTest` (3). No real Minecraft Access/PathExecutor fallback/live block yet.
+
 ### Task 40 — bridge aim/step geometry pure core — 2026-12-25
 
 - Added `agent.movement.BridgeGeometry`: cardinal next support block, exposed side-face aim point, Minecraft yaw/pitch (positive down), next-block-center step destination; invalid steps/eye height rejected. `BridgeGeometryTest` (2). No game Access/PathExecutor fallback/live placement yet.
