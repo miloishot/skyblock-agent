@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 80 - automatic gap fallback uses generalized BuildTickExecutor live - 2026-12-25
+
+- SkyAgentModule auto gap builder switched from BridgeTickExecutor to BuildTickExecutor over BuildPlanner targets; MinecraftBridgeAccess Access overloads used. Live registered routine manual session: gap detect7,99,16 count15 -> bridge DONE15/15 -> crossing complete9,100,32 -> Jerry menu selector allowed slot11 -> outcome COMPLETED reason=patch_notes_verified_and_closed actions5 ticks357. Still specialized straight bridge Access/dev routine; full 166 suites/738 tests/0 failures/17 skipped.
+
 ### Task 79 - generalized BuildTickExecutor live 15-target local build PASS - 2026-12-25
 
 - MinecraftBridgeAccess implements BuildTickExecutor.Access overloads; driver bridge probe now uses generalized BuildTickExecutor over BuildPlanner targets instead of BridgeTickExecutor. Live local Swofty built 15/15 Dirt (counts 16->1), DONE reason=build_completed_and_verified coords7,100,30, then PathExecutor crossed to9,100,32 IDLE held=''. Still straight-bridge specialized Minecraft Access; no arbitrary schematic/Garden/wand/ruler/storage, no acceptance; full 166 suites/738 tests/0 failures/17 skipped.

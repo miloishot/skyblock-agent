@@ -23,6 +23,8 @@ import io.github.bogdanvelicu.kelpie.Kelpie;
 import io.github.bogdanvelicu.kelpie.agent.movement.BridgeTickExecutor;
 import io.github.bogdanvelicu.kelpie.agent.movement.MinecraftBridgeAccess;
 import io.github.bogdanvelicu.kelpie.agent.movement.BridgePlanner;
+import io.github.bogdanvelicu.kelpie.agent.build.BuildPlanner;
+import io.github.bogdanvelicu.kelpie.agent.build.BuildTickExecutor;
 import io.github.bogdanvelicu.kelpie.util.rotation.RotationManager;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -62,7 +64,7 @@ public final class SkyAgentModule extends Module {
 
     private final AgentController controller = new AgentController();
     private PathExecutor debugWalk;
-    private BridgeTickExecutor autoGapBridge;
+    private BuildTickExecutor autoGapBridge;
     private BlockPos autoGapFinalTarget;
     private BlockPos autoGapFirst;
     private int autoGapCount, autoGapStepX, autoGapStepZ;
@@ -162,14 +164,14 @@ public final class SkyAgentModule extends Module {
             tickDebugWalk();
         }
         if (autoGapBridge != null) {
-            BridgeTickExecutor.Progress p = autoGapBridge.tick();
-            if (p.status() == BridgeTickExecutor.Status.DONE) {
+            BuildTickExecutor.Progress p = autoGapBridge.tick();
+            if (p.status() == BuildTickExecutor.Status.DONE) {
                 Kelpie.LOGGER.info("[SkyAgent gap-fallback] bridge DONE placed={}/{}; starting PathExecutor crossing to {}",
                         p.placedBlocks(), p.requiredBlocks(), autoGapFinalTarget.toShortString());
                 autoGapBridge = null;
                 autoGapStage = 3;
                 debugWalk = PathExecutor.walkTo(this, Goal.block(autoGapFinalTarget)).sprint(false);
-            } else if (p.status() == BridgeTickExecutor.Status.STOPPED) {
+            } else if (p.status() == BuildTickExecutor.Status.STOPPED) {
                 String why = p.reason();
                 autoGapBridge = null;
                 emergencyStop(StopCode.ROUTINE_FAILED, Severity.WARNING, "gap bridge failed: " + why);
@@ -365,7 +367,12 @@ public final class SkyAgentModule extends Module {
             if (autoGapStage == 1) {
                 autoGapStage = 2;
                 activity = "Building " + autoGapCount + "-block bridge";
-                autoGapBridge = new BridgeTickExecutor(new BridgePlanner.Plan(BridgePlanner.Status.BRIDGE, autoGapCount, autoGapCount, "auto_gap_fallback"),
+                java.util.List<BuildPlanner.Target> bridgeTargets = new ArrayList<>();
+                for (int k = 0; k < autoGapCount; k++) {
+                    bridgeTargets.add(new BuildPlanner.Target(autoGapFirst.getX() + autoGapStepX * k, autoGapFirst.getY(),
+                            autoGapFirst.getZ() + autoGapStepZ * k, "minecraft:dirt", 0));
+                }
+                autoGapBridge = new BuildTickExecutor(BuildPlanner.plan(bridgeTargets, Math.max(1, autoGapCount)),
                         new MinecraftBridgeAccess(this, autoGapFirst.getX(), autoGapFirst.getY(), autoGapFirst.getZ(), autoGapStepX, autoGapStepZ), 120);
                 Kelpie.LOGGER.info("[SkyAgent gap-fallback] edge reached; starting {}-block bridge at {}", autoGapCount, autoGapFirst.toShortString());
                 return;
