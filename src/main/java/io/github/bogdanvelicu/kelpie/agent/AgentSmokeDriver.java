@@ -12,6 +12,7 @@ import io.github.bogdanvelicu.kelpie.agent.movement.MinecraftBridgeAccess;
 import io.github.bogdanvelicu.kelpie.agent.build.BuildDebugModel;
 import io.github.bogdanvelicu.kelpie.agent.build.BuildDebugRenderer;
 import io.github.bogdanvelicu.kelpie.agent.build.BuildPlanner;
+import io.github.bogdanvelicu.kelpie.agent.build.BuildTickExecutor;
 import io.github.bogdanvelicu.kelpie.agent.menu.MenuActionSelector;
 import io.github.bogdanvelicu.kelpie.agent.routines.AgentRoutineModule;
 import io.github.bogdanvelicu.kelpie.agent.menu.MinecraftMenuAccess;
@@ -55,7 +56,7 @@ final class AgentSmokeDriver {
     private static final boolean LOCAL_SKYBLOCK_TRIAL = Boolean.getBoolean("skyagent.smokeLocalSkyblockTrial");
     private static final boolean LOCAL_JERRY_PROBE = Boolean.getBoolean("skyagent.smokeLocalJerryProbe");
     private static final boolean LOCAL_BRIDGE_PROBE = Boolean.getBoolean("skyagent.smokeLocalBridgeOneBlock");
-    private static BridgeTickExecutor bridgeProbe;
+    private static BuildTickExecutor bridgeProbe;
     private static final boolean LOCAL_AUTO_GAP_WALK = Boolean.getBoolean("skyagent.smokeLocalAutoGapWalk");
     private static final boolean LOCAL_AUTO_GAP_DETECT = Boolean.getBoolean("skyagent.smokeLocalAutoGapDetect");
     private static final boolean LOCAL_ROUTINE_GAP_WALK = Boolean.getBoolean("skyagent.smokeLocalRoutineGapWalk");
@@ -363,26 +364,26 @@ final class AgentSmokeDriver {
                 }
                 if (bridgeProbe == null) {
                     logRecon(mc, "bridge-edge-arrived");
-                    bridgeProbe = new BridgeTickExecutor(new BridgePlanner.Plan(BridgePlanner.Status.BRIDGE, 15, 15, "local_dev_full_gap_bridge_probe"),
+                    bridgeProbe = new BuildTickExecutor(BuildPlanner.plan(bridgeGhostTargets(), 20),
                             new MinecraftBridgeAccess(module, 7, 99, 16, 0, 1), 120);
                     Kelpie.LOGGER.info("[SkyAgent smoke][local-bridge] probe started; coords={} yaw={} pitch={} hotbar0='{}'", mc.player.blockPosition().toShortString(), mc.player.getYRot(), mc.player.getXRot(), mc.player.getInventory().getItem(0).getHoverName().getString());
                 }
-                BridgeTickExecutor.Progress p = bridgeProbe.tick();
+                BuildTickExecutor.Progress p = bridgeProbe.tick();
                 BuildDebugRenderer.publish(BuildDebugModel.snapshot(
                         BuildPlanner.plan(bridgeGhostTargets(), 20),
                         p.placedBlocks(), 0, true, p.phase(), p.reason()));
-                if (!bridgeGhostShot && p.status() == BridgeTickExecutor.Status.RUNNING) {
+                if (!bridgeGhostShot && p.status() == BuildTickExecutor.Status.RUNNING) {
                     bridgeGhostShot = true;
                     Screenshot.grab(mc, true);
                     Kelpie.LOGGER.info("[SkyAgent smoke][local-bridge] ghost overlay screenshot requested phase={} reason={}", p.phase(), p.reason());
                 }
-                if (ticks % 5 == 0 || p.status() != BridgeTickExecutor.Status.RUNNING) Kelpie.LOGGER.info("[SkyAgent smoke][local-bridge] status={} placed={}/{} phase={} reason={} coords={} held='{}'", p.status(), p.placedBlocks(), p.requiredBlocks(), p.phase(), p.reason(), mc.player.blockPosition().toShortString(), InputManager.heldSummary());
-                if (p.status() != BridgeTickExecutor.Status.RUNNING) {
+                if (ticks % 5 == 0 || p.status() != BuildTickExecutor.Status.RUNNING) Kelpie.LOGGER.info("[SkyAgent smoke][local-bridge] status={} placed={}/{} phase={} reason={} coords={} held='{}'", p.status(), p.placedBlocks(), p.requiredBlocks(), p.phase(), p.reason(), mc.player.blockPosition().toShortString(), InputManager.heldSummary());
+                if (p.status() != BuildTickExecutor.Status.RUNNING) {
                     logRecon(mc, "bridge-probe-ended");
                     Screenshot.grab(mc, true);
                     InputManager.releaseAll(module);
                     bridgeProbe = null;
-                    if (p.status() == BridgeTickExecutor.Status.DONE && p.placedBlocks() >= 15) {
+                    if (p.status() == BuildTickExecutor.Status.DONE && p.placedBlocks() >= 15) {
                         boolean crossStarted = module.startWalkToForSmoke(new BlockPos(9, 100, 32));
                         Kelpie.LOGGER.info("[SkyAgent smoke][local-bridge] crossing completed bridge via PathExecutor start={} state={} coords={}",
                                 crossStarted, module.controller().state(), mc.player.blockPosition().toShortString());

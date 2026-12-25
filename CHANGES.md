@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 79 - generalized BuildTickExecutor live 15-target local build PASS - 2026-12-25
+
+- MinecraftBridgeAccess implements BuildTickExecutor.Access overloads; driver bridge probe now uses generalized BuildTickExecutor over BuildPlanner targets instead of BridgeTickExecutor. Live local Swofty built 15/15 Dirt (counts 16->1), DONE reason=build_completed_and_verified coords7,100,30, then PathExecutor crossed to9,100,32 IDLE held=''. Still straight-bridge specialized Minecraft Access; no arbitrary schematic/Garden/wand/ruler/storage, no acceptance; full 166 suites/738 tests/0 failures/17 skipped.
+
 ### Task 78 - generalized blueprint tick executor core - 2026-12-25
 
 - Added agent.build.BuildTickExecutor over BuildPlanner ordered targets with generic Access: align, prepare, geometry, aim/place, observed block presence before step, observed standing before next target, bounded waits/fail-closed release, DONE terminal. BuildTickExecutorTest (3). Still pure generalized core; real Minecraft Access/schematic/Garden/wand execution not wired; full 166 suites/738 tests/0 failures/17 skipped.

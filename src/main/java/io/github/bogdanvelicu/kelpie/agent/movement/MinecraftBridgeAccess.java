@@ -15,6 +15,8 @@ import net.minecraft.world.item.ItemStack;
 import io.github.bogdanvelicu.kelpie.util.input.InputKey;
 import io.github.bogdanvelicu.kelpie.util.input.InputManager;
 import io.github.bogdanvelicu.kelpie.util.rotation.RotationManager;
+import io.github.bogdanvelicu.kelpie.agent.build.BuildPlanner;
+import io.github.bogdanvelicu.kelpie.agent.build.BuildTickExecutor;
 
 /**
  * Dev/test-first Minecraft implementation of BridgeTickExecutor.Access. Uses only owned hotbar blocks, selects the
@@ -22,7 +24,7 @@ import io.github.bogdanvelicu.kelpie.util.rotation.RotationManager;
  * level block state, then holds FORWARD briefly and observes real player position. Still must be wired to a real
  * routine/PathExecutor fallback; no teleport/block creation here.
  */
-public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
+public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access, BuildTickExecutor.Access {
     private final Object owner;
     private final int stepX, stepZ;
     private final Integer fixedTargetX, fixedTargetY, fixedTargetZ;
@@ -100,6 +102,11 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
         }
         return false;
     }
+
+    @Override public boolean alignForTarget(int ordinal, BuildPlanner.Target target) { return alignForPlacement(ordinal); }
+    @Override public boolean prepareBlock(int ordinal, BuildPlanner.Target target) { return prepareBlock(ordinal); }
+    @Override public BridgeGeometry.Placement placementFor(int ordinal, BuildPlanner.Target target) { return placementFor(ordinal); }
+    @Override public boolean blockPresent(int ordinal, BuildPlanner.Target target, BridgeGeometry.Placement placement) { return blockPresent(ordinal, placement); }
 
     @Override public BridgeGeometry.Placement placementFor(int ordinal) {
         Minecraft mc = Minecraft.getInstance();
