@@ -111,6 +111,7 @@ final class AgentSmokeDriver {
                         } else if (ticks > SETTLE_TICKS + 70 && mc.player != null && mc.player.blockPosition().getY() >= 90 && mc.gui.screen() == null) {
                             logRecon(mc, "local-island-loaded");
                             Screenshot.grab(mc, true);
+                            if (LOCAL_JERRY_PROBE) logTerrainColumns(mc);
                             module.setEnabled(true);
                             boolean started = LOCAL_JERRY_PROBE ? module.startWalkToForSmoke(new BlockPos(9, 100, 32)) : module.startDebugWalkForSmoke();
                             Kelpie.LOGGER.info("[SkyAgent smoke][local-trial] module enabled; local action start={} jerryProbe={} state={} coords={} yaw={}",
@@ -388,6 +389,34 @@ final class AgentSmokeDriver {
         } catch (RuntimeException e) {
             Kelpie.LOGGER.info("[SkyAgent smoke][local-jerry] menu-read failed: {}", e.getClass().getSimpleName());
         }
+    }
+
+    private static void logTerrainColumns(Minecraft mc) {
+        if (mc.level == null) return;
+        for (int z = 8; z <= 36; z++) {
+            StringBuilder row = new StringBuilder("z=").append(z).append(" top-non-air:");
+            for (int x = 0; x <= 16; x++) {
+                for (int y = 110; y >= 90; y--) {
+                    var block = mc.level.getBlockState(new BlockPos(x, y, z));
+                    if (!block.isAir()) {
+                        row.append(" x").append(x).append("=").append(y).append(":").append(block.getBlock().getName().getString());
+                        break;
+                    }
+                }
+            }
+            Kelpie.LOGGER.info("[SkyAgent smoke][local-terrain] {}", row);
+        }
+        StringBuilder gap = new StringBuilder("gap-scan y60..110 x-64..64 z15..31 hits:");
+        int hits = 0;
+        for (int z = 15; z <= 31; z++) for (int x = -64; x <= 64; x++) for (int y = 110; y >= 60; y--) {
+            var block = mc.level.getBlockState(new BlockPos(x, y, z));
+            if (!block.isAir()) {
+                hits++;
+                if (gap.length() < 3000) gap.append(" (").append(x).append(',').append(y).append(',').append(z).append("):").append(block.getBlock().getName().getString());
+                break;
+            }
+        }
+        Kelpie.LOGGER.info("[SkyAgent smoke][local-terrain] {} count={}", gap, hits);
     }
 
     /**

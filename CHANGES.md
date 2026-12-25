@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 36 — local Jerry route diagnosis: disconnected Swofty island geometry — 2026-12-25
+
+- Dev-only terrain diagnostic in `AgentSmokeDriver`: full x/z top-block map plus wide gap scan (x -64..64, y60..110, z15..31) logged in Jerry probe. Found only platform edges at z15 and z31 (count=13); no bridge/launch pad between spawn and Jerry platform. PathExecutor fail-closed was correct, not a routing bug. No agent bypass/teleport used.
+
 ### Task 35 — local SkyBlock Jerry PathExecutor probe (safe unreachable stop) — 2026-12-25
 
 - Added dev-only `SkyAgentModule.startWalkToForSmoke(BlockPos)` using normal PathExecutor/controller/journal; `smokeLocalJerryProbe` driver attempts real agent walk to local Swofty Jerry default `(9,100,32)`, then (only on arrival) nearby-entity interact/menu slot logging/close; no Move Jerry click/chat.
