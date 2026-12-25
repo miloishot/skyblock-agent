@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 57 — genuine one-block placement verified with inventory consumption — 2026-12-25
+
+- `MinecraftBridgeAccess.blockPresent` requires target cell appear and selected hotbar item count decrease; logs before/after. Live smooth RotationManager-gated overhang probe: target air `(7,99,16)` appeared, `item=minecraft:dirt countBefore=16 countAfter=15`, `DONE placed=1/1 bridge_completed_and_verified`. Genuine dev one-block proof; no multi-block/PathExecutor fallback/Garden/wand yet.
+
 ### Task 56 — live debug ghost overlay screenshot — 2026-12-25
 
 - Dev bridge probe captures screenshot while ghost RUNNING; live green 3D ghost box/beam/text visible over void target during smooth-camera placement; then probe reached DONE placed=1/1 at `(7,99,16)`. Text scale oversized; HUD painting/toggle/face-normal still pending. Screenshot/log archived in Task56 evidence.

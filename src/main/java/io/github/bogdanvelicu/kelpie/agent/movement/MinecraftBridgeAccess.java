@@ -32,6 +32,8 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
     private BridgeGeometry.Placement current;
     private BridgePlacementSolver.Candidate candidate;
     private boolean pendingPlacement;
+    private String selectedItemId;
+    private int countBeforePlacement;
 
     public MinecraftBridgeAccess(Object owner, int stepX, int stepZ) {
         if (owner == null || Math.abs(stepX) + Math.abs(stepZ) != 1) throw new IllegalArgumentException("owner/cardinal step required");
@@ -55,6 +57,8 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
             String id = BuiltInRegistries.ITEM.getKey(stack.getItem()).toString();
             if (!BridgeInventoryPolicy.isKnownSafe(id)) continue;
             selectedSlot = slot;
+            selectedItemId = id;
+            countBeforePlacement = stack.getCount();
             used[slot]++;
             InputManager.selectHotbar(slot);
             return true;
@@ -105,7 +109,15 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access {
                     direction, new BlockPos(candidate.supportX(), candidate.supportY(), candidate.supportZ()), false);
             mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
         }
-        return !mc.level.getBlockState(new BlockPos(targetX, targetY, targetZ)).isAir();
+        boolean present = !mc.level.getBlockState(new BlockPos(targetX, targetY, targetZ)).isAir();
+        if (present) {
+            int after = mc.player == null ? -1 : (mc.player.getInventory().getItem(selectedSlot).isEmpty() ? 0
+                    : mc.player.getInventory().getItem(selectedSlot).getCount());
+            io.github.bogdanvelicu.kelpie.Kelpie.LOGGER.info("[SkyAgent bridge-probe] target-present item={} countBefore={} countAfter={}", selectedItemId, countBeforePlacement, after);
+            // Placement must consume a real held block; a pre-existing target or failed consume never counts as success.
+            if (after < 0 || after >= countBeforePlacement) return false;
+        }
+        return present;
     }
 
     @Override public void requestStep(int ordinal, BridgeGeometry.Placement placement) {
