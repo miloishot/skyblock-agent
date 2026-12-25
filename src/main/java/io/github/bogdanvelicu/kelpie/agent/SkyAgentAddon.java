@@ -74,6 +74,7 @@ public final class SkyAgentAddon {
             config = AgentConfig.defaults();
             configWarning = "Config unavailable; using safe defaults: " + e.getMessage();
         }
+        AgentSmokeDriver.initIfRequested();
     }
 
     public static AgentConfig config() {

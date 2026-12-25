@@ -191,6 +191,16 @@ public final class SkyAgentModule extends Module {
         }
     }
 
+    /** Development smoke only (AgentSmokeDriver): start the same debug walk a user key would start. */
+    boolean startDebugWalkForSmoke() {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player == null) {
+            return false;
+        }
+        startDebugWalk(player);
+        return debugWalk != null;
+    }
+
     private void tickDebugWalk() {
         PathExecutor walk = debugWalk;
         if (walk == null || !walk.isDone()) {

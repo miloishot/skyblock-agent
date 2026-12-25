@@ -35,6 +35,24 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+// SkyAgent private test client: keep the dev/run game directory inside our project, never the user's .minecraft.
+// The version node lives in versions/<mc>, so this resolves to skyblock-agent/.mcprofile.
+loom {
+    runs {
+        client {
+            runDirectory = file("../../.mcprofile")
+            // Task 4 live smoke only: -PsmokeJoin=127.0.0.1:25565 auto-joins the private local recreation;
+            // -Psmoke=true enables the agent smoke driver. Neither property is set for normal runs.
+            if (project.hasProperty('smokeJoin')) {
+                jvmArguments.add("-Dskyagent.smokeJoin=${project.property('smokeJoin')}")
+            }
+            if (project.hasProperty('smoke')) {
+                jvmArguments.add("-Dskyagent.smoke=${project.property('smoke')}")
+            }
+        }
+    }
+}
+
 // `./gradlew :26.2:test`: the fast tier, seconds, no game. Logic that does not need ticks, rendering or a server goes
 // here; src/gametest keeps what has to play for real.
 test {

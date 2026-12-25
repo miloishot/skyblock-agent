@@ -33,6 +33,7 @@ bin/
 
 # SkyAgent local state and isolated test environment
 /.mcprofile/
+/.mcprofile-server/
 /logs/
 /screenshots/
 /crash-reports/

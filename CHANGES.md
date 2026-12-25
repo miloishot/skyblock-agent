@@ -4,6 +4,13 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 4 — clean dev profile + live smoke driver — 2026-12-25
+
+- Added Loom `runDirectory = file("../../.mcprofile")` so dev runs use the isolated project profile, never `%APPDATA%\.minecraft`.
+- Added `AgentSmokeDriver` (only active with `-Dskyagent.smoke=true`): local programmatic connect, fresh-profile onboarding skip, enable shell, screenshot via Minecraft, debug walk, emergency-stop path, graceful stop. Added Gradle `-Psmoke`/`-PsmokeJoin` wiring.
+- Added WSL helper scripts for fetching/preparing the private Swofty test server and local-only ports/offline proxy; no secrets in repo.
+- Live smoke passed on a local flat 26.2 world: IDLE HUD, debug walk RUNNING with held FORWARD/SPRINT, arrival IDLE with inputs released, second walk stopped via PANIC_KEY with no held inputs. No API calls.
+
 ### Task 2 — SkyAgent control shell — 2026-12-25
 
 - Added pure `agent.core.AgentController` state machine (`OFF/IDLE/SCANNING/PLANNING/RUNNING/PAUSED_NEEDS_USER/STOPPED`) with terminal, idempotent `StopReason` recording and clock-driven transition timestamps. Only `RUNNING` permits actuation.
