@@ -4,7 +4,9 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
-### Task 82 - gated scheduler pure gate core + tests - 2026-12-25
+### Task 83 - latest-code registered local routine regression PASS - 2026-12-25
+
+- Fresh dev client exit0 on latest code: gap fallback bridge DONE15/15 -> crossing complete9,100,32 -> Jerry interact entity286 -> verified selector slot11 -> outcome COMPLETED actions5 ticks357. Local smoke regression only, not acceptance0/3; confirms exact target block id selection did not regress dirt bridge'### Task 82 - gated scheduler pure gate core + tests - 2026-12-25
 
 - Added agent.scheduler.GatedScheduler: requires explicit user enable, no safety stop, private/Garden context, active local-time window incl overnight, daily run cap, daily/monthly estimated cost caps; manual start still required on pass; invalid/missing fail closed. GatedSchedulerTest (2). No actual schedule/timer/ledger/UI wiring yet; full 167 suites/740 tests/0 failures/17 skipped.
 
