@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 27 (partial) — price book, fee model and conservative valuation — 2026-12-25
+
+- Added `agent.economy.PriceBook`, `FeeModel`, `Valuation`: two-source freshness/disagreement/volume consensus with conservative bid/ask, configurable placeholder fees, after-tax margin gates; `EconomyValuationTest` (3). No live market API/feed or research service yet.
+
 ### Tasks 23–24 — onboarding recon prep + pure state machine — 2026-12-25
 
 - Added `docs/runbooks/onboarding-recon.md`, explicit synthetic-unverified `src/test/resources/agent/onboarding/fresh_profile_sequence.json`, pure `agent.routines.onboarding.OnboardingRoutine` observed-state machine (no hardcoded coords/chat; verified option allowlist; wrong scope/unknown screen/entity/player/safety/timeout stops), and `OnboardingRoutineTest` (3).
