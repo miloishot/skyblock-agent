@@ -15,6 +15,10 @@ import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import net.minecraft.network.protocol.game.ServerboundInteractPacket;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.phys.Vec3;
 import java.time.Instant;
 
 /**
@@ -27,6 +31,10 @@ final class AgentSmokeDriver {
     private static final int SETTLE_TICKS = 25;
     private static final int SCREENSHOT_TICKS = 12;
     private static final int WALK_TIMEOUT_TICKS = 240;
+    private static final boolean OBSERVE_ONLY = Boolean.getBoolean("skyagent.smokeObserve");
+    private static final boolean ENTER_SKYBLOCK = Boolean.getBoolean("skyagent.smokeEnterSkyBlock");
+    private static final boolean KEEP_OPEN = Boolean.getBoolean("skyagent.smokeKeepOpen");
+    private static boolean localNpcClicked;
     private static int stage;
     private static int ticks;
     private static boolean registered;
@@ -69,9 +77,18 @@ final class AgentSmokeDriver {
                             false, null);
                     connectRequested = true;
                     ticks = 0;
+                } else if (connectRequested && ticks > 40 && mc.gui.screen() != null
+                        && mc.gui.screen().getClass().getSimpleName().contains("Disconnected")) {
+                    Kelpie.LOGGER.info("[SkyAgent smoke][recon] connection refused/disconnected; {} ticks={}", describeScreen(mc), ticks);
+                    Screenshot.grab(mc, true);
+                    stage = 99;
+                    ticks = 0;
+                } else if (connectRequested && ticks > 600) {
+                    Kelpie.LOGGER.info("[SkyAgent smoke][recon] connection wait timed out; {} ticks={}", describeScreen(mc), ticks);
+                    stage = 99;
+                    ticks = 0;
                 } else if (connectRequested && ticks > 0 && ticks % 200 == 0) {
-                    Kelpie.LOGGER.info("[SkyAgent smoke] waiting for world; screen={} ticks={}",
-                            mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName(), ticks);
+                    Kelpie.LOGGER.info("[SkyAgent smoke] waiting for world; {} ticks={}", describeScreen(mc), ticks);
                 } else if (!connectRequested && ticks > 0 && ticks % 100 == 0) {
                     Kelpie.LOGGER.info("[SkyAgent smoke] waiting for title screen; ticks={} screen={} windowActive={}",
                             ticks, mc.gui.screen() == null ? "none" : mc.gui.screen().getClass().getSimpleName(),
@@ -79,6 +96,27 @@ final class AgentSmokeDriver {
                 }
             }
             case 1 -> {
+                if (OBSERVE_ONLY) {
+                    // Observe-only recon: module stays disabled, no movement/click/rotation/chat is performed.
+                    if (ticks == SETTLE_TICKS) {
+                        logRecon(mc, "settled");
+                        Screenshot.grab(mc, true);
+                    } else if (ENTER_SKYBLOCK && ticks > SETTLE_TICKS && ticks <= SETTLE_TICKS + 60) {
+                        glideTowardLocalNpc(mc, (ticks - SETTLE_TICKS) / 60.0);
+                        if (ticks == SETTLE_TICKS + 60) enterLocalSkyBlock(mc);
+                    } else if (ticks == SETTLE_TICKS * 5) {
+                        logRecon(mc, "second-sample");
+                        Screenshot.grab(mc, true);
+                        stage = 99;
+                        ticks = 0;
+                    } else if (ticks > SETTLE_TICKS * 8) {
+                        logRecon(mc, "timeout-sample");
+                        stage = 99;
+                        ticks = 0;
+                    }
+                    ticks++;
+                    return;
+                }
                 if (ticks >= SETTLE_TICKS && mc.isWindowActive()) {
                     module.setEnabled(true);
                     Kelpie.LOGGER.info("[SkyAgent smoke] module enabled; state={} panicBound={} debugWalkBound={}",
@@ -202,10 +240,109 @@ final class AgentSmokeDriver {
                     mc.stop();
                 }
             }
+            case 99 -> {
+                if (ticks >= SCREENSHOT_TICKS) {
+                    Kelpie.LOGGER.info("[SkyAgent smoke][recon] complete; agentModuleState={} agentModuleEnabled={} localEnterHelperUsed={} (helper glide/interact is dev-only and not an agent routine)",
+                            module.controller().state(), module.isEnabled(), ENTER_SKYBLOCK);
+                    stage = 100;
+                    ticks = 0;
+                    if (!KEEP_OPEN) mc.stop();
+                }
+            }
             default -> {
             }
         }
         ticks++;
+    }
+
+    private static void logRecon(Minecraft mc, String phase) {
+        ProfileSnapshot snap = GameAccountReader.passiveSnapshot(Instant.now());
+        Kelpie.LOGGER.info("[SkyAgent smoke][recon] phase={} screen={} coords={} rot=({},{}) classification={} reason='{}' server={} area={} health={} mana={} hotbarKnown={} inventoryKnown={} equipmentKnown={} petKnown={} tabKnown={} sidebarKnown={} state={} moduleEnabled={}",
+                phase, describeScreen(mc),
+                mc.player == null ? "UNKNOWN" : mc.player.blockPosition().toShortString(),
+                mc.player == null ? "?" : String.format("%.1f", mc.player.getYRot()),
+                mc.player == null ? "?" : String.format("%.1f", mc.player.getXRot()),
+                snap.classification, snap.classificationReason, snap.server.known() ? snap.server.value() : "UNKNOWN",
+                snap.area.known() ? snap.area.value() : "UNKNOWN", snap.coords.known() ? snap.coords.value() : "UNKNOWN",
+                snap.health.known() ? snap.health.value() : "UNKNOWN", snap.mana.known() ? snap.mana.value() : "UNKNOWN",
+                snap.hotbar.known(), snap.inventory.known(), snap.equipment.known(), snap.pet.known(), snap.tab.known(), snap.sidebar.known(),
+                ModuleManager.get(SkyAgentModule.class).controller().state(), ModuleManager.get(SkyAgentModule.class).isEnabled());
+    }
+
+    /** Dev-only local-stack helper: click the Swofty Prototype Lobby SkyBlock NPC to enter the local island. */
+    private static void enterLocalSkyBlock(Minecraft mc) {
+        if (localNpcClicked || mc.player == null || mc.level == null) return;
+        localNpcClicked = true;
+        Vec3 target = new Vec3(-9.5, 75, -6.5);
+        Entity best = null;
+        double bestDistance = Double.MAX_VALUE;
+        int logged = 0;
+        for (Entity e : mc.level.entitiesForRendering()) {
+            double d = e.position().distanceToSqr(target);
+            if (d < 9.0) {
+                Kelpie.LOGGER.info("[SkyAgent smoke][recon] nearby-entity class={} id={} name='{}' pos={} distance={}",
+                        e.getClass().getSimpleName(), e.getId(), e.getName().getString(), e.position(), Math.sqrt(d));
+                logged++;
+                if (d < bestDistance) { best = e; bestDistance = d; }
+            }
+        }
+        if (best == null) {
+            Kelpie.LOGGER.info("[SkyAgent smoke][recon] local-skyblock-npc not found nearby; nearbyLogged={}", logged);
+            return;
+        }
+        mc.player.connection.send(new ServerboundInteractPacket(best.getId(), InteractionHand.MAIN_HAND, new Vec3(0, 1, 0), false));
+        Kelpie.LOGGER.info("[SkyAgent smoke][recon] local-skyblock-npc interact sent entityId={} class={} name='{}' pos={}",
+                best.getId(), best.getClass().getSimpleName(), best.getName().getString(), best.position());
+    }
+
+    /**
+     * Dev-only local-stack helper: old branch prototype lobby has no direct SkyBlock command; move the dev client
+     * across its empty plaza to the NPC interaction point. The server is local, offline-mode, anticheat disabled.
+     */
+    private static void glideTowardLocalNpc(Minecraft mc, double progress) {
+        if (mc.player == null) return;
+        double x = 11.5 + (-8.2 - 11.5) * progress;
+        double z = 0.5 + (-5.6 - 0.5) * progress;
+        double dx = -9.5 - x, dz = -6.5 - z;
+        float yaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
+        mc.player.setPos(x, 75.0, z);
+        mc.player.setYRot(yaw);
+        mc.player.setXRot(5.0f);
+    }
+
+    /** Dev-only diagnostics: include screen title and Component fields so a disconnect reason is visible in the log. */
+    private static String describeScreen(Minecraft mc) {
+        if (mc.gui.screen() == null) return "screen=none";
+        var s = mc.gui.screen();
+        StringBuilder b = new StringBuilder("screen=").append(s.getClass().getSimpleName());
+        try {
+            var m = s.getClass().getMethod("getTitle");
+            Object title = m.invoke(s);
+            if (title != null) b.append(" title=").append(String.valueOf(title).replaceAll("\\s+", " "));
+        } catch (Exception ignored) { }
+        for (Class<?> c = s.getClass(); c != null && c.getName().startsWith("net.minecraft"); c = c.getSuperclass()) {
+            for (var f : c.getDeclaredFields()) {
+                try {
+                    if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+                    String tn = f.getType().getName();
+                    if (tn.endsWith("DisconnectionDetails")) {
+                        f.setAccessible(true);
+                        Object d = f.get(s);
+                        if (d != null) {
+                            Object reason = d.getClass().getMethod("reason").invoke(d);
+                            b.append(" details.reason=").append(String.valueOf(reason).replaceAll("\\s+", " "));
+                        }
+                        continue;
+                    }
+                    if (!tn.endsWith("Component") && !tn.endsWith("FormattedText") && f.getType() != String.class) continue;
+                    f.setAccessible(true);
+                    Object v = f.get(s);
+                    if (v != null) b.append(' ').append(f.getName()).append('=').append(String.valueOf(v).replaceAll("\\s+", " "));
+                } catch (Exception ignored) { }
+            }
+        }
+        String out = b.toString();
+        return out.length() > 500 ? out.substring(0, 500) : out;
     }
 
     private static void startPanicWalk(SkyAgentModule module) {

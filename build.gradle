@@ -46,9 +46,18 @@ loom {
             if (project.hasProperty('smokeJoin')) {
                 jvmArguments.add("-Dskyagent.smokeJoin=${project.property('smokeJoin')}")
             }
-            if (project.hasProperty('smoke')) {
-                jvmArguments.add("-Dskyagent.smoke=${project.property('smoke')}")
-            }
+if (project.hasProperty('smoke')) {
+    jvmArguments.add("-Dskyagent.smoke=${project.property('smoke')}")
+}
+if (project.hasProperty('smokeObserve')) {
+    jvmArguments.add("-Dskyagent.smokeObserve=${project.property('smokeObserve')}")
+}
+if (project.hasProperty('smokeEnterSkyBlock')) {
+    jvmArguments.add("-Dskyagent.smokeEnterSkyBlock=${project.property('smokeEnterSkyBlock')}")
+}
+if (project.hasProperty('smokeKeepOpen')) {
+    jvmArguments.add("-Dskyagent.smokeKeepOpen=${project.property('smokeKeepOpen')}")
+}
         }
     }
 }

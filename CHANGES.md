@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 23 local Swofty recon helper — 2026-12-25
+
+- Dev-only `AgentSmokeDriver` flags `smokeObserve`/`smokeEnterSkyBlock`/`smokeKeepOpen` (off by default): observe-only log/screenshots; local-harness glide + one NPC interact to enter Swofty Prototype Lobby SkyBlock; stay-open visible window. Fixed complete log to not claim zero actions when helper used.
+- Local WSL Swofty 26.2 stack built/run and real local Your Island reached; see `docs/verification/2026-12-25-skyagent-task23-local-swofty-recon.md` (harness patches not in SkyAgent repo). No agent routine action/acceptance claimed.
+
 ### Task 28 — budget enforcer, trade planner, execution guard, direct-trade approval core — 2026-12-25
 
 - Added `agent.economy.BudgetEnforcer`, `TradePlanner`, `ExecutionGuard`, `DirectTradeApproval`: Balanced reserve/purchase/daily/loss/bad-fill gates, two-source valuation-gated Bazaar flip with explicit routes/timestamp/fees/margin, sell-existing plan, exact confirm-screen field guard, explicit user-only pending direct-trade/gift approvals. `TradeGuardTest` (4). No live feed/GUI/execution.
