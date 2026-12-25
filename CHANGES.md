@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 42 — bridge hotbar inventory source policy pure core — 2026-12-25
+
+- Added `agent.movement.BridgeInventoryPolicy`: slots 0–8 only; conservative known-safe full-cube non-gravity non-hazard allowlist; requires gap+reserve usable blocks; unknown/unsafe/slab/tool excluded. `BridgeInventoryPolicyTest` (2). No real hotbar read/equip/chest/place/PathExecutor fallback yet.
+
 ### Task 41 — tick-driven bridge place/observe/step executor core — 2026-12-25
 
 - Added `agent.movement.BridgeTickExecutor`: non-blocking tick protocol prepare→aim→requestPlace→observed blockPresent→only then requestStep→observed standingOn→count; bounded waits, timeout/missing/exception fail closed releaseAll/latch; DONE/STOPPED terminal. `BridgeTickExecutorTest` (3). No real Minecraft Access/PathExecutor fallback/live block yet.
