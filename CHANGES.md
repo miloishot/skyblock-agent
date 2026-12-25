@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Round 58 — honest completion audit (not complete) — 2026-12-25
+
+- Recorded remaining-gates audit in docs/verification: local pure cores + one-block smooth bridge/real movement/Jerry menu verified, but onboarding 0/3, Garden/tree-foraging proof, general build/wand/ruler/PathExecutor fallback, live AI/economy/gated scheduling remain incomplete. No goal completion claim.
+
 ### Task 57 — genuine one-block placement verified with inventory consumption — 2026-12-25
 
 - `MinecraftBridgeAccess.blockPresent` requires target cell appear and selected hotbar item count decrease; logs before/after. Live smooth RotationManager-gated overhang probe: target air `(7,99,16)` appeared, `item=minecraft:dirt countBefore=16 countAfter=15`, `DONE placed=1/1 bridge_completed_and_verified`. Genuine dev one-block proof; no multi-block/PathExecutor fallback/Garden/wand yet.
