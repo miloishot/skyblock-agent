@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 98 - schedule gate service instantiated at real config path - 2026-12-25
+
+- SkyAgentAddon initializes ScheduleGateService(configDir/skyagent/schedule-gate.json) and exposes scheduleGate(); restored disabled, never auto-started; no timer/tick/UI/run consumer yet. Compiles/full tests green 170 suites/745 tests; no new live run.
+
 ### Task 97 - real F8 manual key starts registered local tree routine live - 2026-12-25
 
 - Registered SkyAgent Local Tree Routine default F8 only under skyagent.smoke; SkyAgentModule F8 consumes, enables AgentRoutineModule, starts local_tree_harvest budget600/5.0. Added smokeLocalWaitF8 waiting driver mode incl settle gate. Real Windows F8 after retry consumed start=true; trunk logs y100..104 broken ticks133/70/70/70/106 -> outcome COMPLETED reason=tree_harvested_logs_5_oak_inventory_5_baseline_0 actions11 ticks525 IDLE. Smoke-only key/hardcoded local; no production UI/Garden/wand/AI/economy/acceptance.

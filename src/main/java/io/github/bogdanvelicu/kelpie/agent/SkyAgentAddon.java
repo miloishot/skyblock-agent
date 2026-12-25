@@ -5,6 +5,7 @@ import io.github.bogdanvelicu.kelpie.agent.config.AgentConfig;
 import io.github.bogdanvelicu.kelpie.agent.config.AgentConfigStore;
 import io.github.bogdanvelicu.kelpie.agent.config.SecretProvider;
 import io.github.bogdanvelicu.kelpie.agent.memory.SessionJournal;
+import io.github.bogdanvelicu.kelpie.agent.scheduler.ScheduleGateService;
 import io.github.bogdanvelicu.kelpie.config.KeybindManager;
 import io.github.bogdanvelicu.kelpie.module.ModuleManager;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
@@ -33,6 +34,7 @@ public final class SkyAgentAddon {
     private static SecretProvider.SecretStatus secretStatus = new SecretProvider.SecretStatus(false, false);
     private static SessionJournal journal;
     private static SafetyCoordinator safety;
+    private static ScheduleGateService scheduleGate;
 
     private SkyAgentAddon() {
     }
@@ -86,12 +88,14 @@ public final class SkyAgentAddon {
             configWarning = "Config unavailable; using safe defaults: " + e.getMessage();
         }
         try {
-            journal = SessionJournal.open(FabricLoader.getInstance().getConfigDir().resolve("skyagent").resolve("memory"),
+        journal = SessionJournal.open(FabricLoader.getInstance().getConfigDir().resolve("skyagent").resolve("memory"),
                     ZoneId.of(config.timezone));
         } catch (java.io.IOException | RuntimeException e) {
             journal = null;
         }
         safety = new SafetyCoordinator();
+        // Loads persisted counters/latch into a disabled controller; no timer or auto-start is wired here.
+        scheduleGate = new ScheduleGateService(FabricLoader.getInstance().getConfigDir().resolve("skyagent").resolve("schedule-gate.json"));
         AgentSmokeDriver.initIfRequested();
     }
 
@@ -107,6 +111,11 @@ public final class SkyAgentAddon {
     /** Persistent session journal, or null if the memory directory could not be opened (never blocks startup). */
     public static SessionJournal journal() {
         return journal;
+    }
+
+    /** File-backed schedule gate/counters for explicit callers; restored disabled and never auto-started. */
+    public static ScheduleGateService scheduleGate() {
+        return scheduleGate;
     }
 
     /** Atomic safety latch/actuator shared by the module and future detectors. */
