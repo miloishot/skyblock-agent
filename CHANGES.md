@@ -9,6 +9,12 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 - Added bundled `assets/skyagent/movement_capabilities.json` (12 abilities; high-risk/new default disabled) with `CapabilityRegistry` validation, `ResourceModel` health/mana/Soulflow/cooldown checks and `CapabilityBridge` checks + filtering of exact existing `TravelAbility.of(TeleportItem)` implementations.
 - Added `CapabilityBridgeTest` (7). No live inventory adapter or PathExecutor/TeleportPlanner call site yet; default behaviour unchanged. `TravelAbility.of` is now public for the bridge.
 
+### Task 8b — live observation adapter + execution gates — 2026-12-25
+
+- Added `LiveCapabilityProbe` (pure Source→Observation sanitisation, conservative unknown resources, safe world scope) and `GameCapabilityProbe` (reads hotbar `TeleportItem.find()` lore parse, live mana/health, Hypixel/AreaRules, config overrides).
+- Wired `PathExecutor.startHop` AOTE instant / AOTV Etherwarp checks and `tickFlight` instant check through `GameCapabilityProbe`; existing TravelPlanner/FlightPilot logic unchanged. AOTV Etherwarp stays high-risk default-disabled.
+- Added `LiveCapabilityProbeTest` (3). Full suite 129 suites / 601 tests green. No live Hypixel SkyBlock test was possible; Swofty remains 26.3-incompatible.
+
 ### Task 7 — opt-in walking HandLook + camera trace — 2026-12-25
 
 - Added `agent.rotation.HandLook` target planner: rest/dead-zone hysteresis and bounded corner anticipation lead around the existing `WalkSteer` look-ahead direction.

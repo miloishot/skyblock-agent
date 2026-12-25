@@ -2,6 +2,7 @@ package io.github.bogdanvelicu.kelpie.util.path;
 
 import io.github.bogdanvelicu.kelpie.util.hypixel.AreaRules;
 import io.github.bogdanvelicu.kelpie.agent.SkyAgentAddon;
+import io.github.bogdanvelicu.kelpie.agent.movement.GameCapabilityProbe;
 import io.github.bogdanvelicu.kelpie.agent.rotation.HandLook;
 
 import io.github.bogdanvelicu.kelpie.util.client.Clock;
@@ -1034,8 +1035,10 @@ public final class PathExecutor {
             return false;
         }
         // Instant Transmission is in the plan where it is faster; here it is clicked only for the speed it gives.
-        boolean ether = item.hasEtherwarp() && ManaTracker.canAfford(item.etherMana(), settings.manaReserve);
-        boolean instant = item.hasInstant() && bonusClick() && ManaTracker.canAfford(item.instantMana(), settings.manaReserve);
+        boolean ether = item.hasEtherwarp() && GameCapabilityProbe.check("aotv_etherwarp", p).available()
+                && ManaTracker.canAfford(item.etherMana(), settings.manaReserve);
+        boolean instant = item.hasInstant() && GameCapabilityProbe.check("aote_instant", p).available()
+                && bonusClick() && ManaTracker.canAfford(item.instantMana(), settings.manaReserve);
         if (!ether && !instant) {
             return false;
         }
@@ -1164,7 +1167,8 @@ public final class PathExecutor {
                 item = TeleportItem.find();
                 itemCheckedAt = ticks;
             }
-            if (item == null || !item.hasInstant() || !teleports()) {
+            if (item == null || !item.hasInstant() || !teleports()
+                    || !GameCapabilityProbe.check("aote_instant", p).available()) {
                 replan("no teleport item");
                 return;
             }
