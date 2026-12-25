@@ -3,6 +3,8 @@ package io.github.bogdanvelicu.kelpie.agent;
 import io.github.bogdanvelicu.kelpie.Kelpie;
 import io.github.bogdanvelicu.kelpie.agent.core.RunState;
 import io.github.bogdanvelicu.kelpie.agent.core.Severity;
+import io.github.bogdanvelicu.kelpie.agent.memory.ProfileSnapshot;
+import io.github.bogdanvelicu.kelpie.agent.world.GameAccountReader;
 import io.github.bogdanvelicu.kelpie.config.KeybindManager;
 import io.github.bogdanvelicu.kelpie.module.ModuleManager;
 import io.github.bogdanvelicu.kelpie.util.input.InputManager;
@@ -13,6 +15,7 @@ import net.minecraft.client.gui.screens.ConnectScreen;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.multiplayer.ServerData;
 import net.minecraft.client.multiplayer.resolver.ServerAddress;
+import java.time.Instant;
 
 /**
  * Development-only live smoke driver for Task 4. Runs only with {@code -Dskyagent.smoke=true} and after joining a
@@ -81,6 +84,15 @@ final class AgentSmokeDriver {
                     Kelpie.LOGGER.info("[SkyAgent smoke] module enabled; state={} panicBound={} debugWalkBound={}",
                             module.controller().state(), KeybindManager.isBound(SkyAgentAddon.PANIC_KEY),
                             KeybindManager.isBound(SkyAgentAddon.DEBUG_WALK_KEY));
+                    ProfileSnapshot snap = GameAccountReader.passiveSnapshot(Instant.now());
+                    Kelpie.LOGGER.info("[SkyAgent smoke][account] classification={} reason='{}' server={} area={} coords={} health={} mana={} hotbarKnown={} inventoryKnown={} equipmentKnown={} petKnown={} tabKnown={} sidebarKnown={}",
+                            snap.classification, snap.classificationReason, snap.server.known() ? snap.server.value() : "UNKNOWN",
+                            snap.area.known() ? snap.area.value() : "UNKNOWN",
+                            snap.coords.known() ? snap.coords.value() : "UNKNOWN",
+                            snap.health.known() ? snap.health.value() : "UNKNOWN",
+                            snap.mana.known() ? snap.mana.value() : "UNKNOWN",
+                            snap.hotbar.known(), snap.inventory.known(), snap.equipment.known(), snap.pet.known(),
+                            snap.tab.known(), snap.sidebar.known());
                     stage = 2;
                     ticks = 0;
                 } else if (ticks == SETTLE_TICKS * 4) {

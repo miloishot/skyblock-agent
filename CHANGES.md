@@ -9,6 +9,12 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 - Added `ProfileSnapshot` (`Observed<T>`, item/slot/screen/coords records), `AccountReadings`, pure `AccountScanner` with conservative UNKNOWN handling and structural profile classification, and `agent.world.MenuScanner` allow-list read-only probe state machine (paused + private island/garden only, title/tick/slot checks, UNKNOWN_STOP + shouldClose).
 - Added `AccountScannerTest` (4) and `MenuScannerTest` (3). Live Kelpie adapter, owned menu open/read/close routine and clean-profile live inspection are not wired yet.
 
+### Task 10b — live passive reader + bounded menu probe routine core — 2026-12-25
+
+- Added `GameAccountReader` reading local server/area/island/coords/health/purse/hotbar/inventory/sidebar/mana via Kelpie/Minecraft readers; unavailable fields stay UNKNOWN. Dev smoke now logs one passive account summary.
+- Added `MenuProbeRoutine` owned bounded open-read-close state machine over abstract `Access` with 20-tick close wait and `MenuScanner` validation, plus `MenuProbeRoutineTest` (4). No game Access implementation yet; actual menu probing not live-wired.
+- Live local flat-world smoke: classification UNKNOWN, real server/coords/health/hotbar/inventory observed, mana/equipment/pet/tab UNKNOWN; full suite 621 tests green.
+
 ### Task 9 — append-only journal + profile continuity — 2026-12-25
 
 - Added `agent.memory.EventCodec`, `JournalStore`, `Compactor`, `ProfileState`, `SessionRecord`, `GoalMemory`: checksummed schema-v1 JSONL events, secret/player-key redaction, legacy-v0 migration, crash/corrupt-tail recovery with preserved backup, atomic daily journals/profile/snapshot compaction, last-N query.
