@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 54 — pure build debug ghost/HUD snapshot model — 2026-12-25
+
+- Added `agent.build.BuildDebugModel`: per-target ghost states/colors, next valid target highlight, HUD lines with total/completed/rejected/overlay/phase/reason and explicit ghosts-are-not-real warning. `BuildDebugModelTest` (2). No actual world renderer/HUD/toggle yet.
+
 ### Task 53 — smooth RotationManager-gated real placement probe — 2026-12-25
 
 - `MinecraftBridgeAccess` no longer direct-sets yaw/pitch: `RotationManager.lookAt(...PRIORITY_AIM,25f)`; placement deferred until `isOnTarget(2f)`, then real `useItemOn(BlockHitResult)`. Target-cell verification fixed to planned air target (not existing support), standing requires target block present/tighter tolerance; ray clip inward epsilon fixes boundary miss. Live local overhang probe: waiting_for_observed_block several ticks → DONE placed=1/1 at `(7,99,16)` after ray matched SOUTH face `(7,99,15)`. Dev one-block only; no PathExecutor fallback/Garden/wand/debug overlay yet.
