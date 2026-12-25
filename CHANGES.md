@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 21 — safety detectors + fail-closed stop protocol pure core — 2026-12-25
+
+- Added `agent.safety.CheckDetector`, `WorldChangeDetector`, `PlayerObservationDetector`, `FailsafeRegistry`, `AlertService`, `StopProtocol`: priority local signals, private/Garden sustained close-watcher only, world baseline/change, atomic latch before cleanup, exception-isolated cancel/release/keep-open/block/alert/journal steps, idempotent already-tripped, explicit user reset only.
+- Added `SafetyProtocolTest` (5). No live detector feed or game actuator wiring yet; Task22 offline scenarios next.
+
 ### Task 20 — DeepSeek chat orchestrator/style/trigger/validator core — 2026-12-25
 
 - Added `agent.ai.chat.PersonaConfig`, `ChatTriggerPolicy`, `ReplyValidator`, `ChatStyleLearner`, `ChatOrchestrator`: local trigger/cooldown/rate/quiet/suspicion preemption, direct accusation STOP_ALERT, aggregate-only style summary, sanitized prompt-injection context, strict short-plain reply validation, mocked DeepSeek orchestration with stop-cancelled pending replies and no send on failure/missing key.
