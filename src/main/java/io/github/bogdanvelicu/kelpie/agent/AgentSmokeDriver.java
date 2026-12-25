@@ -34,6 +34,7 @@ final class AgentSmokeDriver {
     private static final boolean OBSERVE_ONLY = Boolean.getBoolean("skyagent.smokeObserve");
     private static final boolean ENTER_SKYBLOCK = Boolean.getBoolean("skyagent.smokeEnterSkyBlock");
     private static final boolean KEEP_OPEN = Boolean.getBoolean("skyagent.smokeKeepOpen");
+    private static final boolean LOCAL_SKYBLOCK_TRIAL = Boolean.getBoolean("skyagent.smokeLocalSkyblockTrial");
     private static boolean localNpcClicked;
     private static int stage;
     private static int ticks;
@@ -97,6 +98,30 @@ final class AgentSmokeDriver {
             }
             case 1 -> {
                 if (OBSERVE_ONLY) {
+                    if (LOCAL_SKYBLOCK_TRIAL) {
+                        if (ticks == SETTLE_TICKS) {
+                            logRecon(mc, "lobby-settled");
+                            Screenshot.grab(mc, true);
+                        } else if (ticks > SETTLE_TICKS && ticks <= SETTLE_TICKS + 60) {
+                            glideTowardLocalNpc(mc, (ticks - SETTLE_TICKS) / 60.0);
+                            if (ticks == SETTLE_TICKS + 60) enterLocalSkyBlock(mc);
+                        } else if (ticks > SETTLE_TICKS + 70 && mc.player != null && mc.player.blockPosition().getY() >= 90 && mc.gui.screen() == null) {
+                            logRecon(mc, "local-island-loaded");
+                            Screenshot.grab(mc, true);
+                            module.setEnabled(true);
+                            boolean started = module.startDebugWalkForSmoke();
+                            Kelpie.LOGGER.info("[SkyAgent smoke][local-trial] module enabled; debug walk start={} state={} coords={} yaw={}",
+                                    started, module.controller().state(), mc.player.blockPosition().toShortString(), mc.player.getYRot());
+                            stage = 4;
+                            ticks = 0;
+                        } else if (ticks > SETTLE_TICKS * 10) {
+                            logRecon(mc, "local-island-timeout");
+                            stage = 99;
+                            ticks = 0;
+                        }
+                        ticks++;
+                        return;
+                    }
                     // Observe-only recon: module stays disabled, no movement/click/rotation/chat is performed.
                     if (ticks == SETTLE_TICKS) {
                         logRecon(mc, "settled");
@@ -237,7 +262,7 @@ final class AgentSmokeDriver {
                             module.controller().state(), module.controller().lastStop(), InputManager.heldSummary());
                     stage = 11;
                     ticks = 0;
-                    mc.stop();
+                    if (!KEEP_OPEN) mc.stop();
                 }
             }
             case 99 -> {

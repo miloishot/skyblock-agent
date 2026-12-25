@@ -58,6 +58,9 @@ if (project.hasProperty('smokeEnterSkyBlock')) {
 if (project.hasProperty('smokeKeepOpen')) {
     jvmArguments.add("-Dskyagent.smokeKeepOpen=${project.property('smokeKeepOpen')}")
 }
+if (project.hasProperty('smokeLocalSkyblockTrial')) {
+    jvmArguments.add("-Dskyagent.smokeLocalSkyblockTrial=${project.property('smokeLocalSkyblockTrial')}")
+}
         }
     }
 }

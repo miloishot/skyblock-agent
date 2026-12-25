@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Task 23b — first real SkyAgent movement and panic stop on local Swofty SkyBlock island — 2026-12-25
+
+- Extended dev-only smoke helper: local trial waits for island loading screen to finish and `y>=90` before enabling module; added `smokeLocalSkyblockTrial` and `smokeKeepOpen`; fixed complete log to state agent-module state/helper usage. Local Swofty harness patched generic null-skin reads and rebuilt loader/image.
+- Live local evidence: real agent debug walk on Your Island had HandLook yaw/pitch progression, held FORWARD/SPRINT, arrived after 14 ticks and released; second walk panic path stopped STOPPED with held='' and safety logs; screenshots/log archived. Still smoke debug-walk, not onboarding acceptance.
+
 ### Task 23 local Swofty recon helper — 2026-12-25
 
 - Dev-only `AgentSmokeDriver` flags `smokeObserve`/`smokeEnterSkyBlock`/`smokeKeepOpen` (off by default): observe-only log/screenshots; local-harness glide + one NPC interact to enter Swofty Prototype Lobby SkyBlock; stay-open visible window. Fixed complete log to not claim zero actions when helper used.
