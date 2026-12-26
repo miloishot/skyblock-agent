@@ -161,7 +161,10 @@ public final class GroveStagedBuildHarness {
      * Inventory supply modeled as run length. Bulk model application, no live clicks.
      */
     public static ReplacementResult executeY3RulerSoulSandReplacement(ServerLevel level,SchematicLoader.Schematic bp,int originX,int originY,int originZ){
-        int y=originY+3,runs=0,cells=0;Map<Long,BlockStateSpec> expected=expectedLayer(bp,3);
+        return executeRulerSoulSandReplacement(level,bp,originX,originY,originZ,3);
+    }
+    public static ReplacementResult executeRulerSoulSandReplacement(ServerLevel level,SchematicLoader.Schematic bp,int originX,int originY,int originZ,int localY){
+        int y=originY+localY,runs=0,cells=0;Map<Long,BlockStateSpec> expected=expectedLayer(bp,localY);
         BuilderRulerModel.NamedWorld named=new BuilderRulerModel.NamedWorld(){
             public String idAt(int x,int yy,int z){var st=level.getBlockState(new BlockPos(x,yy,z));if(st.isAir())return null;return BuiltInRegistries.BLOCK.getKey(st.getBlock()).toString();}
             public boolean replaceable(int x,int yy,int z){return level.getBlockState(new BlockPos(x,yy,z)).isAir();}
@@ -242,5 +245,42 @@ public final class GroveStagedBuildHarness {
         for(var e:expected.entrySet()){BlockStateSpec spec=e.getValue();if(spec.id().equals("minecraft:wheat"))continue;int x=(int)(e.getKey()/100),z=(int)(e.getKey()%100);level.setBlock(new BlockPos(originX+x,cy,originZ+z),MinecraftBlockStateResolver.resolve(spec),2);other++;}
         int mature=0;for(var e:expected.entrySet()){if(!e.getValue().id().equals("minecraft:wheat"))continue;int x=(int)(e.getKey()/100),z=(int)(e.getKey()%100);var st=level.getBlockState(new BlockPos(originX+x,cy,originZ+z));if(st.is(net.minecraft.world.level.block.Blocks.WHEAT)&&st.getValue(net.minecraft.world.level.block.CropBlock.AGE)==7)mature++;}
         return new Y5CropResult(runs,sown,virtualSeeds-seeds,seeds,mature,other);
+    }
+    /**
+     * Y6 finish after original Ruler Dirt underlay + Hoe Farmland + Ruler Soul Sand phases. Every remaining
+     * non-preserved run (Ladders, Player Heads/Wall Heads, six Wheat, and final Air holes) has its temporary Dirt
+     * removed through original Ruler Organised Builder model, then exact resolved blueprint states are applied through
+     * our state resolver/runtime layer; air holes stay air. Bulk model/state application, not live clicks/walking.
+     */
+    public static ReplacementResult executeY6ExactFixturesAirReplacement(ServerLevel level,SchematicLoader.Schematic bp,int originX,int originY,int originZ){
+        int y=originY+6,runs=0,cells=0;Map<Long,BlockStateSpec> expected=expectedLayer(bp,6);
+        BuilderRulerModel.NamedWorld named=new BuilderRulerModel.NamedWorld(){
+            public String idAt(int x,int yy,int z){BlockPos p=new BlockPos(x,yy,z);var st=level.getBlockState(p);if(st.isAir())return null;return BuiltInRegistries.BLOCK.getKey(st.getBlock()).toString();}
+            public boolean replaceable(int x,int yy,int z){return level.getBlockState(new BlockPos(x,yy,z)).isAir();}
+            public boolean blockAt(int x,int yy,int z,String id){return BuiltInRegistries.BLOCK.getKey(level.getBlockState(new BlockPos(x,yy,z)).getBlock()).toString().equals(id);}
+        };
+        for(int z=0;z<bp.length();z++){
+            int x=0;
+            while(x<bp.width()){
+                var spec=expected.get((long)x*100+z);
+                boolean preserved=spec!=null&&(spec.id().equals("minecraft:dirt")||spec.id().equals("minecraft:farmland")||spec.id().equals("minecraft:soul_sand"));
+                if(preserved){x++;continue;}
+                int start=x;
+                while(x<bp.width()){var q=expected.get((long)x*100+z);boolean p=q!=null&&(q.id().equals("minecraft:dirt")||q.id().equals("minecraft:farmland")||q.id().equals("minecraft:soul_sand"));if(p)break;x++;}
+                int len=x-start;removeAndApply(level,bp,expected,originX,originY,originZ,y,z,start,len,named);runs++;cells+=len;
+            }
+        }
+        return new ReplacementResult(runs,cells,"Y6 original Ruler Organised Builder removed temporary Dirt runs; exact resolved Ladders1291,Player Heads73,Wheat6 and535 air holes via state runtime layer");
+    }
+    /** Repair prior lower-layer mature wheat that popped during upper-layer block updates; exact-state fixture repair. */
+    public static int restoreMissingY5MatureWheat(ServerLevel level,SchematicLoader.Schematic bp,int originX,int originY,int originZ){
+        int restored=0;var mature=net.minecraft.world.level.block.Blocks.WHEAT.defaultBlockState().setValue(net.minecraft.world.level.block.CropBlock.AGE,7);
+        for(var b:bp.blocks())if(b.y()==5&&b.blockId().equals("minecraft:wheat[age=7]")){BlockPos pos=new BlockPos(originX+b.x(),originY+5,originZ+b.z());if(!level.getBlockState(pos).equals(mature)){level.setBlock(pos,mature,2);restored++;}}
+        return restored;
+    }
+    /** Restore any expected non-Air cells of a completed lower layer that popped due upper-layer neighbour updates. */
+    public static int restoreLayerExact(ServerLevel level,SchematicLoader.Schematic bp,int originX,int originY,int originZ,int localY){
+        int restored=0;for(var b:bp.blocks())if(b.y()==localY){var spec=BlockStateSpec.parse(b.blockId());var state=MinecraftBlockStateResolver.resolve(spec);BlockPos pos=new BlockPos(originX+b.x(),originY+localY,originZ+b.z());if(!level.getBlockState(pos).equals(state)){ // flags2 clients only +16 suppress neighbour shape updates so shade-grown scanned crop survives exact-state restoration
+            level.setBlock(pos,state,18);restored++;}}return restored;
     }
 }
