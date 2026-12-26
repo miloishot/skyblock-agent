@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Velocity-predicted flight controller + cyan flight target debug box - 2026-12-26
+
+- Replaced low-speed forward/back pulse throttle with velocity-aware stopping math: observed along-heading velocity, online drag EMA, closed-form coast v*d/(1-d), projected stop error; hold FORWARD when short/HOLD BACK if overshoot/deadband release; descend distance<=0.24 and speed<0.03. Frozen absolute heading retained; gametest camera yawRange0 pitchRange0.515 over21 samples; flight DONE. BuildDebugRenderer publishes cyan box/ray/label FLY TO at FlyToStand target, clears DONE/cancel; gametest asserts target and captures screenshot asset. Full174 suites/756 tests,26.4 compile,gametest PASS. Full operational farm still pending active goal; official tutorial needs soul sand layers/trapdoors/water/tilling/crops; wand cannot place crops/water.
+
 ### FlyToStand camera stabilized + bot builds own scaffold - 2026-12-26
 
 - Fixed camera twist: replaced per-tick point lookAt (re-resolved as player moved, yawRange539deg) with one absolute yaw/pitch heading; FORWARD ahead/BACK after overshoot with low speed cap; gametest camera samples after aligned yawRange0.000 pitchRange0.726 deg over37 samples. Bot-built scaffold: Access/Executor places Stone2 at4,-60,5 and4,-59,5 from ground, server verified, no fixture setBlock; reselect wand slot8 after scaffold. FlyToStand lands4,-58,5, third L layer storage32->25, descend DONE, Access fallback high target DONE; full174 suites/756 tests green,26.4 compile. Test-double/vanilla mayfly/Stone+Dirt fixture grants only.

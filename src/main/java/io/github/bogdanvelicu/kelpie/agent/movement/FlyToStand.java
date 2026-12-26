@@ -3,6 +3,7 @@ package io.github.bogdanvelicu.kelpie.agent.movement;
 import io.github.bogdanvelicu.kelpie.util.input.InputKey;
 import io.github.bogdanvelicu.kelpie.util.input.InputManager;
 import io.github.bogdanvelicu.kelpie.util.rotation.RotationManager;
+import io.github.bogdanvelicu.kelpie.agent.build.BuildDebugRenderer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -29,6 +30,8 @@ public final class FlyToStand {
     private boolean haveLast;
     private boolean headingSet;
     private double headingX, headingZ;
+    private double dragEstimate = 0.91, previousAlongSpeed;
+    private int previousThrottle;
     public FlyToStand(Object owner, BlockPos standFeet) {
         if (owner == null || standFeet == null) throw new IllegalArgumentException("owner and target stand required");
         this.owner = owner; this.targetX = standFeet.getX(); this.targetY = standFeet.getY(); this.targetZ = standFeet.getZ();
@@ -37,6 +40,7 @@ public final class FlyToStand {
         // Clear any blocks at the starting elevation (e.g. descending from atop a wall whose next layer rises to foot
         // level) by first rising above both the target hover height and the starting height.
         this.hoverY = Math.max(targetY + 0.45, startY + 1.5);
+        BuildDebugRenderer.publishFlightTarget(new BlockPos(targetX, targetY, targetZ), "flight target");
     }
     public static boolean mayFly(LocalPlayer player) {
         return player != null && player.getAbilities().mayfly;
@@ -107,6 +111,7 @@ public final class FlyToStand {
             double len = Math.max(1e-6, distance);
             headingX = dx / len; headingZ = dz / len;
             headingSet = true; ticks = 0; lastX = p.getX(); lastZ = p.getZ(); haveLast = true;
+            previousThrottle = 0; previousAlongSpeed = 0.0; dragEstimate = 0.91;
             return;
         }
         if (!RotationManager.isOnTarget(2.5f)) {
@@ -116,9 +121,20 @@ public final class FlyToStand {
             return;
         }
         if (!haveLast) { lastX = p.getX(); lastZ = p.getZ(); haveLast = true; }
-        double horizontalSpeed = Math.hypot(p.getX() - lastX, p.getZ() - lastZ);
+        double velocityX = p.getX() - lastX, velocityZ = p.getZ() - lastZ;
+        double horizontalSpeed = Math.hypot(velocityX, velocityZ);
+        double alongSpeed = velocityX * headingX + velocityZ * headingZ;
         lastX = p.getX(); lastZ = p.getZ();
-        if (distance <= 0.22 && horizontalSpeed < 0.025) {
+        // Online drag identification while coasting (no horizontal key held on the previous tick):
+        // v_next = drag * v_this. This lets the stopping-distance estimate adapt to flight-speed attributes.
+        if (previousThrottle == 0 && Math.abs(previousAlongSpeed) > 0.015) {
+            double ratio = Math.abs(alongSpeed / previousAlongSpeed);
+            if (ratio > 0.70 && ratio < 1.02) dragEstimate = 0.90 * dragEstimate + 0.10 * ratio;
+        }
+        // Closed-form coast distance for geometric decay: v + v*d + v*d^2 + ... = v*d/(1-d) from the next tick.
+        double coastDistance = alongSpeed * dragEstimate / Math.max(0.02, 1.0 - dragEstimate);
+        double projectedStop = (dx * headingX + dz * headingZ) - coastDistance;
+        if (distance <= 0.24 && Math.abs(alongSpeed) < 0.03) {
             InputManager.set(owner, InputKey.FORWARD, false);
             InputManager.set(owner, InputKey.BACK, false);
             InputManager.set(owner, InputKey.JUMP, false);
@@ -126,15 +142,18 @@ public final class FlyToStand {
             log("over target stand; descending");
             return;
         }
-        if (++ticks > 380) { fail("horizontal_timeout_" + String.format(java.util.Locale.ROOT, "%.2f", distance)); return; }
+        if (++ticks > 260) { fail("horizontal_timeout_" + String.format(java.util.Locale.ROOT, "%.2f", distance)); return; }
         InputManager.set(owner, InputKey.JUMP, false);
         InputManager.set(owner, InputKey.SNEAK, false);
-        // Camera heading is frozen now. FORWARD pushes when target is ahead along that heading; after a small overshoot
-        // BACK pushes the opposite way. Both share the same low per-tick speed cap so inertia cannot carry us far away.
-        boolean ahead = dx * headingX + dz * headingZ > 0;
-        boolean throttle = distance > 0.24 && horizontalSpeed < 0.06;
-        InputManager.set(owner, InputKey.FORWARD, throttle && ahead);
-        InputManager.set(owner, InputKey.BACK, throttle && !ahead);
+        // Velocity-aware stopping controller: predict where geometric drag alone would bring us to rest. If that point
+        // is short of target, hold FORWARD; if coasting would overshoot, hold BACK to brake/return. One direction is held
+        // until the predicted stop enters a small deadband -- no per-tick forward/back spamming.
+        boolean pressForward = projectedStop > 0.018;
+        boolean pressBack = projectedStop < -0.018;
+        InputManager.set(owner, InputKey.FORWARD, pressForward);
+        InputManager.set(owner, InputKey.BACK, pressBack);
+        previousThrottle = pressForward ? 1 : pressBack ? -1 : 0;
+        previousAlongSpeed = alongSpeed;
     }
     private void descend(LocalPlayer p) {
         InputManager.set(owner, InputKey.FORWARD, false);
@@ -147,6 +166,7 @@ public final class FlyToStand {
                 fail("landed_off_target"); return;
             }
             phase = Phase.DONE;
+            BuildDebugRenderer.clearFlightTarget();
             log("landed on target stand; keys released");
             return;
         }
@@ -166,6 +186,7 @@ public final class FlyToStand {
         InputManager.set(owner, InputKey.FORWARD, false);
         InputManager.set(owner, InputKey.BACK, false);
         RotationManager.cancelAll(owner);
+        BuildDebugRenderer.clearFlightTarget();
     }
     private Progress snapshot(String reason) {
         Minecraft mc = Minecraft.getInstance(); LocalPlayer p = mc.player;

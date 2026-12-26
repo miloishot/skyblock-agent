@@ -2,6 +2,7 @@ package io.github.bogdanvelicu.kelpie.gametest;
 
 import io.github.bogdanvelicu.kelpie.agent.SkyAgentModule;
 import io.github.bogdanvelicu.kelpie.agent.build.BuildPlanner;
+import io.github.bogdanvelicu.kelpie.agent.build.BuildDebugRenderer;
 import io.github.bogdanvelicu.kelpie.agent.build.BuilderWandModel;
 import io.github.bogdanvelicu.kelpie.agent.build.BuildingToolPolicy;
 import io.github.bogdanvelicu.kelpie.agent.build.MinecraftBuildAccess;
@@ -303,12 +304,20 @@ public class BuilderWandGameTest implements FabricClientGameTest {
             FlyToStand fly = context.computeOnClient(mc -> new FlyToStand(module, flightStand));
             FlyToStand.Progress[] fp = new FlyToStand.Progress[1];
             List<double[]> flightCamera = new ArrayList<>();
+            boolean flightBoxShot = false;
             for (int i = 0; i < 180; i++) {
                 context.runOnClient(mc -> fp[0] = fly.tick());
                 context.waitTicks(1);
                 if (fp[0] != null && fp[0].phase() == FlyToStand.Phase.HORIZONTAL) {
                     double[] cam = context.computeOnClient(mc -> RotationManager.isOnTarget(2.5f) ? new double[]{mc.player.getYRot(), mc.player.getXRot()} : null);
                     if (cam != null) flightCamera.add(cam);
+                    if (!flightBoxShot && fp[0].status() == FlyToStand.Status.RUNNING) {
+                        flightBoxShot = true;
+                        check(context.computeOnClient(mc -> BuildDebugRenderer.flightTarget() != null && BuildDebugRenderer.flightTarget().x() == flightStand.getX()
+                                && BuildDebugRenderer.flightTarget().y() == flightStand.getY() && BuildDebugRenderer.flightTarget().z() == flightStand.getZ()),
+                                "flight target debug box not published");
+                        context.takeScreenshot("builderwand_flight_target_box");
+                    }
                 }
                 if (fp[0] != null && fp[0].status() != FlyToStand.Status.RUNNING) break;
             }
