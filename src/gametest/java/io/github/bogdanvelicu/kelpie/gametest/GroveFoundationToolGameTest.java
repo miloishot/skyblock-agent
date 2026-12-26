@@ -25,7 +25,17 @@ public class GroveFoundationToolGameTest implements FabricClientGameTest {
             GroveBlueprintDiff.Report diff=world.getServer().computeOnServer(s->MinecraftGroveSnapshot.verify(s.overworld(),ox,oy,oz,bp));
             log("full-footprint snapshot after prefix: exact="+diff.exact()+" expectedNonAir="+diff.nonAirExpected()+" mismatches="+diff.mismatches()+" missing="+diff.missing()+" extra="+diff.extra());
             check(diff.missing()==54010&&diff.mismatches()==54010&&diff.extra()==0&&!diff.exact(),"prefix footprint mismatch stats unexpected");
+            // Next intermediate builder phase: a full temporary Dirt underlay at Y3 via original Ruler+InfiniDirt model.
+            AtomicReference<GroveStagedBuildHarness.FoundationResult> slabRef=new AtomicReference<>();
+            world.getServer().runOnServer(s->{slabRef.set(GroveStagedBuildHarness.executeRulerFullDirtSlab(s.overworld(),ox,oy+3,oz,8742));});
+            var slab=slabRef.get();if(slab==null)throw new AssertionError("no Y3 slab result");
+            log("Y3 INTERMEDIATE Dirt underlay via Ruler+InfiniDirt: rows="+slab.rows()+" blocks="+slab.blocks()+" coinsUsed="+slab.coinsUsed()+" purseAfter="+slab.virtualPurseAfter()+" fullSlab="+slab.exactFoundation());
+            check(slab.rows()==93&&slab.blocks()==8742&&slab.coinsUsed()==8742&&slab.virtualPurseAfter()==0&&slab.exactFoundation(),"Y3 underlay failed "+slab);
+            GroveBlueprintDiff.Report afterSlab=world.getServer().computeOnServer(s->MinecraftGroveSnapshot.verify(s.overworld(),ox,oy,oz,bp));
+            log("full-footprint snapshot after Y3 intermediate Dirt underlay: exact="+afterSlab.exact()+" expectedNonAir="+afterSlab.nonAirExpected()+" mismatches="+afterSlab.mismatches()+" missing="+afterSlab.missing()+" extra="+afterSlab.extra());
+            check(afterSlab.missing()==45268&&afterSlab.mismatches()==47184&&afterSlab.extra()==0,"Y3 intermediate mismatch stats unexpected: "+afterSlab);
             log("PASS original BuilderRulerModel with InfiniDirt-storage funding built real blueprint Y0-2 on recreated empty Bedrock Garden in authoritative south plot worldx-47..46,z49..141:279 rows x94 Dirt=26226, virtual coins26226->0, exact foundation. SCAFFOLD seeds outside module footprint (x=-48 inside plot margin) manual server fixtures. BULK MODEL APPLICATION ONLY; not live item clicks/walking, remaining7 stages, full completion or Hypixel validation.");
+            log("INTERMEDIATE Y3 now contains8742 Dirt via original Ruler model, virtual coins8742->0.6826 cells are final Dirt;1916 are intentionally TEMPORARY Dirt that must be replaced by Soul Sand1349, Farmland510 and flowing Water57 using later original-tool phases. Not a verified final layer;47184 mismatches remain (45268 missing +1916 wrong temporary material), extra0.");
         }
     }
     private static void check(boolean ok,String msg){if(!ok)throw new AssertionError(msg);}private static void log(String s){System.out.println("[gametest][groveyfoundation] "+s);}

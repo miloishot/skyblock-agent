@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Y3 Dirt underlay via original BuilderRuler+InfiniDirt model - intermediate - 2026-12-26
+
+- Added GroveStagedBuildHarness.executeRulerFullDirtSlab and extended GroveFoundationToolGameTest: after verified Y0-2, original Ruler model fills93 rows x94 temporary Dirt at Y3 with stored InfiniDirt funding8742 coins8742->0. PASS:27279? no28379 total rows? final log says rows279+Y3rows93, blocks26226+8742=34968; server snapshot missing45268,mismatches47184,extra0. Of Y3,6826 are final correct Dirt and1916 are intentionally TEMPORARY Dirt needing replacement:SoulSand1349+Farmland510+Waterlevel10 57. Not verified final; remaining stages unbuilt. Tool-model bulk application, not live clicks/walking/Hypixel.
+
 ### Ruler-model foundation relocated onto recreated empty Garden at authoritative south plot - 2026-12-26
 
 - Updated GroveFoundationToolGameTest groveyfoundation to first recreate empty Garden Bedrock floor via bulk fixture at worldx-240..239,y=-61,z-240..239 (exact230400), then run original BuilderRulerModel/InfiniDirt prefix at authoritative south plot world origin x=-47,y=-60,z=49. PASS36s: layers3 rows279 footprintDirt26226 coins26226->0 exactFoundation=true; module diff missing54010 extra0. Scaffold Dirt atx=-48 lies outside94x93 module footprint inside1-block plot margin; manual scaffold fixture. Tool-model bulk application only, no live clicks/walking; remaining7 stages unbuilt. Log docs/verification/grove-foundation-tool-live.log.

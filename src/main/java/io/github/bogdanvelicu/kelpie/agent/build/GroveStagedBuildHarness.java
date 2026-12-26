@@ -65,4 +65,26 @@ public final class GroveStagedBuildHarness {
         }
         return new FoundationResult(3,rows,blocks,used,purse,exact);
     }
+    /**
+     * Next builder phase using the same ORIGINAL Ruler/InfiniDirt model: lay a complete temporary Dirt slab at the
+     * next Y layer (93 rows x94). For the real Grove blueprint Y3 this deliberately overlays1916 cells whose final
+     * material is Soul Sand/Farmland/flowing Water; those must be replaced by later tool phases. It is an intermediate
+     * construction state, not a final matching layer. Bulk model application; no live clicks/walking.
+     */
+    public static FoundationResult executeRulerFullDirtSlab(ServerLevel level,int originX,int y,int originZ,int virtualPurse){
+        int purse=virtualPurse,used=0,blocks=0,rows=0;BuilderRulerModel.World world=new BuilderRulerModel.World(){
+            public boolean replaceable(int x,int yy,int z){return level.getBlockState(new BlockPos(x,yy,z)).isAir();}
+            public boolean blockAt(int x,int yy,int z,String id){return BuiltInRegistries.BLOCK.getKey(level.getBlockState(new BlockPos(x,yy,z)).getBlock()).toString().equals(id);}
+        };
+        for(int z=originZ;z<originZ+93;z++){
+            BlockPos seed=new BlockPos(originX-1,y,z);level.setBlock(seed,net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(),2);
+            var funded=BuilderRulerModel.planPlacementWithInfiniDirt("minecraft:dirt",originX-1,y,z,BuilderRulerModel.ClickFace.TOP,BuilderRulerModel.Facing.EAST,94,0,0,true,purse,world);
+            if(!funded.placement().placed()||funded.placement().fills().size()!=94)throw new IllegalStateException("Ruler slab row rejected z="+z+" reason="+funded.placement().reason());
+            for(var t:funded.placement().fills())level.setBlock(new BlockPos(t.x(),t.y(),t.z()),net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(),2);
+            used+=funded.coinsUsed();purse=funded.purseAfter();blocks+=funded.placement().fills().size();rows++;
+            if(!funded.infiniDirtSupplied()||funded.placement().inventoryUsed()!=0||funded.placement().storageUsed()!=0)throw new IllegalStateException("expected InfiniDirt-only slab funding "+funded);
+        }
+        boolean full=true;for(int z=0;z<93;z++)for(int x=0;x<94;x++)if(!level.getBlockState(new BlockPos(originX+x,y,originZ+z)).is(net.minecraft.world.level.block.Blocks.DIRT))full=false;
+        return new FoundationResult(1,rows,blocks,used,purse,full);
+    }
 }
