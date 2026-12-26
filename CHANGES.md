@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### LIVE InfiniDirt Wand test implementation PASS - 2026-12-26
+
+- New InfiniDirtWandGameTest suite infinidirt: labeled stick InfiniDirt Wand, FLAT Stone support, no Dirt inventory, virtual purse5. Live TOP click placed one real minecraft:dirt at support above target; virtual purse5->4; item remained inventory; live crosshair/reach and normal swing. PASS36s log skyagent-infinidirt-live.log screenshot asset skyagent-infinidirt-wand-live.png. Original test implementation only not real Hypixel.
+
 ### LIVE Prismapump test implementation PASS - 2026-12-26
 
 - New PrismapumpGameTest suite pumptest: labeled stick Prismapump, fixed FLAT solid support Stone at x3 feet -60, obstacle Stone at east+4. Live TOP click facing EAST, hand swing/reach check; server PrismapumpModel places3 real WATER source blocks east+1..+3 then stops before obstacle; Stone at east+4 untouched; item remains inventory. PASS36s log skyagent-pump-live.log screenshot asset skyagent-prismapump-water-line-live.png. Test double only not real Hypixel.
