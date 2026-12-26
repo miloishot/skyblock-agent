@@ -4,6 +4,11 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### LIVE Hoe/Basket + Wand stored-InfiniDirt visibility PASS - 2026-12-26
+
+- BuilderWandModel.planWithInfiniDirt added (pure funding reserved stored item, ordinary Dirt first, coins per remainder). BuilderWandInfiniDirtGameTest live PASS38s: crosshair actual EAST face of connected Dirt seed, stored InfiniDirt virtual, zero Dirt inventory/storage, purse2->0, extruded2 Dirt. Negative: synthetic different Dirt EAST request while crosshair different -> denied, purse unchanged2, no block placed. Log skyagent-wand-infinidirt-live.log.
+- Hoe/Basket live PASS40s log skyagent-rowtools-live.log: Hoe test implementation tilled whole contiguous coarse-dirt row5 to farmland; farmland surface15/16 aim fixed. Fixed FarmingRowToolsModel sow to place crop at y+1 above farmland and check air above. Basket seeded5 real WHEAT age0, wheat seeds5->0. Original test implementations only.
+
 ### InfiniDirt Wand INSIDE Builder Ruler funding live PASS - 2026-12-26
 
 - User correction: InfiniDirt Wand normally stored inside Builder Wand/Ruler, not only direct right-click. Added BuilderRulerModel.planPlacementWithInfiniDirt: ordinary Dirt inventory/storage first, remainder funded by InfiniDirt item stored in ruler at1 coin/block, InfiniDirt item not consumed, only Dirt eligible, purse limit. Unit test funded3 with0/0 inventory/storage purse5->2, mixed2 inv+1 storage+2 coins, no wand infini fails, soul sand rejected. Live BuilderRulerGameTest second support: ruler storage holds InfiniDirt test item (Dirt storage0), virtual purse3, TOP click facingEAST fills3 Dirt coins3->0, InfiniDirt remains stored. PASS41s log skyagent-ruler-infinidirt-live.log. Direct InfiniDirt right-click live test remains valid separate ability; integration now covered.

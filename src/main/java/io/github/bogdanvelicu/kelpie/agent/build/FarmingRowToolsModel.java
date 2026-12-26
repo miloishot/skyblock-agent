@@ -41,9 +41,10 @@ public final class FarmingRowToolsModel {
             int x=originX+facing.dx*i,y=originY,z=originZ+facing.dz*i;
             String sub=world.substrate(x,y,z);
             if(sub==null||!sub.startsWith("minecraft:farmland")){ reason=i==0?"clicked_block_not_farmland":"row_stopped_at_non_farmland"; break; }
-            if(!world.empty(x,y,z)){ reason="row_stopped_at_obstacle_no_refund"; break; }
+            // The crop is planted in the air cell directly above the farmland substrate.
+            if(!world.empty(x,y+1,z)){ reason="row_stopped_at_obstacle_no_refund"; break; }
             if(out.size()>=budget){ reason="seed_supply_limited"; break; }
-            out.add(new Target(x,y,z,cropBlockId));
+            out.add(new Target(x,y+1,z,cropBlockId));
         }
         if(out.isEmpty()) return new SowResult(false,List.of(),0,availableSeeds,reason);
         if(reason.equals("sowed_row") && requestedLength>BASKET_MAX_CROPS) reason="capped_at_250_crops";

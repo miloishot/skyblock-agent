@@ -27,6 +27,7 @@ public final class BuilderWandModel {
         public Plan { fills = List.copyOf(fills); }
         public boolean filled() { return !fills.isEmpty(); }
     }
+    public record FundedPlan(Plan plan, int coinsUsed, int purseAfter, boolean infiniDirtSupplied) { }
     public interface World {
         boolean sameType(int x, int y, int z, String blockId);
         boolean air(int x, int y, int z);
@@ -85,5 +86,25 @@ public final class BuilderWandModel {
         List<Target> reversed = new ArrayList<>(plan.fills());
         java.util.Collections.reverse(reversed);
         return List.copyOf(reversed);
+    }
+    /**
+     * Grand Architect with an InfiniDirt Wand stored inside this Builder's Wand. Ordinary Dirt inventory/storage is
+     * used first; only the remainder is funded by the InfiniDirt item at one coin per placed Dirt block. The item is
+     * never consumed as a Dirt block and only Dirt can be funded. Caller must still require a live face click through
+     * the normal Ruler/Wand interaction path; this pure supply calculation performs no world raycast itself.
+     */
+    public static FundedPlan planWithInfiniDirt(String blockId,int originX,int originY,int originZ,Face face,int inventoryDirt,int storageDirt,boolean infiniDirtWandInStorage,int purse,World world) {
+        boolean usable=infiniDirtWandInStorage&&"minecraft:dirt".equals(blockId)&&purse>0;
+        int extra=usable?purse:0;
+        // Reserve one storage slot for the InfiniDirt item itself; storage Dirt count is separate from that item slot.
+        int storageBudget=Math.min(WAND_STORAGE_CAPACITY-(infiniDirtWandInStorage?1:0),Math.max(0,storageDirt)+extra);
+        Plan raw=plan(blockId,originX,originY,originZ,face,inventoryDirt,storageBudget,world);
+        if(!raw.filled()) return new FundedPlan(raw,0,Math.max(0,purse),false);
+        int fromInventory=raw.inventoryUsed(); int ordinaryStorageUsed=Math.min(Math.max(0,storageDirt),raw.storageUsed());
+        int coins=raw.fills().size()-fromInventory-ordinaryStorageUsed;
+        if(coins>0&&!usable) return new FundedPlan(new Plan(List.of(),raw.connectedSeedBlocks(),0,0,"insufficient_blocks_partial"),0,Math.max(0,purse),false);
+        if(coins>purse) return new FundedPlan(new Plan(List.of(),raw.connectedSeedBlocks(),0,0,"insufficient_coins"),0,Math.max(0,purse),false);
+        String reason=coins>0?"infini_dirt_funded_connected_faces":raw.reason().replace("insufficient_blocks_partial","connected_faces_extended");
+        return new FundedPlan(new Plan(raw.fills(),raw.connectedSeedBlocks(),fromInventory,ordinaryStorageUsed,reason),coins,Math.max(0,purse)-coins,coins>0);
     }
 }

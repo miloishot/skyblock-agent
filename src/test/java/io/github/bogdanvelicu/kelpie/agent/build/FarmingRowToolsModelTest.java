@@ -26,7 +26,7 @@ class FarmingRowToolsModelTest {
         assertTrue(full.accepted()); assertEquals(250,full.sowings().size()); assertEquals(250,full.seedsUsed()); assertEquals(50,full.remainingSeeds()); assertEquals("capped_at_250_crops",full.reason());
         FarmingRowToolsModel.SowWorld blocked=new FarmingRowToolsModel.SowWorld(){
             public String substrate(int x,int y,int z){ return farm.contains(x+","+y+","+z)?"minecraft:farmland[moisture=7]":null; }
-            public boolean empty(int x,int y,int z){ return x!=3||y!=0; }
+            public boolean empty(int x,int y,int z){ return x!=3; }
             public String cropBlockId(){ return "minecraft:wheat[age=0]"; }
         };
         var stop=FarmingRowToolsModel.sowRow(0,0,0,BuilderRulerModel.Facing.EAST,10,10,"minecraft:wheat_seeds","minecraft:wheat[age=0]",blocked);

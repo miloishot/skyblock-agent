@@ -49,7 +49,9 @@ public class FarmingRowGameTest implements FabricClientGameTest {
             world.getConnection().waitForClientboundPackets(); c.waitTicks(25); lastTill=null; lastSow=null;
             SkyAgentModule module=c.computeOnClient(mc->io.github.bogdanvelicu.kelpie.module.ModuleManager.get(SkyAgentModule.class)); check(module!=null,"module missing"); c.computeOnClient(mc->{module.setEnabled(true);return true;});
             BlockPos first=new BlockPos(sx,feet,sz);
-            aim(c,module,first,new Vec3(sx+.5,feet+1.04,sz+.5));
+            // Farmland's top surface is 15/16 block high; aim on that surface, not above its bounding box, otherwise
+            // the shallow ray crosses the lowered surface farther along and hits the next farmland cell.
+            aim(c,module,first,new Vec3(sx+.5,feet+0.94,sz+.5));
             c.runOnClient(mc->io.github.bogdanvelicu.kelpie.util.input.InputManager.selectHotbar(2)); c.waitTicks(2);
             c.runOnClient(mc->{mc.gameMode.useItemOn(mc.player,InteractionHand.MAIN_HAND,new BlockHitResult(new Vec3(sx+.5,feet+1,sz+.5),Direction.UP,first,false));io.github.bogdanvelicu.kelpie.util.game.HandSwing.afterUse(mc.player,InteractionResult.SUCCESS);});
             c.waitTicks(20);
@@ -58,6 +60,7 @@ public class FarmingRowGameTest implements FabricClientGameTest {
             log("Hoe live: unique item name + crosshair UP on first coarse dirt -> whole east row 5 tillable blocks became FARMLAND, reason="+lastTill.reason());
             aim(c,module,first,new Vec3(sx+.5,feet+1.04,sz+.5));
             c.runOnClient(mc->io.github.bogdanvelicu.kelpie.util.input.InputManager.selectHotbar(4)); c.waitTicks(2);
+            aim(c,module,first,new Vec3(sx+.5,feet+0.94,sz+.5));
             c.runOnClient(mc->{mc.gameMode.useItemOn(mc.player,InteractionHand.MAIN_HAND,new BlockHitResult(new Vec3(sx+.5,feet+1,sz+.5),Direction.UP,first,false));io.github.bogdanvelicu.kelpie.util.game.HandSwing.afterUse(mc.player,InteractionResult.SUCCESS);});
             c.waitTicks(20);
             check(lastSow!=null&&lastSow.accepted()&&lastSow.sowings().size()==5,"Basket expected5 sowings: "+(lastSow==null?"null":lastSow.reason()+" used="+lastSow.seedsUsed()));
@@ -71,7 +74,8 @@ public class FarmingRowGameTest implements FabricClientGameTest {
     private static void aim(ClientGameTestContext c,SkyAgentModule m,BlockPos support,Vec3 point){
         c.runOnClient(mc->RotationManager.lookAt(m,point,RotationManager.PRIORITY_AIM,25f));
         for(int i=0;i<100;i++){if(c.computeOnClient(mc->RotationManager.isOnTarget(2.5f)&&mc.hitResult instanceof BlockHitResult live&&live.getBlockPos().equals(support)&&live.getDirection()==Direction.UP))return;c.waitTicks(1);}
-        throw new AssertionError("crosshair never saw top "+support.toShortString());
+        String diag=c.computeOnClient(mc->(mc.hitResult instanceof BlockHitResult live?live.getBlockPos().toShortString()+" "+live.getDirection()+" loc="+live.getLocation():"miss "+mc.hitResult.getType())+" player="+mc.player.position()+" yaw="+String.format(java.util.Locale.ROOT,"%.1f pitch=%.1f",mc.player.getYRot(),mc.player.getXRot()));
+        log("aim timeout "+support+" actual "+diag); throw new AssertionError("crosshair never saw top "+support.toShortString()+" actual "+diag);
     }
     private static void apply(net.minecraft.server.MinecraftServer s,String name,BlockPos origin,float yaw){
         ServerLevel level=s.overworld(); ServerPlayer p=s.getPlayerList().getPlayers().get(0); BuilderRulerModel.Facing facing=facing(yaw);
