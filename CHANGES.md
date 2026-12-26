@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### User GroveManDan-gardenscan received and loaded - 2026-12-26
+
+- Found C:/Users/USER/AppData/Roaming/.minecraft/schematics/GroveManDan-gardenscan.litematic (214444 bytes), copied to docs/verification/scans, SHA2563541EADC...CDEF3. Raised LitematicaLoader nonair cap250k->2.5M (bounded). Real scan loads:480x31x480,933317 non-air. Palette includes29196 soul_sand,10835 carrots age7,10801 potatoes age7,10837 nether_wart age3,10856 wheat age7,quartz/permanent blocks, trapdoors,stairs,41453 water source plus flows. Report docs/verification/grove-gardenscan-inspection.txt. First naive GardenSchematicAnalyzer with signature XZ components gives241 fragments due decorative quartz/stairs/trapdoors and rows split by non-signature blocks; not yet proper plot categorization. Need tune analyzer to real scan. Goal resumed. Not built yet.
+
 ### LIVE Hoe/Basket + Wand stored-InfiniDirt visibility PASS - 2026-12-26
 
 - BuilderWandModel.planWithInfiniDirt added (pure funding reserved stored item, ordinary Dirt first, coins per remainder). BuilderWandInfiniDirtGameTest live PASS38s: crosshair actual EAST face of connected Dirt seed, stored InfiniDirt virtual, zero Dirt inventory/storage, purse2->0, extruded2 Dirt. Negative: synthetic different Dirt EAST request while crosshair different -> denied, purse unchanged2, no block placed. Log skyagent-wand-infinidirt-live.log.

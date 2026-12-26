@@ -8,7 +8,7 @@ import java.util.zip.GZIPInputStream;
 
 /** Bounded reader for trusted Litematica schematics. Equivalent to Litematica's GUI "Save Schematic from Area". */
 public final class LitematicaLoader {
-    public static final int MAX_FILE_BYTES = 64 * 1024 * 1024, MAX_SIDE = 512, MAX_VOLUME = 8_000_000, MAX_NON_AIR = 250_000;
+    public static final int MAX_FILE_BYTES = 64 * 1024 * 1024, MAX_SIDE = 512, MAX_VOLUME = 8_000_000, MAX_NON_AIR = 2_500_000;
     private LitematicaLoader() { }
     public static SchematicLoader.Loaded load(Path file) {
         try {
