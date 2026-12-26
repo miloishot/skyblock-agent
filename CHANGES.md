@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Ruler-model foundation relocated onto recreated empty Garden at authoritative south plot - 2026-12-26
+
+- Updated GroveFoundationToolGameTest groveyfoundation to first recreate empty Garden Bedrock floor via bulk fixture at worldx-240..239,y=-61,z-240..239 (exact230400), then run original BuilderRulerModel/InfiniDirt prefix at authoritative south plot world origin x=-47,y=-60,z=49. PASS36s: layers3 rows279 footprintDirt26226 coins26226->0 exactFoundation=true; module diff missing54010 extra0. Scaffold Dirt atx=-48 lies outside94x93 module footprint inside1-block plot margin; manual scaffold fixture. Tool-model bulk application only, no live clicks/walking; remaining7 stages unbuilt. Log docs/verification/grove-foundation-tool-live.log.
+
 ### Authoritative Garden plot size96 + live empty all-Bedrock Garden template - 2026-12-26
 
 - IMPORTANT CORRECTION from fetched upstream Swofty configuration/skyblock/garden/plots.yml at05609c1b: Garden world480x480 min-240..max239, plot_size96, exactly5x5=25 named plots; our earlier80x80/6x6 grid was WRONG. Scan-local0..479 = world-240..239 offset+240. Extracted wheat quadrant is authoritative plot south bounds worldx-48..47,z48..143, module atx-47..46,z49..141 (1-block margins). Nether wart=south_west, potatoes=south_outer_west, carrots=south_far. Sugar cane spans south_east+south_outer_east; sunflower spans north_east+east; giant red mushroom farm spans north+central. Updated tools/garden_plot_grid.py to96/5x5 authoritativeIDs and regenerated docs/verification/grove-plot-grid. Real south stats10834 wheat,9216glass; matches extraction.
