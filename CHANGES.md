@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Grove real blueprint construction-stage summary and exact counts - 2026-12-26
+
+- Added GrovePlotPlan.summarize(SchematicLoader.Schematic) and GrovePlotPlanTest on real extracted grove-wheat-farm.schem. Verified94x10x93,80236 nonair: foundation Dirt26226, interlayer Dirt12968, interlayer Soul Sand2789, hydrated Farmland11857, Wheat10834, Glass roof8742, Water total3950 (3779 source+171 flowing), Ladders1291, Oak Buttons1271, Fence Gates233, Player Heads75, no unknown block category;9 ordered construction stages. This is exact real GroveManDan wheat blueprint planning data, not yet live-built.
+
 ### Real Grove wheat plot layer architecture decoded - 2026-12-26
 
 - Extracted exact wheat quadrant grove-wheat-farm.schem94x10x93,80236 nonair. Decoded Y layers: Y0-2 full Dirt foundation8742 each; Y3 mixed dirt/soulsand/farmland/water; Y4 lower farmland5493/water1365/dirt1209/gates60; Y5 mature wheat5493/buttons1271; Y6 interlayer dirt4878/soulsand1440/farmland519/ladders1291; Y7 upper farmland5329/water2527/gates170; Y8 mature wheat5329; Y9 full glass roof8742.21 full-state palette incl hydrated farmland,age7 wheat,trap/button/gate orientation,heads. Report docs/verification/grove-wheat-farm-layer-analysis.md. This is proper two-level glass-roofed GroveManDan module; old minimal prototype superseded. Not built FLAT yet; needs glass/ladder/button/fence-gate placement support and exact-state plan.
