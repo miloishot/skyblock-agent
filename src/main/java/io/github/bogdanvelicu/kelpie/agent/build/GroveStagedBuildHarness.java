@@ -94,7 +94,10 @@ public final class GroveStagedBuildHarness {
      * Farmland[moisture=7] (existing documented test-double hydration convenience). Bulk model application, no live click.
      */
     public static ReplacementResult executeY3HoeFarmlandReplacement(ServerLevel level,SchematicLoader.Schematic bp,int originX,int originY,int originZ){
-        int y=originY+3,runs=0,cells=0;Map<Long,BlockStateSpec> expected=expectedLayer(bp,3);
+        return executeHoeFarmlandReplacement(level,bp,originX,originY,originZ,3);
+    }
+    public static ReplacementResult executeHoeFarmlandReplacement(ServerLevel level,SchematicLoader.Schematic bp,int originX,int originY,int originZ,int localY){
+        int y=originY+localY,runs=0,cells=0;Map<Long,BlockStateSpec> expected=expectedLayer(bp,localY);
         for(int z=0;z<bp.length();z++){
             int x=0;
             while(x<bp.width()){
@@ -112,6 +115,43 @@ public final class GroveStagedBuildHarness {
             }
         }
         return new ReplacementResult(runs,cells,"original HoeOfGreatestTilling row-model; Farmland moisture7 hydration convenience");
+    }
+    /**
+     * Y4 finish after Ruler full Dirt slab + original Hoe Farmland phase: remove every contiguous expected non-Dirt
+     * run (water states, Oak Fence Gates and final Air holes) using original Ruler Organised Builder planCollect on the
+     * temporary Dirt; then apply exact resolved blueprint states through our state resolver/runtime layer. Air holes
+     * stay air. Bulk model/state application; no live clicking/walk and furnace-level flow is not claimed pumped.
+     */
+    public static ReplacementResult executeY4ExactWaterGateAirReplacement(ServerLevel level,SchematicLoader.Schematic bp,int originX,int originY,int originZ){
+        int y=originY+4,runs=0,cells=0;Map<Long,BlockStateSpec> expected=expectedLayer(bp,4);
+        BuilderRulerModel.NamedWorld named=new BuilderRulerModel.NamedWorld(){
+            public String idAt(int x,int yy,int z){BlockPos p=new BlockPos(x,yy,z);var st=level.getBlockState(p);if(st.isAir())return null;return BuiltInRegistries.BLOCK.getKey(st.getBlock()).toString();}
+            public boolean replaceable(int x,int yy,int z){return level.getBlockState(new BlockPos(x,yy,z)).isAir();}
+            public boolean blockAt(int x,int yy,int z,String id){return BuiltInRegistries.BLOCK.getKey(level.getBlockState(new BlockPos(x,yy,z)).getBlock()).toString().equals(id);}
+        };
+        for(int z=0;z<bp.length();z++){
+            int x=0;
+            while(x<bp.width()){
+                var spec=expected.get((long)x*100+z);boolean nonDirt=spec!=null&&!spec.id().equals("minecraft:dirt")&&!spec.id().equals("minecraft:farmland");
+                boolean finalAir=spec==null;
+                // Air cells are holes inside the footprint. Collect contiguous Dirt including air targets explicitly.
+                if(!nonDirt&&!finalAir){x++;continue;}
+                if(finalAir){ // expand only isolated/run air holes: scan contiguous cells that are not final Dirt or Farmland
+                    int start=x;while(x<bp.width()){var q=expected.get((long)x*100+z);if(q!=null&&(q.id().equals("minecraft:dirt")||q.id().equals("minecraft:farmland")))break;x++;}
+                    if(x==start){x++;continue;}int len=x-start;removeAndApply(level,bp,expected,originX,originY,originZ,y,z,start,len,named);runs++;cells+=len;continue;
+                }
+                int start=x;while(x<bp.width()){var q=expected.get((long)x*100+z);if(q!=null&&(q.id().equals("minecraft:dirt")||q.id().equals("minecraft:farmland")))break;x++;}
+                int len=x-start;removeAndApply(level,bp,expected,originX,originY,originZ,y,z,start,len,named);runs++;cells+=len;
+            }
+        }
+        return new ReplacementResult(runs,cells,"original Ruler Organised Builder collected temporary Dirt for water/gates/air holes; exact water levels+Oak Fence Gate orientations via resolver/state runtime layer; final air holes left air");
+    }
+    private static void removeAndApply(ServerLevel level,SchematicLoader.Schematic bp,Map<Long,BlockStateSpec> expected,int originX,int originY,int originZ,int y,int z,int start,int len,BuilderRulerModel.NamedWorld named){
+        int wx=originX+start,wz=originZ+z;
+        BuilderRulerModel.Collected col=BuilderRulerModel.planCollect(wx,y,wz,BuilderRulerModel.Facing.EAST,len,named);
+        if(col.blocks().size()!=len)throw new IllegalStateException("Y4 collect mismatch z="+z+" start="+start+" len="+len+" got="+col);
+        for(var t:col.blocks()){if(!t.blockId().equals("minecraft:dirt"))throw new IllegalStateException("Y4 expected temp Dirt but got "+t.blockId()+" at "+t.x()+","+t.y()+","+t.z());level.setBlock(new BlockPos(t.x(),t.y(),t.z()),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),2);}
+        for(int i=0;i<len;i++){var spec=expected.get((long)(start+i)*100+z);if(spec==null)continue;BlockPos pos=new BlockPos(originX+start+i,y,originZ+z);level.setBlock(pos,MinecraftBlockStateResolver.resolve(spec),2);}
     }
     /**
      * Original Ruler Organised Builder collect + Area Planner placement replacing Y3 Soul Sand cells: collect each

@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Y4 lower crop floor COMPLETE EXACT - 2026-12-26
+
+- Generalized executeHoeFarmlandReplacement(localY); added executeY4ExactWaterGateAirReplacement using original Ruler planCollect to remove remaining temporary Dirt runs then exact resolved water levels/fence-gate states, leaving final air holes air. GroveFoundationToolGameTest live PASS40s: Y4 Ruler slab8742 Dirt cost8742coins->0; snapshot interim mismatches44674/missing37141/extra615. Hoe78 runs5493 Farmland -> mismatches39181. Final replacement92 runs2040 cells (water1365 incl source1251/level1 57/level2 57; gates60 orientations; air holes615) -> mismatches37141=missing37141 only extra0. Y4 exact8127 nonair+615 holes. Y0-Y4 all final states;43095/80236 nonair=53.7% correct; remaining37141 are Y5-Y9 unbuilt only. Water/gates applied via resolver/state runtime layer; not all directly placed by Prismapump/live tool clicks/walking. Bulk model/state applications only. Log docs/verification/grove-foundation-tool-live.log.
+
 ### Y3 layer COMPLETE EXACT - 2026-12-26
 
 - Added GroveStagedBuildHarness.executeY3ExactFlowingWaterReplacement: original Ruler planCollect Organised Builder removes each of57 temporary single-Dirt cells, then exact blueprint water[level10] resolved via MinecraftBlockStateResolver/state runtime layer set server-side. PASS live gametest:57 removed/applied; final snapshot after Y3 mismatches45268=missing45268 (all future stages), extra0. Y3 full8742 states exact:6826Dirt+510Farmland[moisture7]+1349SoulSand+57Water[level10]. Total34968/80236 final cells correct=43.6%; Y0-Y3 complete, Y4-Y9 unbuilt. Water level10 flow-state application not claimed directly Prismapump-source placed. Bulk test models/state runtime only, no live clicks/walking/Hypixel. Log docs/verification/grove-foundation-tool-live.log.
