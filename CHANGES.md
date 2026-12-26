@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### State-aware placement runtime adapter added - 2026-12-26
+
+- Added StateAwarePlacementRuntime.place(ServerLevel,ServerPlayer,target,BlockStateSpec,observed BlockHitResult): requires observed clicked block adjacent to target and eye within4.5, target air/worldborder, resolves exact state through MinecraftBlockStateResolver, applies setBlockAndUpdate and confirms retained state. Original labelled test adapter, not vanilla survival placement semantics/Hypixel item. Both26.2 and26.4 compile. Not yet exercised live by a gametest for Glass/Ladder/Button/FenceGate/Heads; staged blueprint build still pending.
+
 ### LIVE Minecraft registry state resolver PASS - 2026-12-26
 
 - Added MinecraftBlockStateResolver resolving BlockStateSpec against real BuiltInRegistries.BLOCK default states and Property values. BlockStateResolverGameTest stateruntime loaded real grove-wheat-farm.schem and resolved all20 unique nonair states against live Minecraft26.2 registry: Dirt, farmland[moisture7], glass, ladder[facing=north,waterlogged=false], oak_button[face=ceiling,facing=north,powered=false], four open fence-gate orientations, player/wall head rotation/facing states, soul sand, water levels0/1/2/10, wheat[age7]. Assertions compare all resolved property values lowercase to blueprint properties. PASS25s log state-runtime.log. This is state resolver foundation; actual physical live placement of fixture states/player interactions not yet implemented.
