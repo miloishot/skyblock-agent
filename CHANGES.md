@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Operational one-plot farm schematic resource + loader test - 2026-12-26
+
+- Added reproducible GZIP Sponge-v2 resource one_plot_wheat_farm.schem (7x5x2):20 farmland[moisture=7],15 water,20 wheat[age=0],55 targets; OperationalFarmSchematicTest validates. Full176 suites/759 tests green,26.4 compile. No Swofty Prismapump/Basket/Hoe/InfiniDirt entries found; tool doubles/vanilla operations pending. Not built live yet; custom compact single plot not official full tutorial.
+
 ### Live farm validated cell-by-cell against loaded Sponge .schem - 2026-12-26
 
 - StructuralFarmGameTest now writes/loads real gzip Sponge-v2 farm schematic (33 targets), server-checks all45 cells of5x3x3 footprint against loaded map:27 Dirt+6 Stone, gaps air. PASS1m1s log skyagent-structural-farm-gametest.log; screenshot archived assets/skyagent-structural-farm-dry-prototype.png. Added bounded test-only repair for server-lagged predicted seed placements (not triggered in latest pass); production Access authoritative-oracle gap still open. Full175 suites/758 tests green,26.4 compile. Dry structural prototype/test-double only.
