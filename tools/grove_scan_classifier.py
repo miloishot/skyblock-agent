@@ -3,7 +3,11 @@
 import sys, os, collections
 from PIL import Image, ImageDraw
 src,out=sys.argv[1],sys.argv[2]; os.makedirs(out,exist_ok=True)
-CROPS={"minecraft:wheat":(242,201,76),"minecraft:carrots":(242,153,74),"minecraft:potatoes":(214,168,95),"minecraft:nether_wart":(142,42,60)}
+CROPS={"minecraft:wheat":(242,201,76),"minecraft:carrots":(242,153,74),"minecraft:potatoes":(214,168,95),"minecraft:nether_wart":(142,42,60),
+       "minecraft:sugar_cane":(0,200,120),"minecraft:sunflower":(255,225,0),"minecraft:red_mushroom":(220,50,50),
+       "minecraft:brown_mushroom":(160,110,70),"minecraft:cactus":(40,160,80),"minecraft:melon":(80,200,80),
+       "minecraft:melon_stem":(80,200,80),"minecraft:pumpkin":(255,140,0),"minecraft:pumpkin_stem":(255,140,0),
+       "minecraft:cocoa":(150,80,40)}
 rows=[]; pos=collections.defaultdict(set)
 for line in open(src,encoding='utf8'):
     x,y,z,b=line.rstrip('\n').split('\t'); x=int(x);y=int(y);z=int(z);rows.append((x,y,z,b))
