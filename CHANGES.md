@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Executable Grove blueprint build plan PASS - 2026-12-26
+
+- Added GroveBuildPlan.fromSchematic producing10 ordered stages (one per blueprintY) of state-aware cells sorted z then x; total80236. GroveBuildPlanTest PASS against real grove-wheat-farm.schem: stage sizes8742,8742,8742,8742,8127,6774,8207,8089,5329,8742; every cell y matches; roof all glass; interlayer y6 contains north ladder; crop/button layer y5 contains ceiling oak button exact states; ordering. This is staged harness work-list; full live build still pending.
+
 ### Fixture-state runtime placement checks PASS (synthetic nearby observations) - 2026-12-26
 
 - New FixtureStatePlacementGameTest suite fixturestates: actual server runtime StateAwarePlacementRuntime placed and confirmed immediate exact states for real blueprint Ladder[facing=north,waterlogged=false], Oak Button[face=ceiling,facing=north,powered=false], four open Oak Fence Gate orientations, Player Head rotation4, Player Wall Head facing west/powered. Observed BlockHitResults constructed at actual support faces within acting player reach; these fixture observations are synthetic for component checks, NOT actual crosshair for those states (actual-crosshair live verification covers Glass only). PASS33s log fixture-states-live.log. Retained state after neighboring updates not reasserted. Full blueprint build still pending.
