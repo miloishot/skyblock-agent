@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### LIVE state-aware Glass placement PASS - 2026-12-26
+
+- New StateAwarePlacementGameTest suite stateplacement: real crosshair UP on Stone support top within reach, observed BlockHitResult passed to StateAwarePlacementRuntime.place server-side; exact minecraft:glass placed at adjacent target and server verified. Negative: target two blocks above support with same observed face rejected target_not_adjacent_to_observed_face, no second block. PASS34s log state-placement-live.log. Glass only; Ladder/ceiling Button/FenceGate/Heads state-aware physical placement tests still pending. Not full blueprint build yet.
+
 ### State-aware placement runtime adapter added - 2026-12-26
 
 - Added StateAwarePlacementRuntime.place(ServerLevel,ServerPlayer,target,BlockStateSpec,observed BlockHitResult): requires observed clicked block adjacent to target and eye within4.5, target air/worldborder, resolves exact state through MinecraftBlockStateResolver, applies setBlockAndUpdate and confirms retained state. Original labelled test adapter, not vanilla survival placement semantics/Hypixel item. Both26.2 and26.4 compile. Not yet exercised live by a gametest for Glass/Ladder/Button/FenceGate/Heads; staged blueprint build still pending.
