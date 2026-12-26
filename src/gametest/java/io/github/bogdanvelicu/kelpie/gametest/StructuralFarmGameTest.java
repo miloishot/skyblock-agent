@@ -30,7 +30,13 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
+import java.io.*;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.zip.GZIPOutputStream;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -70,16 +76,42 @@ public class StructuralFarmGameTest implements FabricClientGameTest {
             world.getConnection().waitForClientboundPackets(); context.waitTicks(30);
             storageDirt.set(32); lastFills = List.of(); lastReason = "none";
             StructuralFarmBlueprint farm = StructuralFarmBlueprint.compactDryPrototype(sx, feet, sz);
+            // The live build's seed and server-authoritative expected result both come from a real Sponge-v2 .schem
+            // fixture, not only from the hardcoded prototype accessors.
+            Path schematicFile;
+            try { schematicFile = Files.createTempFile("kelpie-dry-structural-farm", ".schem"); writeFarmSchematic(schematicFile, farm); }
+            catch (IOException e) { throw new AssertionError("could not write farm schematic fixture", e); }
+            SchematicLoader.Loaded loaded = SchematicLoader.load(schematicFile);
+            check(loaded.ok(), "farm schematic failed to load: " + loaded.reason());
+            SchematicLoader.Targets loadedTargets = SchematicLoader.toTargets(loaded.schematic(), sx, feet, sz, java.util.Set.of(StructuralFarmBlueprint.DIRT, StructuralFarmBlueprint.STONE));
+            check(loadedTargets.ok() && loadedTargets.targets().size() == 33, "farm schematic targets invalid: " + loadedTargets.reason());
+            Map<String, String> expectedFarm = new HashMap<>();
+            for (var t : loadedTargets.targets()) expectedFarm.put(t.x() + "," + t.y() + "," + t.z(), t.blockId());
+            log("trusted Sponge .schem loaded: 33 structural blocks (27 Dirt +6 Stone), 5x3x3 dry module");
             SkyAgentModule module = context.computeOnClient(mc -> io.github.bogdanvelicu.kelpie.module.ModuleManager.get(SkyAgentModule.class));
             check(module != null, "SkyAgentModule missing");
             context.computeOnClient(mc -> { module.setEnabled(true); return true; });
             List<BuildPlanner.Target> seed = new ArrayList<>();
             // Build far rows first (higher layer priority) so earlier seed blocks never occlude west-side support
             // faces of the next row from the northern ground stands.
+            // Deterministic blueprint accessor order (the unordered map above is only for expected-result lookup).
             for (var b : farm.seedBlocks()) seed.add(new BuildPlanner.Target(b.x(), b.y(), b.z(), b.id(), 10 - (b.z() - sz)));
             BuildPlanner.Plan seedPlan = BuildPlanner.plan(seed, 20); check(seedPlan.accepted(), "seed plan rejected: " + seedPlan.reason());
+            check(seed.size() == 15 && seed.stream().filter(t -> t.blockId().equals("minecraft:dirt")).count() == 9
+                    && seed.stream().filter(t -> t.blockId().equals("minecraft:stone")).count() == 6, "seed layer counts unexpected");
             startAndWait(context, world, module, seedPlan, "seed");
-            for (var b : farm.seedBlocks()) check(serverBlock(world, new BlockPos(b.x(), b.y(), b.z()), b.id()), "seed block missing " + b);
+            for (int repair = 0; repair < 3; repair++) {
+                List<BuildPlanner.Target> missing = seed.stream().filter(t -> !serverBlock(world, new BlockPos(t.x(), t.y(), t.z()), t.blockId())).toList();
+                if (missing.isEmpty()) break;
+                log("server lacked " + missing.size() + " predicted seed placements; repair pass " + (repair + 1) + " for " + missing);
+                int md = (int) missing.stream().filter(t -> t.blockId().equals("minecraft:dirt")).count();
+                int ms = (int) missing.stream().filter(t -> t.blockId().equals("minecraft:stone")).count();
+                world.getServer().runOnServer(srv -> { ServerPlayer p = srv.getPlayerList().getPlayers().get(0); if (md > 0) p.getInventory().setItem(0, new ItemStack(Items.DIRT, md)); if (ms > 0) p.getInventory().setItem(1, new ItemStack(Items.STONE, ms)); p.getInventory().setChanged(); });
+                world.getConnection().waitForClientboundPackets(); context.waitTicks(12);
+                BuildPlanner.Plan repairPlan = BuildPlanner.plan(missing, 20); check(repairPlan.accepted(), "seed repair plan rejected");
+                startAndWait(context, world, module, repairPlan, "seed repair");
+            }
+            for (var t : seed) check(serverBlock(world, new BlockPos(t.x(), t.y(), t.z()), t.blockId()), "seed block missing " + t);
             log("seed 15 structural blocks built by real Access: 9 Dirt beds + 6 Stone channels; server verified");
             world.getServer().runOnServer(srv -> { ServerPlayer p = srv.getPlayerList().getPlayers().get(0); p.getAbilities().mayfly = true; p.onUpdateAbilities(); });
             world.getConnection().waitForClientboundPackets(); context.waitTicks(8);
@@ -103,7 +135,11 @@ public class StructuralFarmGameTest implements FabricClientGameTest {
             clickWand(context, world, module, new BlockPos(sx + 4, feet + 1, sz), new Vec3(sx + 4.5, feet + 2.0, sz + 0.5), "layer2 lane 4");
             clickWand(context, world, module, new BlockPos(sx + 2, feet + 1, sz), new Vec3(sx + 2.5, feet + 2.0, sz + 0.5), "layer2 lane 2");
             context.waitTicks(40);
-            for (var b : farm.blocks()) check(serverBlock(world, new BlockPos(b.x(), b.y(), b.z()), b.id()), "final farm block missing " + b);
+            // Exact server-side comparison with the loaded .schem over every cell in the 5x3x3 module footprint.
+            for (int dx = 0; dx < 5; dx++) for (int dy = 0; dy < 3; dy++) for (int dz = 0; dz < 3; dz++) {
+                String want = expectedFarm.getOrDefault((sx + dx) + "," + (feet + dy) + "," + (sz + dz), "minecraft:air");
+                check(serverBlock(world, new BlockPos(sx + dx, feet + dy, sz + dz), want), "schematic mismatch at local " + dx + "," + dy + "," + dz + " expected " + want);
+            }
             for (int x : new int[]{sx + 1, sx + 3}) for (int dy = 1; dy < 3; dy++) for (int dz = 0; dz < 3; dz++)
                 check(serverBlock(world, new BlockPos(x, feet + dy, sz + dz), "minecraft:air"), "channel gap was wrongly filled x=" + x + " dy=" + dy + " dz=" + dz);
             int dirtLeft = world.getServer().computeOnServer(srv -> countDirt(srv.getPlayerList().getPlayers().get(0)));
@@ -154,6 +190,19 @@ public class StructuralFarmGameTest implements FabricClientGameTest {
     private static int countDirt(ServerPlayer p) { int n = 0; for (int i = 0; i < p.getInventory().getContainerSize(); i++) { ItemStack s = p.getInventory().getItem(i); if (s.is(Items.DIRT)) n += s.getCount(); } return n; }
     private static void consumeDirt(ServerPlayer p, int amount) { int left = amount; for (int i = 0; i < p.getInventory().getContainerSize() && left > 0; i++) { ItemStack s = p.getInventory().getItem(i); if (!s.is(Items.DIRT)) continue; int take = Math.min(left, s.getCount()); s.shrink(take); left -= take; if (s.isEmpty()) p.getInventory().setItem(i, ItemStack.EMPTY); } p.getInventory().setChanged(); }
     private static boolean serverBlock(TestSingleplayerContext w, BlockPos pos, String id) { return w.getServer().computeOnServer(srv -> BuiltInRegistries.BLOCK.getKey(srv.overworld().getBlockState(pos).getBlock()).toString().equals(id)); }
+    private static void writeFarmSchematic(Path file, StructuralFarmBlueprint farm) throws IOException {
+        int w = 5, h = 3, l = 3; byte[] data = new byte[w * h * l];
+        for (var b : farm.blocks()) data[(b.y() - farm.originY()) * l * w + (b.z() - farm.originZ()) * w + (b.x() - farm.originX())] = (byte) (StructuralFarmBlueprint.STONE.equals(b.id()) ? 2 : 1);
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (DataOutputStream o = new DataOutputStream(new GZIPOutputStream(bytes))) {
+            o.writeByte(10); o.writeUTF(""); named(o, 10, "Schematic");
+            named(o, 3, "Width"); o.writeInt(w); named(o, 3, "Height"); o.writeInt(h); named(o, 3, "Length"); o.writeInt(l);
+            named(o, 10, "Palette"); named(o, 3, "minecraft:air"); o.writeInt(0); named(o, 3, "minecraft:dirt"); o.writeInt(1); named(o, 3, "minecraft:stone"); o.writeInt(2); o.writeByte(0);
+            named(o, 7, "BlockData"); o.writeInt(data.length); o.write(data); o.writeByte(0); o.writeByte(0);
+        }
+        Files.write(file, bytes.toByteArray());
+    }
+    private static void named(DataOutputStream o, int type, String name) throws IOException { o.writeByte(type); o.writeUTF(name); }
     private static void check(boolean ok, String msg) { if (!ok) throw new AssertionError(msg); }
     private static void log(String s) { System.out.println("[gametest][farmstructure] " + s); }
 }

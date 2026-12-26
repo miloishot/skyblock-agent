@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Live farm validated cell-by-cell against loaded Sponge .schem - 2026-12-26
+
+- StructuralFarmGameTest now writes/loads real gzip Sponge-v2 farm schematic (33 targets), server-checks all45 cells of5x3x3 footprint against loaded map:27 Dirt+6 Stone, gaps air. PASS1m1s log skyagent-structural-farm-gametest.log; screenshot archived assets/skyagent-structural-farm-dry-prototype.png. Added bounded test-only repair for server-lagged predicted seed placements (not triggered in latest pass); production Access authoritative-oracle gap still open. Full175 suites/758 tests green,26.4 compile. Dry structural prototype/test-double only.
+
 ### LIVE compact dry structural farm PASS + Access avoids pending targets - 2026-12-26
 
 - StructuralFarmGameTest (suite farmstructure) builds dry 5x3x3 prototype live in FLAT gametest with wand test double: Access builds 15-block seed (9 Dirt+6 Stone), normal-input flight to ground stand, 3 UP wand clicks layer y+1 each fill3 storage Dirt, Access builds two 2-high Stone observation pillars, flight to pillars and 3 more UP wand clicks layer y+2 fill3 each. Server final verifies27 Dirt (3 beds*3long*3tall)+6 Stone channels, channel gaps above Air, inventory Dirt0, storage32->14,6 uses*3 fills. Test PASS1m2s. Added BuildTickExecutor.Access.prepareForPlan; MinecraftBuildAccess excludes plan target cells from standing candidates preventing future-target stands (fixed no_viable_stand). Server settle wait120 ticks. Full175 suites/758 tests green,26.4 compile, old builderwand regression PASS. Dry structural prototype/test-double only; no water/tilling/crops/trapdoors/real wand validation.
