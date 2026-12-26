@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Visual analyzer for GroveManDan scan - 2026-12-26
+
+- Added tools/grove_scan_visualizer.py reading exported block TSV (933317 blocks) and rendering per-Y 480x480 layers, four crop-type overlays and shared-layout quadrant overlay plus interactive index.html layer selector. Outputs docs/verification/grove-scan-visualizer (37 files). Crop overlay reveals four large contiguous farm regions around x100..180/190..275,z290..470: nether wart top-left, wheat top-right, potato/carrot bottom quadrants; small scattered decorative crops elsewhere. Not yet final farm classification/build. GroveManDanScanInspectTest exports TSV for this.
+
 ### User GroveManDan-gardenscan received and loaded - 2026-12-26
 
 - Found C:/Users/USER/AppData/Roaming/.minecraft/schematics/GroveManDan-gardenscan.litematic (214444 bytes), copied to docs/verification/scans, SHA2563541EADC...CDEF3. Raised LitematicaLoader nonair cap250k->2.5M (bounded). Real scan loads:480x31x480,933317 non-air. Palette includes29196 soul_sand,10835 carrots age7,10801 potatoes age7,10837 nether_wart age3,10856 wheat age7,quartz/permanent blocks, trapdoors,stairs,41453 water source plus flows. Report docs/verification/grove-gardenscan-inspection.txt. First naive GardenSchematicAnalyzer with signature XZ components gives241 fragments due decorative quartz/stairs/trapdoors and rows split by non-signature blocks; not yet proper plot categorization. Need tune analyzer to real scan. Goal resumed. Not built yet.
