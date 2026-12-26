@@ -17,5 +17,6 @@ class GroveHarvestRouteInstructionsTest {
         s=continueAfterResume(s); assertEquals(Phase.FARMING,s.phase()); s=advance(s,6834); assertEquals(Phase.FINISHED,s.phase()); assertEquals(0,s.cropProgressRemaining()); assertFalse(s.holdW()); assertFalse(s.holdBreak());
         assertTrue(sameCropSweepRulesForPotatoCarrotNetherWart()); assertEquals(Direction.LEFT,ready(Direction.LEFT,10).direction());
         assertTrue(EXPECTED_BLOCKS_PER_SECOND_AROUND>=19.5&&EXPECTED_BLOCKS_PER_SECOND_AROUND<=20.5);
+        assertEquals(0.0,OBSERVED_ACTIVE_HUD_YAW_DEGREES); assertEquals(6.0,OBSERVED_ACTIVE_HUD_PITCH_DEGREES); assertEquals(20.0,OBSERVED_ACTIVE_HUD_BPS);
     }
 }

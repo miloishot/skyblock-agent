@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Part 1 farming HUD exact angle evidence - 2026-12-26
+
+- Extracted corrected top-left HUD time-series from usage82eA5N99Yro every10s: active-farming frames show Blocks/s20.0 with Yaw0.00 Pitch6.00 (creator states do not change angle). Added OBSERVED_ACTIVE_HUD_YAW_DEGREES0, PITCH6, BPS20 constants and test. This is observed active-farming HUD evidence, not a claim that all plots/crops use same yaw; Part2 yaw135 speed350 and Part3 yaw26.57/+90=116.57 speed259 from transcripts. Full build transcriptions Part2/3 done; Part1build transcription running due earlier .mp4/.webm mismatch.
+
 ### LIVE original Replenish test-tool auto-replant PASS - 2026-12-26
 
 - Whisper transcribed all6 videos: 3 usage transcripts + Part2build9Mm8mTmMXhI14976 chars + Part3buildDT0CftYSKUE12831 chars; Part1build y5 ID was mp4 extension so transcription script missed it (noted). Added GroveHarvestRouteInstructions/SuperfarmSpecialFarmInstructions/SuperfarmMushroomFarmInstructions and tests (transcript-derived state/instruction models only). New ReplenishLiveGameTest suite replenishlive: actual client left-click attack on mature Wheat at reachable target; server PlayerBlockBreakEvents.AFTER sees original test-tool named Replenish Test Hoe, model ReplenishHarvestModel harvests mature age7 with inventory seeds2, real server setBlock WHEAT[age0], consumes1 inventory seed. PASS41s: server retained age0, inventory2->1, one event. Log docs/verification/replenish-live.log. Original labelled test implementation, NOT real Hypixel enchant/item and not full movement route.

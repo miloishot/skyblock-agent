@@ -9,6 +9,10 @@ public final class GroveHarvestRouteInstructions {
     public static final int SPEED_ATTRIBUTE = 387;
     public static final int DEPTH_STRIDER_LEVEL = 2;
     public static final double EXPECTED_BLOCKS_PER_SECOND_AROUND = 20.0;
+    /** Part1 usage video active-farming HUD frames (fps=1/10 montage): BPS20.0 with Yaw0.00/Pitch6.00. */
+    public static final double OBSERVED_ACTIVE_HUD_YAW_DEGREES = 0.0;
+    public static final double OBSERVED_ACTIVE_HUD_PITCH_DEGREES = 6.0;
+    public static final double OBSERVED_ACTIVE_HUD_BPS = 20.0;
     public enum Direction { RIGHT, LEFT }
     public enum Phase { READY, FARMING, NEEDS_SET_SPAWN_BEFORE_LEAVE, WAITING_FOR_GARDEN_WARP, RESUMED, FINISHED }
     public record State(Phase phase, Direction direction, int speed, int depthStrider, boolean holdW, boolean holdBreak, boolean lockAngle, int cropProgressRemaining, boolean spawnSavedAtPose) { }
