@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### LIVE Builder Ruler test implementation PASS - 2026-12-26
+
+- New BuilderRulerGameTest suite rulertest exercises original server-side test item named Builder Ruler (labeled test double, not Hypixel): fixed FLAT Stone support, five Dirt inventory. Area Planner TOP-face live click facingEAST placed line x+1..+5, inventory5->0. Organised Builder sneak-right-click on first Dirt collected contiguous5 into ruler storage5 and line air. Area Planner again with inventory0 storage5 placed line5 storage5->0. Live crosshair/reach checks on every use; no teleport; PASS40s log skyagent-ruler-live.log screenshot asset skyagent-builder-ruler-line-live.png. Pure BuilderRulerModel semantics tested; live runtime still integrated inside gametest callback, not production module. Full suite184/776 green,26.4 compile.
+
 ### Nether Wart Pouch/Basket pure model research/tests - 2026-12-26
 
 - Wiki facts: RARE storage tool, left-click storage54 stacks=3456 items, right-click Alchemist Bliss plants row of Nether Wart on soul sand, max250 per use, consumed; obstacle later does not refund non-sown crops. Added NetherWartPouchModel with explicit row assumptions, soil/obstacle/storage checks, cap250, store capacity. Tests cover300->250 cap remaining50, storage-limited4, capacity3456/store; obstacle stops after2 consuming only2, non-soul reject, row ends non-soul. Prismapump pure model committed. Runtime/live proper farm still pending; no real scan yet.
