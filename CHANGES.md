@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Real Grove wheat plot layer architecture decoded - 2026-12-26
+
+- Extracted exact wheat quadrant grove-wheat-farm.schem94x10x93,80236 nonair. Decoded Y layers: Y0-2 full Dirt foundation8742 each; Y3 mixed dirt/soulsand/farmland/water; Y4 lower farmland5493/water1365/dirt1209/gates60; Y5 mature wheat5493/buttons1271; Y6 interlayer dirt4878/soulsand1440/farmland519/ladders1291; Y7 upper farmland5329/water2527/gates170; Y8 mature wheat5329; Y9 full glass roof8742.21 full-state palette incl hydrated farmland,age7 wheat,trap/button/gate orientation,heads. Report docs/verification/grove-wheat-farm-layer-analysis.md. This is proper two-level glass-roofed GroveManDan module; old minimal prototype superseded. Not built FLAT yet; needs glass/ladder/button/fence-gate placement support and exact-state plan.
+
 ### Evidence-based farm guesses for real GroveManDan scan - 2026-12-26
 
 - Added tools/grove_scan_classifier.py dense per-crop XZ clustering gap3 min100 columns; real scan classifies into four large shared-layout plots: guess1 nether wart x97..190 z289..381 6029 crop cols; guess2 wheat x193..286 z289..381 6034; guess3 potatoes x97..190 z385..477 5999; guess4 carrots x193..286 z385..477 6033. Each region palette/y-count report farm-guesses.txt; boxes rendered farm-guesses.png and linked in index.html. Decorative scattered crops ignored. Not yet final verified blueprint/build.
