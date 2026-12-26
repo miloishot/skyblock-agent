@@ -21,9 +21,12 @@ public final class LitematicaLoader {
                 List<Region> parsed = new ArrayList<>(); int minX=Integer.MAX_VALUE,minY=Integer.MAX_VALUE,minZ=Integer.MAX_VALUE,maxX=Integer.MIN_VALUE,maxY=Integer.MIN_VALUE,maxZ=Integer.MIN_VALUE;
                 for (Object ro : regions.values()) {
                     if (!(ro instanceof Map<?,?> r)) return bad("invalid_region");
-                    int px=vec(r.get("Position"),"Dx"), py=vec(r.get("Position"),"Dy"), pz=vec(r.get("Position"),"Dz");
-                    int sx=vec(r.get("Size"),"Dx"), sy=vec(r.get("Size"),"Dy"), sz=vec(r.get("Size"),"Dz");
-                    if (sx<1||sy<1||sz<1||sx>MAX_SIDE||sy>MAX_SIDE||sz>MAX_SIDE||(long)sx*sy*sz>MAX_VOLUME) return bad("region_dimensions_out_of_bounds");
+                    int px=vec(r.get("Position"),"x"), py=vec(r.get("Position"),"y"), pz=vec(r.get("Position"),"z");
+                    int sx=vec(r.get("Size"),"x"), sy=vec(r.get("Size"),"y"), sz=vec(r.get("Size"),"z");
+                    // Litematica permits inverted selections: a negative Size component extends toward negative
+                    // coordinates from Position. Normalise that corner to the minimum coordinate and use abs size.
+                    if(sx<0){px+=sx+1;sx=-sx;} if(sy<0){py+=sy+1;sy=-sy;} if(sz<0){pz+=sz+1;sz=-sz;}
+                    if (sx<1||sy<1||sz<1||sx>MAX_SIDE||sy>MAX_SIDE||sz>MAX_SIDE||(long)sx*sy*sz>MAX_VOLUME) return bad("region_dimensions_out_of_bounds:"+sx+"x"+sy+"x"+sz+"@"+px+","+py+","+pz);
                     if (!(r.get("BlockStatePalette") instanceof List<?> pal) || !(r.get("BlockStates") instanceof long[] packed)) return bad("missing_palette_or_block_states");
                     if (pal.isEmpty() || pal.size() > 4096) return bad("palette_size_out_of_bounds");
                     List<String> palette = new ArrayList<>(); for (Object pe : pal) { if (!(pe instanceof Map<?,?> pm) || !(pm.get("Name") instanceof String name)) return bad("invalid_palette_entry"); palette.add(state(name, pm.get("Properties"))); }
@@ -45,7 +48,12 @@ public final class LitematicaLoader {
     }
     private record Region(int px,int py,int pz,int sx,int sy,int sz,List<String> palette,int bits,long[] packed){}
     private static SchematicLoader.Loaded bad(String why){ return new SchematicLoader.Loaded(false,null,why); }
-    private static int vec(Object o,String k){ return o instanceof Map<?,?> m && m.get(k) instanceof Number n ? n.intValue() : -1; }
+    private static int vec(Object o,String k){
+        if(!(o instanceof Map<?,?> m)) return -1;
+        // Current Litematica writes Position/Size components as lowercase x/y/z; some older fixtures/tools used Dx/Dy/Dz.
+        Object v=m.get(k); if(!(v instanceof Number)) v=m.get("D"+k);
+        return v instanceof Number n ? n.intValue() : -1;
+    }
     private static String state(String name,Object props){ if(!(props instanceof Map<?,?> pm)||pm.isEmpty()) return name; List<String> parts=new ArrayList<>(); for(var e:pm.entrySet()) parts.add(e.getKey()+"="+e.getValue()); Collections.sort(parts); return name+"["+String.join(",",parts)+"]"; }
     private static int unpack(long[] d,int bits,int index,int paletteSize){
         long bit=(long)index*bits; int wi=(int)(bit>>>6), off=(int)(bit&63); if(wi>=d.length) return -1;

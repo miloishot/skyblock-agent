@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Litematica reader validated on four genuine local schematics - 2026-12-26
+
+- Real Litematica smoke exposed older/current field differences: Position/Size x,y,z lowercase; inverted selections negative Size components; fixed normalization (negative extends from corner: origin+=size+1, abs size). LitematicaRealFileSmokeTest reads genuine local 8gt sand duper (102 nonair), Pigman Nether (107547), Pigman Overworld (331? actually3131), wizardhouse inverted (9430). Real files now load; still no professional Garden SuperFarm scan received. InfiniDirt Wand pure model+tests also committed. Full suite green.
+
 ### InfiniDirt Wand pure model research/tests - 2026-12-26
 
 - Researched official wiki: InfiniDirt Wand UNCOMMON right-click places Dirt costing1 coin/block, no dirt item consumed; can supply Dirt inside Builder Wand/Ruler still1 coin/block; only ordinary full solid supports (not farmland/water/glowstone/crops); old Apr2021 bug used both inventory and coins was fixed. Added InfiniDirtWandModel direct placement coin check/support/target and fundLine budgeting: ordinary inventory/storage Dirt first then coins for remainder; only Dirt; coin-limited prefix. Tests cover direct coin cost, insufficient coin, inventory-first budget, shortage, non-Dirt rejection. Pure model only, no live server item; full tests green.
