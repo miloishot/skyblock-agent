@@ -10,6 +10,7 @@
     ],
     "fabric-client-gametest": [
       "io.github.bogdanvelicu.kelpie.gametest.FrameworkGameTest",
+      "io.github.bogdanvelicu.kelpie.gametest.BuilderWandGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.MinesGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.ClickGuiGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.SolversGameTest",

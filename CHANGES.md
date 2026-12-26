@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### FLAT Builder Wand L-surface gametest without teleport + visibility guard + flight research - 2026-12-26
+
+- Corrected invalid draft test that used /tp to third story. New FLAT gametest uses natural flat spawn, no tp; real MinecraftBuildAccess builds 7-block connected L surface, test-double wand click only when actual crosshair/reach match extrudes matching L layer (missing corner stays air), inventory14->7->0; blind third-story attempt from ground denied (crosshair hits north side not UP), no y+2 blocks/storage change. HandSwing vanilla arm swing cross-version shim added for direct gameMode use. Added BuilderWandModel (>241 whole-use refusal, connected faces, storage cap3456), UndoSession (latest-only expiry caller TTL), SchematicLoader Sponge gzip NBT subset, unit tests; 174 suites/756 tests green, 26.4 compile green. Flight research: existing FlightPilot/TravelPlanner are AOTE/AOTV hops not continuous soup/cookie flight; local Swofty lacks soup effects; FlyToStand next. Test-double only, not real incomplete Swofty wand.
+
 ### Macro testing research + local Swofty Builder Wand is unfinished; gitignore fix tracks agent.build - 2026-12-26
 
 - Local Swofty BUILDERS_WAND tooltip says ITEM IS NOT FINISHED, no built-in storage; ability hardcodes164, inventory-only, TODO undo, island only. Not valid current wand validation; reverted harness grant and removed incomplete probe. Fixed .gitignore build/ patterns that hid src/.../agent/build package/tests; tracked all via commit7ec217f. Researched Fabric ClientGameTests (default FLAT singleplayer world, real client/server, item/input/screenshot tests; repo already has runClientGameTest suites), Mineflayer mocked units/local-vanilla integration; Hypixel rules explicitly disallow gameplay automation/macros, so testing only local fixtures. Recommended BuilderWandGameTest flat-world test with clearly labeled test double for semantics; schematic NBT loader later. Full171/748 green.

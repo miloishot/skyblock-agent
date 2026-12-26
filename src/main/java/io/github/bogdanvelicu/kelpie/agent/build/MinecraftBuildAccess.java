@@ -7,6 +7,7 @@ import io.github.bogdanvelicu.kelpie.util.input.InputManager;
 import io.github.bogdanvelicu.kelpie.util.path.Goal;
 import io.github.bogdanvelicu.kelpie.util.path.PathExecutor;
 import io.github.bogdanvelicu.kelpie.util.rotation.RotationManager;
+import io.github.bogdanvelicu.kelpie.util.game.HandSwing;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.BlockPos;
@@ -125,7 +126,13 @@ public final class MinecraftBuildAccess implements BuildTickExecutor.Access {
 
     @Override public void aimAt(int ordinal, BridgeGeometry.Placement placement) {
         if (candidate == null) return;
-        RotationManager.lookAt(owner, new Vec3(candidate.hitX(), candidate.hitY(), candidate.hitZ()), RotationManager.PRIORITY_AIM, 25.0f);
+        RotationManager.lookAt(owner, aimPoint(candidate), RotationManager.PRIORITY_AIM, 25.0f);
+    }
+    /** Aim a few centimetres outside the clicked face along its normal so the crosshair ray approaches that face,
+     * not an adjacent side face when a smoothing tolerance lands slightly off the face-centre plane. */
+    private static Vec3 aimPoint(BridgePlacementSolver.Candidate c) {
+        var f = c.face();
+        return new Vec3(c.hitX() + f.dx * 0.04, c.hitY() + f.dy * 0.04, c.hitZ() + f.dz * 0.04);
     }
 
     @Override public void requestPlace(int ordinal) {
@@ -137,12 +144,21 @@ public final class MinecraftBuildAccess implements BuildTickExecutor.Access {
         if (mc.player == null || mc.level == null || candidate == null) return false;
         if (pendingPlacement) {
             if (!RotationManager.isOnTarget(2.0f)) return false;
+            Direction dir = Direction.valueOf(candidate.face().name());
+            BlockPos supportPos = new BlockPos(candidate.supportX(), candidate.supportY(), candidate.supportZ());
+            // Unlike a blind packet, require the actual crosshair hit result to be on the solved exposed face
+            // (occlusion/black-box gives MISS or another block) and within survival reach before clicking.
+            if (!(mc.hitResult instanceof BlockHitResult live) || !live.getBlockPos().equals(supportPos) || live.getDirection() != dir) {
+                RotationManager.lookAt(owner, aimPoint(candidate), RotationManager.PRIORITY_AIM, 25.0f);
+                return false;
+            }
+            if (mc.player.getEyePosition().distanceToSqr(live.getLocation()) > 4.5 * 4.5) return false;
             pendingPlacement = false;
             InputManager.selectHotbar(selectedSlot);
-            Direction dir = Direction.valueOf(candidate.face().name());
-            BlockHitResult hit = new BlockHitResult(new Vec3(candidate.hitX(), candidate.hitY(), candidate.hitZ()), dir,
-                    new BlockPos(candidate.supportX(), candidate.supportY(), candidate.supportZ()), false);
-            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
+            var result = mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, live);
+            // We call the game-mode action directly rather than Minecraft.startUseItem, so reproduce vanilla's
+            // first-person arm swing / ServerboundSwingPacket when the action consumes input.
+            HandSwing.afterUse(mc.player, result);
         }
         var state = mc.level.getBlockState(new BlockPos(targetX, targetY, targetZ));
         boolean present = !state.isAir();

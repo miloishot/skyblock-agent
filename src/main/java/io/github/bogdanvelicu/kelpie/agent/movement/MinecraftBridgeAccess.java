@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import io.github.bogdanvelicu.kelpie.util.input.InputKey;
 import io.github.bogdanvelicu.kelpie.util.input.InputManager;
 import io.github.bogdanvelicu.kelpie.util.rotation.RotationManager;
+import io.github.bogdanvelicu.kelpie.util.game.HandSwing;
 import io.github.bogdanvelicu.kelpie.agent.build.BuildPlanner;
 import io.github.bogdanvelicu.kelpie.agent.build.BuildTickExecutor;
 
@@ -153,7 +154,8 @@ public final class MinecraftBridgeAccess implements BridgeTickExecutor.Access, B
             Direction direction = Direction.valueOf(candidate.face().name());
             BlockHitResult hit = new BlockHitResult(new net.minecraft.world.phys.Vec3(candidate.hitX(), candidate.hitY(), candidate.hitZ()),
                     direction, new BlockPos(candidate.supportX(), candidate.supportY(), candidate.supportZ()), false);
-            mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
+            var result = mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND, hit);
+            HandSwing.afterUse(mc.player, result);
         }
         boolean present = !mc.level.getBlockState(new BlockPos(targetX, targetY, targetZ)).isAir();
         if (present) {
