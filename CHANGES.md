@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Evidence-based farm guesses for real GroveManDan scan - 2026-12-26
+
+- Added tools/grove_scan_classifier.py dense per-crop XZ clustering gap3 min100 columns; real scan classifies into four large shared-layout plots: guess1 nether wart x97..190 z289..381 6029 crop cols; guess2 wheat x193..286 z289..381 6034; guess3 potatoes x97..190 z385..477 5999; guess4 carrots x193..286 z385..477 6033. Each region palette/y-count report farm-guesses.txt; boxes rendered farm-guesses.png and linked in index.html. Decorative scattered crops ignored. Not yet final verified blueprint/build.
+
 ### Visual analyzer for GroveManDan scan - 2026-12-26
 
 - Added tools/grove_scan_visualizer.py reading exported block TSV (933317 blocks) and rendering per-Y 480x480 layers, four crop-type overlays and shared-layout quadrant overlay plus interactive index.html layer selector. Outputs docs/verification/grove-scan-visualizer (37 files). Crop overlay reveals four large contiguous farm regions around x100..180/190..275,z290..470: nether wart top-left, wheat top-right, potato/carrot bottom quadrants; small scattered decorative crops elsewhere. Not yet final farm classification/build. GroveManDanScanInspectTest exports TSV for this.
