@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### InfiniDirt Wand pure model research/tests - 2026-12-26
+
+- Researched official wiki: InfiniDirt Wand UNCOMMON right-click places Dirt costing1 coin/block, no dirt item consumed; can supply Dirt inside Builder Wand/Ruler still1 coin/block; only ordinary full solid supports (not farmland/water/glowstone/crops); old Apr2021 bug used both inventory and coins was fixed. Added InfiniDirtWandModel direct placement coin check/support/target and fundLine budgeting: ordinary inventory/storage Dirt first then coins for remainder; only Dirt; coin-limited prefix. Tests cover direct coin cost, insufficient coin, inventory-first budget, shortage, non-Dirt rejection. Pure model only, no live server item; full tests green.
+
 ### Whole-Garden schematic categorizer first pass + tests - 2026-12-26
 
 - Added GardenSchematicAnalyzer.analyze(schematic, terrainFloorY): ignores ground <=floorY, finds farm-signature voxels (Soul Sand/farmland/crops/water/trapdoors/stairs/permanent blocks), groups horizontally 8-connected signature columns into separate farms, expands each region to non-terrain blocks in its XZ bounds and reports bounds, palette counts, per-Y layer counts and construction hints for water/soil/till stages. Pure analysis, no block placement. Synthetic test splits two separated farms, ignores terrain33 blocks, verifies farm A5 voxels/2 layers/water hint, farmB4/carrot palette, no-signature fail-closed. Not yet validated on real whole-Garden .litematic scan. Full tests green.
