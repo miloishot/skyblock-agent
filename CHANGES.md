@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Fixture-state runtime placement checks PASS (synthetic nearby observations) - 2026-12-26
+
+- New FixtureStatePlacementGameTest suite fixturestates: actual server runtime StateAwarePlacementRuntime placed and confirmed immediate exact states for real blueprint Ladder[facing=north,waterlogged=false], Oak Button[face=ceiling,facing=north,powered=false], four open Oak Fence Gate orientations, Player Head rotation4, Player Wall Head facing west/powered. Observed BlockHitResults constructed at actual support faces within acting player reach; these fixture observations are synthetic for component checks, NOT actual crosshair for those states (actual-crosshair live verification covers Glass only). PASS33s log fixture-states-live.log. Retained state after neighboring updates not reasserted. Full blueprint build still pending.
+
 ### LIVE state-aware Glass placement PASS - 2026-12-26
 
 - New StateAwarePlacementGameTest suite stateplacement: real crosshair UP on Stone support top within reach, observed BlockHitResult passed to StateAwarePlacementRuntime.place server-side; exact minecraft:glass placed at adjacent target and server verified. Negative: target two blocks above support with same observed face rejected target_not_adjacent_to_observed_face, no second block. PASS34s log state-placement-live.log. Glass only; Ladder/ceiling Button/FenceGate/Heads state-aware physical placement tests still pending. Not full blueprint build yet.
