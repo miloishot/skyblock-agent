@@ -5,6 +5,7 @@ import io.github.bogdanvelicu.kelpie.agent.build.BuildPlanner;
 import io.github.bogdanvelicu.kelpie.agent.build.BuilderWandModel;
 import io.github.bogdanvelicu.kelpie.agent.build.BuildingToolPolicy;
 import io.github.bogdanvelicu.kelpie.agent.build.MinecraftBuildAccess;
+import io.github.bogdanvelicu.kelpie.agent.build.SchematicLoader;
 import io.github.bogdanvelicu.kelpie.agent.core.RunState;
 import io.github.bogdanvelicu.kelpie.agent.movement.FlyToStand;
 import io.github.bogdanvelicu.kelpie.util.input.InputManager;
@@ -35,8 +36,15 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.io.ByteArrayOutputStream;
+import java.io.DataOutputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.zip.GZIPOutputStream;
 
 /**
  * FLAT singleplayer Builder's Wand integration test. The wand item and GRAND_ARCHITECT behavior are a clearly labeled
@@ -112,6 +120,14 @@ public class BuilderWandGameTest implements FabricClientGameTest {
         BuilderWandModel.Plan plan = BuilderWandModel.plan("minecraft:dirt", origin.getX(), origin.getY(), origin.getZ(),
                 face(direction), countDirt(player), storageDirt.get(), world);
         if (plan.filled()) {
+            BlockPos feetPos = player.blockPosition(), headPos = feetPos.above();
+            for (BuilderWandModel.Target t : plan.fills()) {
+                if ((t.x() == feetPos.getX() && t.z() == feetPos.getZ() && (t.y() == feetPos.getY() || t.y() == headPos.getY()))) {
+                    log("test-double refused would_overlap_player target=" + t.x() + "," + t.y() + "," + t.z());
+                    lastFills = List.of(); lastReason = "would_overlap_player"; lastInventoryUsed = 0; lastStorageUsed = 0;
+                    return;
+                }
+            }
             for (BuilderWandModel.Target t : plan.fills()) level.setBlockAndUpdate(new BlockPos(t.x(),t.y(),t.z()), Blocks.DIRT.defaultBlockState());
             consumeDirt(player, plan.inventoryUsed());
             storageDirt.addAndGet(-plan.storageUsed());
@@ -177,8 +193,17 @@ public class BuilderWandGameTest implements FabricClientGameTest {
             storageDirt.set(32); lastFills = List.of(); lastReason = "none";
             sx = bx + 5; sy = feet; z0 = bz + 5;
 
-            List<BuildPlanner.Target> targets = new java.util.ArrayList<>();
-            for (int[] d : L_SURFACE) targets.add(new BuildPlanner.Target(sx + d[0], sy, z0 + d[1], "minecraft:dirt", 0));
+            Path schematicFile;
+            try {
+                schematicFile = Files.createTempFile("kelpie-l-surface", ".schem");
+                writeLSchematic(schematicFile);
+            } catch (IOException e) { throw new AssertionError("could not write schematic fixture", e); }
+            SchematicLoader.Loaded loaded = SchematicLoader.load(schematicFile);
+            check(loaded.ok(), "trusted L .schem failed to load: " + loaded.reason());
+            SchematicLoader.Targets schematicTargets = SchematicLoader.toTargets(loaded.schematic(), sx, sy, z0, Set.of("minecraft:dirt"));
+            check(schematicTargets.ok() && schematicTargets.targets().size() == 7, "L .schem targets invalid: " + schematicTargets.reason());
+            log("seed targets loaded from trusted Sponge .schem: " + schematicTargets.targets().stream().map(t -> "(" + t.x() + "," + t.y() + "," + t.z() + ")").toList());
+            List<BuildPlanner.Target> targets = schematicTargets.targets();
             BuildPlanner.Plan plan = BuildPlanner.plan(targets, 20);
             check(plan.accepted(), "L seed plan rejected: " + plan.reason());
             SkyAgentModule module = context.computeOnClient(mc -> io.github.bogdanvelicu.kelpie.module.ModuleManager.get(SkyAgentModule.class));
@@ -247,12 +272,16 @@ public class BuilderWandGameTest implements FabricClientGameTest {
                 ServerPlayer p = srv.getPlayerList().getPlayers().get(0);
                 p.getAbilities().mayfly = true;
                 p.onUpdateAbilities();
+                // External test fixture scaffold (two stone blocks) beside the L, outside its footprint, so a legitimately
+                // flying player can stand next to the wall without occupying a cell the matching L extrusion will fill.
+                srv.overworld().setBlockAndUpdate(new BlockPos(sx - 1, sy, z0), Blocks.STONE.defaultBlockState());
+                srv.overworld().setBlockAndUpdate(new BlockPos(sx - 1, sy + 1, z0), Blocks.STONE.defaultBlockState());
             });
             world.getConnection().waitForClientboundPackets();
             context.waitTicks(8);
             check(context.computeOnClient(mc -> mc.player.getAbilities().mayfly), "server-granted mayfly did not sync to client");
             Vec3 beforeFlight = context.computeOnClient(mc -> mc.player.position());
-            BlockPos flightStand = new BlockPos(sx + 1, sy + 2, z0); // top of the adjacent extruded arm block
+            BlockPos flightStand = new BlockPos(sx - 1, sy + 2, z0); // top of external two-block scaffold beside the L
             FlyToStand fly = context.computeOnClient(mc -> new FlyToStand(module, flightStand));
             FlyToStand.Progress[] fp = new FlyToStand.Progress[1];
             for (int i = 0; i < 180; i++) {
@@ -289,10 +318,68 @@ public class BuilderWandGameTest implements FabricClientGameTest {
             context.runOnClient(mc -> RotationManager.lookAt(module, new Vec3(sx + 2.0, sy + 1.5, z0 + 2.0), RotationManager.PRIORITY_AIM, 25f));
             context.waitTicks(20);
             context.takeScreenshot("builderwand_flat_l_surface");
+
+            // Exercise MinecraftBuildAccess's own flight fallback: return to ground by normal flight inputs, grant one
+            // fixture Dirt, then request a Dirt block on top of the third layer. Ground PathExecutor cannot reach a
+            // stand at that height; Access must call FlyToStand to a pre-validated elevated stand and place it.
+            FlyToStand descend = context.computeOnClient(mc -> new FlyToStand(module, new BlockPos(bx + 1, feet, bz + 1)));
+            FlyToStand.Progress[] down = new FlyToStand.Progress[1];
+            for (int i = 0; i < 220; i++) {
+                context.runOnClient(mc -> down[0] = descend.tick());
+                context.waitTicks(1);
+                if (down[0] != null && down[0].status() != FlyToStand.Status.RUNNING) break;
+            }
+            log("flight descend-to-ground result status=" + (down[0] == null ? "null" : down[0].status()) + " reason=" + (down[0] == null ? "?" : down[0].reason()));
+            check(down[0] != null && down[0].status() == FlyToStand.Status.DONE, "FlyToStand did not return to ground: " + down[0]);
+            Vec3 backOnGround = context.computeOnClient(mc -> mc.player.position());
+            check(Math.abs(backOnGround.y - feet) < 0.4, "flight descend did not reach natural floor: " + backOnGround);
+            world.getServer().runOnServer(srv -> {
+                ServerPlayer p = srv.getPlayerList().getPlayers().get(0);
+                p.getInventory().setItem(0, new ItemStack(Items.DIRT, 1));
+                p.getInventory().setChanged();
+            });
+            world.getConnection().waitForClientboundPackets();
+            context.waitTicks(8);
+            BlockPos highTarget = new BlockPos(sx + 2, sy + 3, z0); // on top of the third L layer (support top sy+3)
+            BuildPlanner.Plan highPlan = BuildPlanner.plan(List.of(new BuildPlanner.Target(highTarget.getX(), highTarget.getY(), highTarget.getZ(), "minecraft:dirt", 0)), 4);
+            boolean highStarted = context.computeOnClient(mc -> module.startGeneralBlueprintForSmoke(highPlan, new MinecraftBuildAccess(module)));
+            check(highStarted, "Access flight-fallback build did not start");
+            for (int i = 0; i < 140 && context.computeOnClient(mc -> module.controller().state() == RunState.RUNNING); i++) context.waitTicks(5);
+            check(context.computeOnClient(mc -> module.controller().state() == RunState.IDLE), "Access flight-fallback build stopped: " + context.computeOnClient(mc -> module.controller().lastStop()));
+            context.waitTicks(40);
+            check(serverBlock(world, highTarget, "minecraft:dirt"), "Access flight-fallback target missing at " + highTarget.toShortString());
+            int highDirtLeft = world.getServer().computeOnServer(srv -> countDirt(srv.getPlayerList().getPlayers().get(0)));
+            check(highDirtLeft == 0, "Access flight-fallback should consume the fixture Dirt, left=" + highDirtLeft);
+            log("MinecraftBuildAccess flight fallback placed Dirt at high target " + highTarget.toShortString() + "; fixture Dirt consumed; no tp");
             check(context.computeOnClient(mc -> net.minecraft.world.InteractionHand.MAIN_HAND != null), "sanity");
             log("PASS BuilderWandGameTest FLAT test-double: L-surface seed + one matching layer extrusion; blind third story denied; mayfly normal-input flight to high stand; third matching layer extruded only after top face visible; ZERO /tp commands");
         }
     }
     private static void check(boolean ok, String message) { if (!ok) throw new AssertionError(message); }
     private static void log(String s) { System.out.println("[gametest][builderwand] " + s); }
+
+    /** Build a tiny trusted Sponge-v2 schematic NBT in a temp file: 4x1x4, dirt L with the shared corner. */
+    private static void writeLSchematic(Path file) throws IOException {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        try (DataOutputStream o = new DataOutputStream(new GZIPOutputStream(bytes))) {
+            o.writeByte(10); o.writeUTF("");
+            writeNamed(o, 10, "Schematic");
+            writeNamed(o, 3, "Width"); o.writeInt(4);
+            writeNamed(o, 3, "Height"); o.writeInt(1);
+            writeNamed(o, 3, "Length"); o.writeInt(4);
+            writeNamed(o, 10, "Palette");
+            writeNamed(o, 3, "minecraft:air"); o.writeInt(0);
+            writeNamed(o, 3, "minecraft:dirt"); o.writeInt(1);
+            o.writeByte(0);
+            byte[] data = new byte[16];
+            for (int z = 0; z < 4; z++) data[z * 4] = 1; // x=0 arm along z
+            for (int x = 1; x < 4; x++) data[x] = 1; // z=0 arm along x; corner already set
+            writeNamed(o, 7, "BlockData"); o.writeInt(data.length); o.write(data);
+            o.writeByte(0); o.writeByte(0);
+        }
+        Files.write(file, bytes.toByteArray());
+    }
+    private static void writeNamed(DataOutputStream o, int type, String name) throws IOException {
+        o.writeByte(type); o.writeUTF(name);
+    }
 }

@@ -21,6 +21,7 @@ public final class FlyToStand {
     public record Progress(Status status, Phase phase, String reason, double horizontalDistance, double feetY) { }
     private final Object owner;
     private final int targetX, targetY, targetZ;
+    private final double hoverY;
     private Phase phase = Phase.TAKEOFF;
     private int ticks, takeoffTicks;
     private String failure = "";
@@ -29,6 +30,11 @@ public final class FlyToStand {
     public FlyToStand(Object owner, BlockPos standFeet) {
         if (owner == null || standFeet == null) throw new IllegalArgumentException("owner and target stand required");
         this.owner = owner; this.targetX = standFeet.getX(); this.targetY = standFeet.getY(); this.targetZ = standFeet.getZ();
+        Minecraft mc = Minecraft.getInstance();
+        double startY = mc.player == null ? targetY : mc.player.getY();
+        // Clear any blocks at the starting elevation (e.g. descending from atop a wall whose next layer rises to foot
+        // level) by first rising above both the target hover height and the starting height.
+        this.hoverY = Math.max(targetY + 0.45, startY + 1.5);
     }
     public static boolean mayFly(LocalPlayer player) {
         return player != null && player.getAbilities().mayfly;
@@ -70,7 +76,7 @@ public final class FlyToStand {
     }
     private void ascend(LocalPlayer p) {
         if (!p.getAbilities().flying) { fail("flight_lost_during_ascend"); return; }
-        if (p.getY() >= targetY + 0.45) {
+        if (p.getY() >= hoverY) {
             InputManager.set(owner, InputKey.JUMP, false);
             phase = Phase.HORIZONTAL; ticks = 0; haveLast = false;
             log("reached hover height; moving horizontally");
@@ -87,14 +93,14 @@ public final class FlyToStand {
         if (!haveLast) { lastX = p.getX(); lastZ = p.getZ(); haveLast = true; }
         double horizontalSpeed = Math.hypot(p.getX() - lastX, p.getZ() - lastZ);
         lastX = p.getX(); lastZ = p.getZ();
-        if (distance <= 0.32 && horizontalSpeed < 0.07) {
+        if (distance <= 0.22 && horizontalSpeed < 0.025) {
             InputManager.set(owner, InputKey.FORWARD, false);
             InputManager.set(owner, InputKey.JUMP, false);
             phase = Phase.DESCEND; ticks = 0;
             log("over target stand; descending");
             return;
         }
-        if (++ticks > 180) { fail("horizontal_timeout_" + String.format(java.util.Locale.ROOT, "%.2f", distance)); return; }
+        if (++ticks > 260) { fail("horizontal_timeout_" + String.format(java.util.Locale.ROOT, "%.2f", distance)); return; }
         InputManager.set(owner, InputKey.JUMP, false);
         InputManager.set(owner, InputKey.SNEAK, false);
         RotationManager.lookAt(owner, new Vec3(targetX + 0.5, p.getY() + 1.62, targetZ + 0.5), RotationManager.PRIORITY_AIM, 20.0f);
@@ -108,7 +114,7 @@ public final class FlyToStand {
         if (p.onGround()) {
             InputManager.set(owner, InputKey.SNEAK, false);
             double dx = p.getX() - (targetX + 0.5), dz = p.getZ() - (targetZ + 0.5);
-            if (Math.hypot(dx, dz) > 0.5 || Math.abs(p.getY() - targetY) > 0.25) {
+            if (Math.hypot(dx, dz) > 0.45 || Math.abs(p.getY() - targetY) > 0.25) {
                 fail("landed_off_target"); return;
             }
             phase = Phase.DONE;

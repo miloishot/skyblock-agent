@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Flight fallback in MinecraftBuildAccess + schematic-seeded flat gametest PASS - 2026-12-26
+
+- FLAT gametest now generates trusted Sponge-v2 .schem; SchematicLoader->BuildPlanner->MinecraftBuildAccess builds L seed. External 2-block stone fixture scaffold beside L lets normal-input mayfly FlyToStand (target4,-58,5) land centered outside target footprint; test double refuses player-overlap fills; third L layer extruded from storage32->25 visible only from high stand. FlyToStand hover clearance (startY+1.5) enables desc flight back to ground; tightened settle avoids landing drift. Access fallback live: PathExecutor no-path -> granted flight fallback to stand4,-58,5 -> landed -> placed Dirt target7,-57,5 -> server block/inventory verified, DONE1/1 IDLE. No tp/teleport in gametest; vanilla mayfly stand-in, not real soup; real wand incomplete not claimed. Full174 suites/756 tests green, jar/26.4/gametest compile pass.
+
 ### FlyToStand normal-input flight reaches L high stand; third matching layer extruded; no teleport - 2026-12-26
 
 - Added bounded FlyToStand using only JUMP/Sneak/FORWARD/Sneak with server-granted mayfly read-only; double-tap takeoff, ascend, low-speed throttled horizontal, descend/land/verify; fail-closed key release. Integrated into MinecraftBuildAccess when PathExecutor to prevalidated elevated stand fails and mayfly true; post-landing ray/hit revalidation. FLAT gametest grants vanilla mayfly stand-in (not real soup): blind third story from ground denied; FlyToStand moved (5.56,-60,3.66)->(6.76,-58,5.57) target6,-58,5 via normal inputs; from high stand live crosshair sees UP and test-double wand extrudes third matching L layer y+2, storage32->25, missing corner air, no tp commands. HandSwing already present. Full174 suites/756 tests green,26.4 compile. Still test-double/vanilla-flight stand-in; Access flight fallback not separately live-exercised; schematic flow pending.
