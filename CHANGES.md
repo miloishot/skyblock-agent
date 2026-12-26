@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### FULL real GroveManDan wheat blueprint constructed EXACT via staged original test-tool models + state runtime - 2026-12-26
+
+- Added executeY8BasketMatureWheat and executeY9ExactGlassRoof. GroveFoundationToolGameTest PASS39s on recreated empty Bedrock Garden south plot world origin-47,-60,49: Y8 original Basket sowRow model78 runs/5329 wheat on actual Y7 Farmland virtual seeds5329->0 then accelerated growth fixture wheat[age7]=5329. Y9 state runtime exact resolved8742 Glass. Final same-server-task repair/verify pass Y4-8 repairs0 exact=true mismatch0/missing0/extra0. FINAL:87420 footprint cells,80236 nonAir,0 mismatches/0missing/0extra, all10 stages Y0-Y9 built. Achieved via our original labelled tool models (Ruler/InfiniDirt,Hoe,Basket), exact state resolver/runtime for fixtures/flow, repair flags for shade/update effects. STILL NOT live item clicks, walk-first/no-teleport construction, real tick growth/harvest stability or Hypixel validation; harvest parked. Evidence docs/verification/grove-foundation-tool-live.log. Goal remains active for live player/tool-driven validation.
+
 ### Y7 upper crop floor COMPLETE EXACT - 2026-12-26
 
 - Added executeY7ExactWaterGateCropAirReplacement. GroveFoundationToolGameTest PASS40s: Y7 Ruler Dirt underlay8742 via InfiniDirt coins8742->0; original Hoe78 runs5329 Farmland[moisture7]; original Ruler collected92 runs3358 cells (water2527 incl sources/flows,170 fence gates east/west,6 wheat,2 wall heads,653 final air holes), preserved55 Dirt. State runtime exact applied water levels/gates/wheat[age7]/wall heads; air left air. Same-task layer repair pass Y4-6=0,Y7=6 restored tied wheat then final snapshot mismatches=missing=14071 only futureY8-Y9,extra0. Y7 final8089 nonair+653 holes exact. Y0-Y7 final nonair66165/80236=82.5%; remaining14071 Y8+Y9. Log docs/verification/grove-foundation-tool-live.log. Bulk original models/state runtime only; repair is exact-state fixture restore not stable tick proof; no live clicks/walking/Hypixel. Full farm not yet complete.

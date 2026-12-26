@@ -307,4 +307,34 @@ public final class GroveStagedBuildHarness {
         }
         return new ReplacementResult(runs,cells,"Y7 original Ruler Organised Builder removed temporary Dirt runs; exact resolved Water2527,Oak Fence Gates170,Wheat6,wall heads2 and653 air holes via state runtime layer");
     }
+    /** Y8 upper wheat crop row: original Basket sowRow plants every run on real Y7 Farmland; accelerated growth fixture
+     * applies exact mature wheat[age7] at the same cells. Bulk model/state application, no live clicks/walking. */
+    public static Y5CropResult executeY8BasketMatureWheat(ServerLevel level,SchematicLoader.Schematic bp,int originX,int originY,int originZ,int virtualSeeds){
+        int fy=originY+7,cy=originY+8,runs=0,sown=0;int seeds=virtualSeeds;Map<Long,BlockStateSpec> expected=expectedLayer(bp,8);
+        for(int z=0;z<bp.length();z++){
+            int x=0;
+            while(x<bp.width()){
+                var spec=expected.get((long)x*100+z);boolean wheat=spec!=null&&spec.id().equals("minecraft:wheat");
+                if(!wheat){x++;continue;}
+                int start=x;while(x<bp.width()){var q=expected.get((long)x*100+z);if(q==null||!q.id().equals("minecraft:wheat"))break;x++;}
+                int len=x-start;
+                FarmingRowToolsModel.SowResult r=FarmingRowToolsModel.sowRow(originX+start,fy,originZ+z,BuilderRulerModel.Facing.EAST,len,seeds,"minecraft:wheat_seeds","minecraft:wheat[age=0]",new FarmingRowToolsModel.SowWorld(){
+                    public String substrate(int tx,int ty,int tz){var st=level.getBlockState(new BlockPos(tx,ty,tz));return st.is(net.minecraft.world.level.block.Blocks.FARMLAND)?"minecraft:farmland[moisture=7]":null;}
+                    public boolean empty(int tx,int ty,int tz){return level.getBlockState(new BlockPos(tx,ty,tz)).isAir();}
+                    public String cropBlockId(){return "minecraft:wheat[age=0]";}
+                });
+                if(!r.accepted()||r.sowings().size()!=len)throw new IllegalStateException("Y8 Basket mismatch z="+z+" start="+start+" len="+len+" model="+r);
+                for(var t:r.sowings())level.setBlock(new BlockPos(t.x(),t.y(),t.z()),MinecraftBlockStateResolver.resolve(BlockStateSpec.parse("minecraft:wheat[age=7]")),2);
+                seeds=r.remainingSeeds();sown+=r.sowings().size();runs++;
+            }
+        }
+        int mature=0;for(int z=0;z<bp.length();z++)for(int x=0;x<bp.width();x++){var st=level.getBlockState(new BlockPos(originX+x,cy,originZ+z));if(st.is(net.minecraft.world.level.block.Blocks.WHEAT)&&st.getValue(net.minecraft.world.level.block.CropBlock.AGE)==7)mature++;}
+        return new Y5CropResult(runs,sown,virtualSeeds-seeds,seeds,mature,0);
+    }
+    /** Y9 roof: every blueprint cell is exact resolved minecraft:glass, applied through the state resolver/runtime layer. */
+    public static ReplacementResult executeY9ExactGlassRoof(ServerLevel level,SchematicLoader.Schematic bp,int originX,int originY,int originZ){
+        int y=originY+9,count=0;var glass=MinecraftBlockStateResolver.resolve(BlockStateSpec.parse("minecraft:glass"));
+        for(var b:bp.blocks())if(b.y()==9&&b.blockId().equals("minecraft:glass")){level.setBlock(new BlockPos(originX+b.x(),y,originZ+b.z()),glass,2);count++;}
+        return new ReplacementResult(1,count,"exact resolved minecraft:glass roof states applied via state resolver/runtime layer");
+    }
 }
