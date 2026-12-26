@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Original BuilderRulerModel tool-driven Dirt foundation prefix LIVE PASS - 2026-12-26
+
+- Added GroveStagedBuildHarness.executeRulerDirtFoundationPrefix(ServerLevel,real blueprint,origin,virtualPurse): for each Y0-2 layer and each93 rows, temporary outside-footprint Dirt scaffold at x=originX-1 seeds row; calls original BuilderRulerModel.planPlacementWithInfiniDirt EAST length94 with zero ordinary Dirt inventory/storage, stored InfiniDirt=true, virtual purse; applies returned fills Dirt server. New GroveFoundationToolGameTest suite groveyfoundation PASS30s: layers3 rows279 footprint Dirt26226 coins26226->0 exactFoundation=true; full snapshot expectedNonAir80236 mismatches54010 missing54010 extra0 (remaining stages not built). Log docs/verification/grove-foundation-tool-live.log. HONEST SCOPE: this is original Ruler MODEL bulk server application for foundation only, scaffolding seed outside footprint manual; NOT actual live item clicks/player movement/walk-first, NOT full blueprint (only Y0-2 of10 stages), not full completion or Hypixel validation. Harvest lane test parked/uncommitted as user requested build first. Part3build transcripts available; Part1build transcription finished (need read).
+
 ### Part 1 farming HUD exact angle evidence - 2026-12-26
 
 - Extracted corrected top-left HUD time-series from usage82eA5N99Yro every10s: active-farming frames show Blocks/s20.0 with Yaw0.00 Pitch6.00 (creator states do not change angle). Added OBSERVED_ACTIVE_HUD_YAW_DEGREES0, PITCH6, BPS20 constants and test. This is observed active-farming HUD evidence, not a claim that all plots/crops use same yaw; Part2 yaw135 speed350 and Part3 yaw26.57/+90=116.57 speed259 from transcripts. Full build transcriptions Part2/3 done; Part1build transcription running due earlier .mp4/.webm mismatch.
