@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Y3 layer COMPLETE EXACT - 2026-12-26
+
+- Added GroveStagedBuildHarness.executeY3ExactFlowingWaterReplacement: original Ruler planCollect Organised Builder removes each of57 temporary single-Dirt cells, then exact blueprint water[level10] resolved via MinecraftBlockStateResolver/state runtime layer set server-side. PASS live gametest:57 removed/applied; final snapshot after Y3 mismatches45268=missing45268 (all future stages), extra0. Y3 full8742 states exact:6826Dirt+510Farmland[moisture7]+1349SoulSand+57Water[level10]. Total34968/80236 final cells correct=43.6%; Y0-Y3 complete, Y4-Y9 unbuilt. Water level10 flow-state application not claimed directly Prismapump-source placed. Bulk test models/state runtime only, no live clicks/walking/Hypixel. Log docs/verification/grove-foundation-tool-live.log.
+
 ### Y3 Farmland and Soul Sand built by original Hoe/Ruler phases - 2026-12-26
 
 - Added GroveStagedBuildHarness.executeY3HoeFarmlandReplacement: scans real blueprint Y3 contiguous Farmland runs, calls original FarmingRowToolsModel.tillRow EAST per run, applies Farmland[moisture7] test-double hydration. PASS live gametest:147 runs/510 cells; snapshot mismatches47184->46674. Added executeY3RulerSoulSandReplacement: original BuilderRulerModel.planCollect Organised Collector removes each temp Dirt run (15 runs1349 cells), then original planPlacement Area Planner places Soul Sand with inventory supply; server verified. Snapshot mismatches46674->45325; remaining wrong temporary Dirt57 (should flow Water[level10]) + missing45268 future stages; extra0. Y3 now exact6826Dirt+510Farmland+1349SoulSand=8685/8742;34911 of80236 final cells match (43.5%). PASS36s log docs/verification/grove-foundation-tool-live.log. Bulk original model applications only, not live clicks/walking/Hypixel; full farm not complete.

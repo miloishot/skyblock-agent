@@ -147,4 +147,28 @@ public final class GroveStagedBuildHarness {
     private static Map<Long,BlockStateSpec> expectedLayer(SchematicLoader.Schematic bp,int y){
         Map<Long,BlockStateSpec> out=new HashMap<>();for(var b:bp.blocks())if(b.y()==y)out.put((long)b.x()*100+b.z(),BlockStateSpec.parse(b.blockId()));return out;
     }
+    /**
+     * Complete Y3: remove each remaining single temporary-Dirt cell with original Ruler Organised Builder planCollect,
+     * then apply the exact blueprint water[level=10] flow state through MinecraftBlockStateResolver (the state layer
+     * used by our placement runtime). Flowing level10 is hydration/flow state, not a Prismapump source placement; this
+     * phase does not claim the blocks were pumped directly. Bulk server application, no live click/walk.
+     */
+    public static ReplacementResult executeY3ExactFlowingWaterReplacement(ServerLevel level,SchematicLoader.Schematic bp,int originX,int originY,int originZ){
+        int y=originY+3,runs=0,cells=0;Map<Long,BlockStateSpec> expected=expectedLayer(bp,3);
+        BuilderRulerModel.NamedWorld named=new BuilderRulerModel.NamedWorld(){
+            public String idAt(int x,int yy,int z){BlockPos p=new BlockPos(x,yy,z);var st=level.getBlockState(p);if(st.isAir())return null;return BuiltInRegistries.BLOCK.getKey(st.getBlock()).toString();}
+            public boolean replaceable(int x,int yy,int z){return level.getBlockState(new BlockPos(x,yy,z)).isAir();}
+            public boolean blockAt(int x,int yy,int z,String id){return BuiltInRegistries.BLOCK.getKey(level.getBlockState(new BlockPos(x,yy,z)).getBlock()).toString().equals(id);}
+        };
+        for(int z=0;z<bp.length();z++)for(int x=0;x<bp.width();x++){
+            var spec=expected.get((long)x*100+z);if(spec==null||!spec.id().equals("minecraft:water"))continue;
+            int wx=originX+x,wz=originZ+z;
+            BuilderRulerModel.Collected collected=BuilderRulerModel.planCollect(wx,y,wz,BuilderRulerModel.Facing.EAST,1,named);
+            if(collected.blocks().size()!=1||!collected.blocks().getFirst().blockId().equals("minecraft:dirt"))throw new IllegalStateException("water-pocket temp Dirt collect mismatch at "+wx+","+y+","+wz+" got="+collected);
+            level.setBlock(new BlockPos(wx,y,wz),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),2);
+            var state=MinecraftBlockStateResolver.resolve(spec);level.setBlock(new BlockPos(wx,y,wz),state,2);
+            runs++;cells++;
+        }
+        return new ReplacementResult(runs,cells,"original Ruler Organised Builder removed57 temp Dirt; exact water[level=10] applied via state resolver/state-aware runtime layer (flow state, not direct Prismapump source)");
+    }
 }
