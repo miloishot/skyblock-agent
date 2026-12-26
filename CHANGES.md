@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Y5 crop+fixture layer COMPLETE EXACT - 2026-12-26
+
+- Added GroveStagedBuildHarness.executeY5BasketWheatAndExactStates + Y5CropResult. Uses original FarmingRowToolsModel.sowRow Basket of Seeds on actual Y4 Farmland substrate:78 wheat runs/5493 crops, virtual seeds5493->0. Basket sows age0; harness accelerates growth by applying exact resolved mature wheat[age7] at same cells. Applied remaining Y5 nonwheat states through resolver/state runtime:6 Farmland,1271 ceiling Oak Buttons faceceil/north/poweredfalse,3 Fence Gates,1 Water source;1968 holes remain air. GroveFoundationToolGameTest live PASS40s: matureWheatAge7=5493 otherExactCells1281; snapshot mismatches=missing=30367 only future Y6-Y9, extra0. Total Y0-Y5 final nonair49869/80236=62.2%; six of10 layers complete. Bulk original test model/state runtime only, no live clicks/walking/Hypixel; growth acceleration fixture explicit. Log docs/verification/grove-foundation-tool-live.log.
+
 ### Y4 lower crop floor COMPLETE EXACT - 2026-12-26
 
 - Generalized executeHoeFarmlandReplacement(localY); added executeY4ExactWaterGateAirReplacement using original Ruler planCollect to remove remaining temporary Dirt runs then exact resolved water levels/fence-gate states, leaving final air holes air. GroveFoundationToolGameTest live PASS40s: Y4 Ruler slab8742 Dirt cost8742coins->0; snapshot interim mismatches44674/missing37141/extra615. Hoe78 runs5493 Farmland -> mismatches39181. Final replacement92 runs2040 cells (water1365 incl source1251/level1 57/level2 57; gates60 orientations; air holes615) -> mismatches37141=missing37141 only extra0. Y4 exact8127 nonair+615 holes. Y0-Y4 all final states;43095/80236 nonair=53.7% correct; remaining37141 are Y5-Y9 unbuilt only. Water/gates applied via resolver/state runtime layer; not all directly placed by Prismapump/live tool clicks/walking. Bulk model/state applications only. Log docs/verification/grove-foundation-tool-live.log.

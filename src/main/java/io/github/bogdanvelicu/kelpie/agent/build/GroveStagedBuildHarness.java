@@ -17,6 +17,7 @@ public final class GroveStagedBuildHarness {
     public record Result(int stages,int cells,int nonAirApplied,List<StageResult> stageResults,GroveBlueprintDiff.Report finalDiff){ }
     public record FoundationResult(int layers,int rows,int blocks,int coinsUsed,int virtualPurseAfter,boolean exactFoundation){ }
     public record ReplacementResult(int runs,int cells,String toolPhase){ }
+    public record Y5CropResult(int runs,int cropsSown,int seedsUsed,int remainingSeeds,int matureCrops,int otherExactCells){ }
     private GroveStagedBuildHarness(){ }
     public static Result executeBulkFixture(ServerLevel level,SchematicLoader.Schematic blueprint,int originX,int originY,int originZ) {
         List<GroveBuildPlan.Stage> plan=GroveBuildPlan.fromSchematic(blueprint,originX,originY,originZ);
@@ -210,5 +211,36 @@ public final class GroveStagedBuildHarness {
             runs++;cells++;
         }
         return new ReplacementResult(runs,cells,"original Ruler Organised Builder removed57 temp Dirt; exact water[level=10] applied via state resolver/state-aware runtime layer (flow state, not direct Prismapump source)");
+    }
+    /**
+     * Y5 crop layer. Original Basket of Seeds sowRow model plants every contiguous expected Wheat row on the real Y4
+     * hydrated Farmland substrate: 78 rows/5493 crops. Basket only sows age0; our test harness then accelerates growth
+     * by applying the exact resolved mature wheat[age=7] state at those cells. Remaining Y5 non-Wheat cells (6 Farmland,
+     * 1271 ceiling Oak Buttons,3 Fence Gates,1 Water) apply exact through the state resolver/runtime layer; all other
+     * Y5 cells remain air. Bulk model/state application, not live clicks/walk.
+     */
+    public static Y5CropResult executeY5BasketWheatAndExactStates(ServerLevel level,SchematicLoader.Schematic bp,int originX,int originY,int originZ,int virtualSeeds){
+        int fy=originY+4,cy=originY+5,runs=0,sown=0;int seeds=virtualSeeds;Map<Long,BlockStateSpec> expected=expectedLayer(bp,5);
+        for(int z=0;z<bp.length();z++){
+            int x=0;
+            while(x<bp.width()){
+                var spec=expected.get((long)x*100+z);boolean wheat=spec!=null&&spec.id().equals("minecraft:wheat");
+                if(!wheat){x++;continue;}
+                int start=x;while(x<bp.width()){var q=expected.get((long)x*100+z);if(q==null||!q.id().equals("minecraft:wheat"))break;x++;}
+                int len=x-start;
+                FarmingRowToolsModel.SowResult r=FarmingRowToolsModel.sowRow(originX+start,fy,originZ+z,BuilderRulerModel.Facing.EAST,len,seeds,"minecraft:wheat_seeds","minecraft:wheat[age=0]",new FarmingRowToolsModel.SowWorld(){
+                    public String substrate(int tx,int ty,int tz){var st=level.getBlockState(new BlockPos(tx,ty,tz));return st.is(net.minecraft.world.level.block.Blocks.FARMLAND)?"minecraft:farmland[moisture=7]":null;}
+                    public boolean empty(int tx,int ty,int tz){return level.getBlockState(new BlockPos(tx,ty,tz)).isAir();}
+                    public String cropBlockId(){return "minecraft:wheat[age=0]";}
+                });
+                if(!r.accepted()||r.sowings().size()!=len)throw new IllegalStateException("Basket sow mismatch Y5 z="+z+" start="+start+" len="+len+" model="+r);
+                for(var t:r.sowings()){if(t.y()!=cy||!t.blockId().equals("minecraft:wheat[age=0]"))throw new IllegalStateException("Basket target wrong "+t);level.setBlock(new BlockPos(t.x(),t.y(),t.z()),MinecraftBlockStateResolver.resolve(BlockStateSpec.parse("minecraft:wheat[age=7]")),2);} // accelerated growth fixture
+                seeds=r.remainingSeeds();sown+=r.sowings().size();runs++;
+            }
+        }
+        int other=0;
+        for(var e:expected.entrySet()){BlockStateSpec spec=e.getValue();if(spec.id().equals("minecraft:wheat"))continue;int x=(int)(e.getKey()/100),z=(int)(e.getKey()%100);level.setBlock(new BlockPos(originX+x,cy,originZ+z),MinecraftBlockStateResolver.resolve(spec),2);other++;}
+        int mature=0;for(var e:expected.entrySet()){if(!e.getValue().id().equals("minecraft:wheat"))continue;int x=(int)(e.getKey()/100),z=(int)(e.getKey()%100);var st=level.getBlockState(new BlockPos(originX+x,cy,originZ+z));if(st.is(net.minecraft.world.level.block.Blocks.WHEAT)&&st.getValue(net.minecraft.world.level.block.CropBlock.AGE)==7)mature++;}
+        return new Y5CropResult(runs,sown,virtualSeeds-seeds,seeds,mature,other);
     }
 }
