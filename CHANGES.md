@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Trusted full block-state key parser for real blueprint - 2026-12-26
+
+- Added BlockStateSpec.parse/canonical for schematic palette keys id[prop=value,...] sorted; validates duplicates/unterminated/empty. Test on all80236 entries of real grove-wheat-farm.schem:20 unique nonair canonical states,19300+ property-bearing; validates oak button ceiling/north/powered=false,ladder facing,malformed rejection. Enables live placement mapping for glass/ladders/buttons/fence gates/heads; not yet live built.
+
 ### Grove real blueprint construction-stage summary and exact counts - 2026-12-26
 
 - Added GrovePlotPlan.summarize(SchematicLoader.Schematic) and GrovePlotPlanTest on real extracted grove-wheat-farm.schem. Verified94x10x93,80236 nonair: foundation Dirt26226, interlayer Dirt12968, interlayer Soul Sand2789, hydrated Farmland11857, Wheat10834, Glass roof8742, Water total3950 (3779 source+171 flowing), Ladders1291, Oak Buttons1271, Fence Gates233, Player Heads75, no unknown block category;9 ordered construction stages. This is exact real GroveManDan wheat blueprint planning data, not yet live-built.
