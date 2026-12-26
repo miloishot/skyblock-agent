@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### FlyToStand normal-input flight reaches L high stand; third matching layer extruded; no teleport - 2026-12-26
+
+- Added bounded FlyToStand using only JUMP/Sneak/FORWARD/Sneak with server-granted mayfly read-only; double-tap takeoff, ascend, low-speed throttled horizontal, descend/land/verify; fail-closed key release. Integrated into MinecraftBuildAccess when PathExecutor to prevalidated elevated stand fails and mayfly true; post-landing ray/hit revalidation. FLAT gametest grants vanilla mayfly stand-in (not real soup): blind third story from ground denied; FlyToStand moved (5.56,-60,3.66)->(6.76,-58,5.57) target6,-58,5 via normal inputs; from high stand live crosshair sees UP and test-double wand extrudes third matching L layer y+2, storage32->25, missing corner air, no tp commands. HandSwing already present. Full174 suites/756 tests green,26.4 compile. Still test-double/vanilla-flight stand-in; Access flight fallback not separately live-exercised; schematic flow pending.
+
 ### FLAT Builder Wand L-surface gametest without teleport + visibility guard + flight research - 2026-12-26
 
 - Corrected invalid draft test that used /tp to third story. New FLAT gametest uses natural flat spawn, no tp; real MinecraftBuildAccess builds 7-block connected L surface, test-double wand click only when actual crosshair/reach match extrudes matching L layer (missing corner stays air), inventory14->7->0; blind third-story attempt from ground denied (crosshair hits north side not UP), no y+2 blocks/storage change. HandSwing vanilla arm swing cross-version shim added for direct gameMode use. Added BuilderWandModel (>241 whole-use refusal, connected faces, storage cap3456), UndoSession (latest-only expiry caller TTL), SchematicLoader Sponge gzip NBT subset, unit tests; 174 suites/756 tests green, 26.4 compile green. Flight research: existing FlightPilot/TravelPlanner are AOTE/AOTV hops not continuous soup/cookie flight; local Swofty lacks soup effects; FlyToStand next. Test-double only, not real incomplete Swofty wand.

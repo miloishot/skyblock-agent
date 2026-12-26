@@ -3,6 +3,7 @@ package io.github.bogdanvelicu.kelpie.agent.build;
 import io.github.bogdanvelicu.kelpie.agent.movement.BridgeGeometry;
 import io.github.bogdanvelicu.kelpie.agent.movement.BridgeInventoryPolicy;
 import io.github.bogdanvelicu.kelpie.agent.movement.BridgePlacementSolver;
+import io.github.bogdanvelicu.kelpie.agent.movement.FlyToStand;
 import io.github.bogdanvelicu.kelpie.util.input.InputManager;
 import io.github.bogdanvelicu.kelpie.util.path.Goal;
 import io.github.bogdanvelicu.kelpie.util.path.PathExecutor;
@@ -35,6 +36,8 @@ import java.util.List;
 public final class MinecraftBuildAccess implements BuildTickExecutor.Access {
     private final Object owner;
     private PathExecutor path;
+    private FlyToStand flyToStand;
+    private List<BlockPos> plannedStands = List.of();
     private BuildPlanner.Target plannedTarget;
     private BridgePlacementSolver.Candidate candidate;
     private boolean atPosition, pendingPlacement;
@@ -51,12 +54,36 @@ public final class MinecraftBuildAccess implements BuildTickExecutor.Access {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || target == null) return false;
         if (atPosition && target.equals(plannedTarget) && candidate != null) return true;
+        if (flyToStand != null) {
+            FlyToStand.Progress fp = flyToStand.tick();
+            if (fp.status() == FlyToStand.Status.RUNNING) return false;
+            flyToStand = null;
+            if (fp.status() == FlyToStand.Status.FAILED)
+                throw new IllegalStateException("fly_to_stand_failed:" + fp.reason());
+            candidate = solveFlexible(mc, target, eyeX(mc.player), eyeY(mc.player), eyeZ(mc.player));
+            if (candidate == null) throw new IllegalStateException("no_clear_face_after_flight_to_stand");
+            atPosition = true;
+            io.github.bogdanvelicu.kelpie.Kelpie.LOGGER.info("[SkyAgent build] landed by flight at {} for target=({},{},{}) face={}",
+                    mc.player.blockPosition().toShortString(), target.x(), target.y(), target.z(), candidate.face());
+            return true;
+        }
         if (path != null) {
             if (!path.isDone()) return false;
             String failure = path.failure();
             boolean arrived = path.hasArrived();
             path = null;
-            if (!arrived) throw new IllegalStateException("stand_path_failed: " + failure);
+            if (!arrived) {
+                if (FlyToStand.mayFly(mc.player)) {
+                    BlockPos flyStand = chooseFlightStand(mc, plannedStands);
+                    if (flyStand == null) throw new IllegalStateException("stand_path_failed_and_no_valid_flight_stand:" + failure);
+                    path = null;
+                    flyToStand = new FlyToStand(owner, flyStand);
+                    io.github.bogdanvelicu.kelpie.Kelpie.LOGGER.info("[SkyAgent build] walking stand path failed ({}); granted flight fallback to stand {} for target=({},{},{})",
+                            failure, flyStand.toShortString(), target.x(), target.y(), target.z());
+                    return false;
+                }
+                throw new IllegalStateException("stand_path_failed: " + failure);
+            }
             candidate = solveFlexible(mc, target, eyeX(mc.player), eyeY(mc.player), eyeZ(mc.player));
             if (candidate == null) {
                 io.github.bogdanvelicu.kelpie.Kelpie.LOGGER.info("[SkyAgent build] arrival solver failed reason=no_exposed_support_face_in_reach_or_line_of_sight actualEye=({},{},{}) target=({},{},{})",
@@ -88,6 +115,7 @@ public final class MinecraftBuildAccess implements BuildTickExecutor.Access {
                         eyeX(mc.player), eyeY(mc.player), eyeZ(mc.player), mc.level.getBlockState(mc.player.blockPosition().below()).isSolid());
                 throw new IllegalStateException("no_viable_standing_position_for_target");
             }
+            plannedStands = spots;
             // Tight horizontal arrival: placement rays were pre-validated from the stand centre; a loose 0.25 tolerance
             // can stop far enough sideways that the actual clip hits a different block/face or misses.
             path = PathExecutor.walkTo(owner, Goal.oneOf(spots)).sprint(false).arriveTolerance(0.1);
@@ -96,6 +124,12 @@ public final class MinecraftBuildAccess implements BuildTickExecutor.Access {
             return false;
         }
         return atPosition && candidate != null;
+    }
+    /** Prefer a higher stand that ground walking could not reach; otherwise use any pre-validated stand. */
+    private static BlockPos chooseFlightStand(Minecraft mc, List<BlockPos> spots) {
+        BlockPos here = mc.player.blockPosition();
+        for (BlockPos b : spots) if (b.getY() > here.getY()) return b;
+        return spots.isEmpty() ? null : spots.get(0);
     }
 
     @Override public boolean prepareBlock(int ordinal, BuildPlanner.Target target) {
@@ -184,10 +218,12 @@ public final class MinecraftBuildAccess implements BuildTickExecutor.Access {
     }
 
     @Override public void releaseAll(String reason) {
+        if (flyToStand != null) { flyToStand.cancel(reason); flyToStand = null; }
         if (path != null) { try { path.cancel(); } catch (RuntimeException ignored) { } path = null; }
         InputManager.releaseAll(owner);
         RotationManager.cancelAll(owner);
         pendingPlacement = false; atPosition = false; candidate = null; plannedTarget = null;
+        plannedStands = List.of();
     }
 
     private static double eyeX(LocalPlayer p) { return p.getX(); }

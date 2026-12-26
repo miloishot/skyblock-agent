@@ -6,6 +6,7 @@ import io.github.bogdanvelicu.kelpie.agent.build.BuilderWandModel;
 import io.github.bogdanvelicu.kelpie.agent.build.BuildingToolPolicy;
 import io.github.bogdanvelicu.kelpie.agent.build.MinecraftBuildAccess;
 import io.github.bogdanvelicu.kelpie.agent.core.RunState;
+import io.github.bogdanvelicu.kelpie.agent.movement.FlyToStand;
 import io.github.bogdanvelicu.kelpie.util.input.InputManager;
 import io.github.bogdanvelicu.kelpie.util.rotation.RotationManager;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
@@ -188,7 +189,7 @@ public class BuilderWandGameTest implements FabricClientGameTest {
             check(context.computeOnClient(mc -> module.controller().state() == RunState.IDLE), "seed build stopped: " + context.computeOnClient(mc -> module.controller().lastStop()));
             // Client block prediction can report placement one tick before the integrated server applies it; assertions
             // below are server-authoritative and deliberately wait for packet application.
-            context.waitTicks(10);
+            context.waitTicks(40);
             for (int[] d : L_SURFACE) check(serverBlock(world, new BlockPos(sx + d[0], sy, z0 + d[1]), "minecraft:dirt"), "L seed block missing at " + d[0] + "," + d[1]);
             check(serverBlock(world, new BlockPos(sx + 1, sy, z0 + 1), "minecraft:air"), "non-L corner of seed should stay air (must be a shape, not rectangle)");
             int afterSeedDirt = world.getServer().computeOnServer(srv -> countDirt(srv.getPlayerList().getPlayers().get(0)));
@@ -221,9 +222,9 @@ public class BuilderWandGameTest implements FabricClientGameTest {
             check(storageDirt.get() == 32, "wand storage should still be 32 after inventory-funded click, got " + storageDirt.get());
             log("wand click1 extruded matching L layer y+1 (7 blocks) from inventory; missing L corner remains air; inventory=0 storage=32");
 
-            // Third story without legitimately gaining height must be REFUSED: from the ground the eye is below the
-            // y+1 layer top, so the crosshair hits its north side rather than the UP face. Try to interact with the UP
-            // face while the live hit result disagrees; the test double must not mutate the world.
+            // Third story without flight/elevation must be REFUSED: from the ground the eye is below the y+1 layer
+            // top, so the crosshair hits its north side rather than the UP face. Try to interact with the UP face while
+            // the live hit result disagrees; the test double must not mutate the world.
             int fillsAfterFirstLayer = lastFills.size();
             context.runOnClient(mc -> RotationManager.lookAt(module, new Vec3(sx + 0.5, sy + 2.0 + 0.04, z0 + 0.5), RotationManager.PRIORITY_AIM, 25f));
             context.waitTicks(30);
@@ -239,14 +240,57 @@ public class BuilderWandGameTest implements FabricClientGameTest {
             check(lastFills.size() == fillsAfterFirstLayer && lastInventoryUsed == 7, "blind third-story attempt changed test-double result");
             check(storageDirt.get() == 32, "wand storage should stay 32 after refused blind attempt, got " + storageDirt.get());
             log("third story DENIED: crosshair saw " + deniedView + ", not the requested UP face; no blocks/blocks-in-storage consumed; no teleport used");
+
+            // Grant vanilla mayfly only as a labeled FLAT test stand-in for SkyBlock soup/cookie flight. The controller
+            // itself never edits abilities or positions; it must take off/land with normal movement inputs.
+            world.getServer().runOnServer(srv -> {
+                ServerPlayer p = srv.getPlayerList().getPlayers().get(0);
+                p.getAbilities().mayfly = true;
+                p.onUpdateAbilities();
+            });
+            world.getConnection().waitForClientboundPackets();
+            context.waitTicks(8);
+            check(context.computeOnClient(mc -> mc.player.getAbilities().mayfly), "server-granted mayfly did not sync to client");
+            Vec3 beforeFlight = context.computeOnClient(mc -> mc.player.position());
+            BlockPos flightStand = new BlockPos(sx + 1, sy + 2, z0); // top of the adjacent extruded arm block
+            FlyToStand fly = context.computeOnClient(mc -> new FlyToStand(module, flightStand));
+            FlyToStand.Progress[] fp = new FlyToStand.Progress[1];
+            for (int i = 0; i < 180; i++) {
+                context.runOnClient(mc -> fp[0] = fly.tick());
+                context.waitTicks(1);
+                if (fp[0] != null && fp[0].status() != FlyToStand.Status.RUNNING) break;
+            }
+            log("mayfly flight-to-stand result status=" + (fp[0] == null ? "null" : fp[0].status()) + " phase=" + (fp[0] == null ? "?" : fp[0].phase())
+                    + " reason=" + (fp[0] == null ? "?" : fp[0].reason()) + " from=" + beforeFlight + " to=" + (fp[0] == null ? "?" : fp[0].feetY()));
+            check(fp[0] != null && fp[0].status() == FlyToStand.Status.DONE, "FlyToStand did not land on the extruded layer: " + fp[0]);
+            context.waitTicks(8);
+            Vec3 afterFlight = context.computeOnClient(mc -> mc.player.position());
+            check(afterFlight.y > beforeFlight.y + 1.5, "mayfly flight did not legitimately gain height: before=" + beforeFlight + " after=" + afterFlight);
+            check(Math.abs(afterFlight.x - (flightStand.getX() + 0.5)) < 0.5 && Math.abs(afterFlight.z - (flightStand.getZ() + 0.5)) < 0.5,
+                    "flight landed off target stand: " + afterFlight);
+            log("flew via normal inputs to stand " + flightStand.toShortString() + " at " + afterFlight + "; no teleport");
+
+            // From the legitimately reached high stand, the crosshair can actually see the y+1 layer's UP face.
+            context.runOnClient(mc -> RotationManager.lookAt(module, new Vec3(sx + 0.5, sy + 2.0 + 0.04, z0 + 0.5), RotationManager.PRIORITY_AIM, 25f));
+            waitLiveFace(context, new BlockPos(sx, sy + 1, z0), Direction.UP, 100);
+            context.runOnClient(mc -> { mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
+                    new BlockHitResult(new Vec3(sx + 0.5, sy + 2.0, z0 + 0.5), Direction.UP, new BlockPos(sx, sy + 1, z0), false));
+                    io.github.bogdanvelicu.kelpie.util.game.HandSwing.afterUse(mc.player, net.minecraft.world.InteractionResult.SUCCESS);
+                    });
+            context.waitTicks(12);
+            for (int[] d : L_SURFACE) check(serverBlock(world, new BlockPos(sx + d[0], sy + 2, z0 + d[1]), "minecraft:dirt"), "third extruded L layer missing at " + d[0] + "," + d[1]);
+            check(serverBlock(world, new BlockPos(sx + 1, sy + 2, z0 + 1), "minecraft:air"), "third extruded layer filled the L's missing corner");
+            check(lastFills.size() == 7 && lastInventoryUsed == 0 && lastStorageUsed == 7, "wand click2 expected 7 storage fills: " + lastReason + " fills=" + lastFills.size());
+            check(storageDirt.get() == 25, "wand storage should be 25 after third-story extrusion, got " + storageDirt.get());
+            log("third story extruded matching L layer y+2 (7 blocks) from wand storage only after legitimate mayfly flight made top face visible; storage=25");
             check(context.computeOnClient(mc -> module.controller().state() == RunState.IDLE), "module not IDLE after wand flow");
             context.waitTicks(10);
-            // Look at the side from the current legitimate stand; no teleport or server-command reposition.
+            // Look at the side from the current legitimate high stand; no teleport or server-command reposition.
             context.runOnClient(mc -> RotationManager.lookAt(module, new Vec3(sx + 2.0, sy + 1.5, z0 + 2.0), RotationManager.PRIORITY_AIM, 25f));
             context.waitTicks(20);
             context.takeScreenshot("builderwand_flat_l_surface");
             check(context.computeOnClient(mc -> net.minecraft.world.InteractionHand.MAIN_HAND != null), "sanity");
-            log("PASS BuilderWandGameTest FLAT test-double: L-surface seed + one matching layer extrusion; blind third story correctly denied; ZERO /tp commands");
+            log("PASS BuilderWandGameTest FLAT test-double: L-surface seed + one matching layer extrusion; blind third story denied; mayfly normal-input flight to high stand; third matching layer extruded only after top face visible; ZERO /tp commands");
         }
     }
     private static void check(boolean ok, String message) { if (!ok) throw new AssertionError(message); }
