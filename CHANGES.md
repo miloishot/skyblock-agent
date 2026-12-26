@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Full-footprint Grove final-state comparator tested - 2026-12-26
+
+- Added GroveBlueprintDiff.compare(real schematic,width,height,length,actual map local coords to canonical full states; absent=air). Report exact,total footprint87420,expected nonair80236,mismatch/missing/extra counts and first32 mismatches. Test real blueprint against its own exported world map exact; mutation glass roof->dirt, remove foundation dirt, add gold in originally air cell yields3 mismatches,1missing,1extra and specific roof mismatch. Pure comparison helper only; not yet wired to live ServerLevel final snapshot.
+
 ### Executable Grove blueprint build plan PASS - 2026-12-26
 
 - Added GroveBuildPlan.fromSchematic producing10 ordered stages (one per blueprintY) of state-aware cells sorted z then x; total80236. GroveBuildPlanTest PASS against real grove-wheat-farm.schem: stage sizes8742,8742,8742,8742,8127,6774,8207,8089,5329,8742; every cell y matches; roof all glass; interlayer y6 contains north ladder; crop/button layer y5 contains ceiling oak button exact states; ordering. This is staged harness work-list; full live build still pending.
