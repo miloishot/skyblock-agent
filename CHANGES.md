@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Structural farm blueprint + six-pass wand simulation tests - 2026-12-26
+
+- Added StructuralFarmBlueprint.compactDryPrototype: 5x3x3 compact dry crop-bed module, 3 disconnected Dirt lanes (27 Dirt over3 layers) +2 Stone channels (6 Stone), no water/crops/trapdoors yet. Six UP wand passes (3 lanes x2 higher layers) expected3 fills each; unit simulation with storage32 consumes18 to14 and final world equals blueprint 33 blocks (Dirt+Stone only), channels untouched. Trusted GZIP Sponge-v2 .schem fixture loads to exactly33 blocks via SchematicLoader. Tests2; full175 suites/758 tests green,26.4 compile. Live gametest execution of this farm prototype still pending; not operational farm or real wand validation.
+
 ### Velocity-predicted flight controller + cyan flight target debug box - 2026-12-26
 
 - Replaced low-speed forward/back pulse throttle with velocity-aware stopping math: observed along-heading velocity, online drag EMA, closed-form coast v*d/(1-d), projected stop error; hold FORWARD when short/HOLD BACK if overshoot/deadband release; descend distance<=0.24 and speed<0.03. Frozen absolute heading retained; gametest camera yawRange0 pitchRange0.515 over21 samples; flight DONE. BuildDebugRenderer publishes cyan box/ray/label FLY TO at FlyToStand target, clears DONE/cancel; gametest asserts target and captures screenshot asset. Full174 suites/756 tests,26.4 compile,gametest PASS. Full operational farm still pending active goal; official tutorial needs soul sand layers/trapdoors/water/tilling/crops; wand cannot place crops/water.
