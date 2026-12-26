@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Whole-Garden schematic categorizer first pass + tests - 2026-12-26
+
+- Added GardenSchematicAnalyzer.analyze(schematic, terrainFloorY): ignores ground <=floorY, finds farm-signature voxels (Soul Sand/farmland/crops/water/trapdoors/stairs/permanent blocks), groups horizontally 8-connected signature columns into separate farms, expands each region to non-terrain blocks in its XZ bounds and reports bounds, palette counts, per-Y layer counts and construction hints for water/soil/till stages. Pure analysis, no block placement. Synthetic test splits two separated farms, ignores terrain33 blocks, verifies farm A5 voxels/2 layers/water hint, farmB4/carrot palette, no-signature fail-closed. Not yet validated on real whole-Garden .litematic scan. Full tests green.
+
 ### LIVE operational single-plot wheat farm PASS (labeled tool doubles) - 2026-12-26
 
 - OperationalFarmGameTest suite wheatfarm loads real one_plot_wheat_farm.schem:7x7x2,20 farmland[moisture=7],15 water[level=0],20 wheat[age=0],6 Stone water-retaining end caps;98 footprint cells. Access builds4 coarse-dirt seeds+6 caps; walking PathExecutor first (FlyToStand only fallback).16 NORTH wand-double fills complete4 coarse-dirt lanes, server verified after each lane. Why coarse dirt: plain Dirt above FLAT grass floor converted by random grass spread mid-run. Hoe test-double tills all20 farmland moisture7; Prismapump double fills15 contained water sources; Basket double sows20 wheat age0. All interactions live crosshair/reach checked; server verified whole98-cell footprint operational states; storage32->16; no teleport. PASS1m25s log skyagent-operational-wheat-gametest.log, screenshot assets/skyagent-one-plot-wheat-farm-operational.png. Full176 suites/760 tests green,26.4 compile. Custom compact single plot, tool doubles only, not official Farming Council design or real Hypixel/Swofty items.
