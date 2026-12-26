@@ -44,4 +44,14 @@ class BuilderRulerModelTest {
         var air = BuilderRulerModel.planCollect(0,1,0,BuilderRulerModel.Facing.EAST,10,w); assertEquals("clicked_block_air",air.reason()); assertTrue(air.blocks().isEmpty());
         var gap = BuilderRulerModel.planCollect(0,0,0,BuilderRulerModel.Facing.EAST,6,w); assertEquals(4,gap.blocks().size());
     }
+    @Test void infiniDirtWandInsideRulerFundsOnlyRemainderAtOneCoinPerDirt() {
+        W w=new W();
+        var funded=BuilderRulerModel.planPlacementWithInfiniDirt("minecraft:dirt",0,0,0,BuilderRulerModel.ClickFace.TOP,BuilderRulerModel.Facing.EAST,3,0,0,true,5,w);
+        assertTrue(funded.placement().accepted()); assertEquals(3,funded.placement().fills().size()); assertEquals(3,funded.coinsUsed()); assertEquals(2,funded.purseAfter()); assertTrue(funded.infiniDirtSupplied());
+        assertEquals("infini_dirt_funded_line",funded.placement().reason()); assertEquals(0,funded.placement().inventoryUsed()); assertEquals(0,funded.placement().storageUsed());
+        var mixed=BuilderRulerModel.planPlacementWithInfiniDirt("minecraft:dirt",0,0,0,BuilderRulerModel.ClickFace.TOP,BuilderRulerModel.Facing.EAST,5,2,1,true,5,w);
+        assertEquals(5,mixed.placement().fills().size()); assertEquals(2,mixed.placement().inventoryUsed()); assertEquals(1,mixed.placement().storageUsed()); assertEquals(2,mixed.coinsUsed()); assertEquals(3,mixed.purseAfter());
+        var noWand=BuilderRulerModel.planPlacementWithInfiniDirt("minecraft:dirt",0,0,0,BuilderRulerModel.ClickFace.TOP,BuilderRulerModel.Facing.EAST,3,0,0,false,5,w); assertFalse(noWand.placement().accepted());
+        var sand=BuilderRulerModel.planPlacementWithInfiniDirt("minecraft:soul_sand",0,0,0,BuilderRulerModel.ClickFace.TOP,BuilderRulerModel.Facing.EAST,3,0,0,true,5,w); assertFalse(sand.placement().accepted());
+    }
 }

@@ -32,6 +32,9 @@ public class BuilderRulerGameTest implements FabricClientGameTest {
     private static volatile BuilderRulerModel.Collected lastCollect=null;
     private static volatile String lastReason="none";
     private static final AtomicInteger stored=new AtomicInteger(0);
+    private static final AtomicBoolean infiniInRuler=new AtomicBoolean(false);
+    private static final AtomicInteger purse=new AtomicInteger(0);
+    private static volatile int lastCoinsUsed=0;
     @Override public void runTest(ClientGameTestContext c){
         if(Suites.skip("rulertest")) return;
         if(REGISTERED.compareAndSet(false,true)) UseBlockCallback.EVENT.register((player,level,hand,hit)->{
@@ -50,7 +53,7 @@ public class BuilderRulerGameTest implements FabricClientGameTest {
                 ServerPlayer p=s.getPlayerList().getPlayers().get(0); p.getInventory().clearContent(); p.getInventory().setItem(0,new ItemStack(Items.DIRT,5)); p.getInventory().setItem(8,ruler());
                 s.overworld().setBlockAndUpdate(new BlockPos(sx,feet,sz),Blocks.STONE.defaultBlockState()); p.getInventory().setChanged();
             });
-            world.getConnection().waitForClientboundPackets(); c.waitTicks(25); stored.set(0); lastFills=List.of(); lastCollect=null; lastReason="none";
+            world.getConnection().waitForClientboundPackets(); c.waitTicks(25); stored.set(0); infiniInRuler.set(false); purse.set(0); lastFills=List.of(); lastCollect=null; lastReason="none"; lastCoinsUsed=0;
             SkyAgentModule module=c.computeOnClient(mc->io.github.bogdanvelicu.kelpie.module.ModuleManager.get(SkyAgentModule.class)); check(module!=null,"module missing"); c.computeOnClient(mc->{module.setEnabled(true);return true;});
             log("fixed FLAT support at "+sx+","+feet+","+sz+"; Dirt5 inventory, empty ruler storage");
             BlockPos support=new BlockPos(sx,feet,sz); aim(c,module,support,Direction.UP,new Vec3(sx+.5,feet+1.04,sz+.5));
@@ -76,6 +79,17 @@ public class BuilderRulerGameTest implements FabricClientGameTest {
             check(lastFills.size()==5&&stored.get()==0,"ruler storage-funded placement expected5 storage0 got fills="+lastFills.size()+" storage="+stored.get()+" reason="+lastReason);
             for(int dx=1;dx<=5;dx++) check(block(world,new BlockPos(sx+dx,feet,sz),"minecraft:dirt"),"storage-funded line missing east+"+dx);
             log("Area Planner live storage-funded: inventory0 storage5->0 placed "+lastFills.size()+" Dirt; PASS test-implemented Builder Ruler only");
+            // Put the InfiniDirt Wand test item inside ruler storage, clear the previous Dirt line as fixture reset,
+            // then place another row with zero Dirt inventory/storage and a small virtual purse.
+            world.getServer().runOnServer(s->{for(int dx=1;dx<=5;dx++) s.overworld().setBlockAndUpdate(new BlockPos(sx+dx,feet,sz),Blocks.AIR.defaultBlockState()); s.overworld().setBlockAndUpdate(new BlockPos(sx,feet,sz+1),Blocks.STONE.defaultBlockState()); s.overworld().setBlockAndUpdate(new BlockPos(sx+4,feet,sz+1),Blocks.STONE.defaultBlockState());});
+            world.getConnection().waitForClientboundPackets(); c.waitTicks(15); stored.set(0); infiniInRuler.set(true); purse.set(3); lastFills=List.of(); lastCoinsUsed=0;
+            BlockPos support2=new BlockPos(sx,feet,sz+1); aim(c,module,support2,Direction.UP,new Vec3(sx+.5,feet+1.04,sz+1.5));
+            c.runOnClient(mc->{mc.gameMode.useItemOn(mc.player,InteractionHand.MAIN_HAND,new BlockHitResult(new Vec3(sx+.5,feet+1,sz+1.5),Direction.UP,support2,false)); io.github.bogdanvelicu.kelpie.util.game.HandSwing.afterUse(mc.player,InteractionResult.SUCCESS);});
+            c.waitTicks(20);
+            check(lastFills.size()==3&&lastCoinsUsed==3&&purse.get()==0&&stored.get()==0,"InfiniDirt-in-ruler placement expected3 Dirt costing3 coins, got fills="+lastFills.size()+" coins="+lastCoinsUsed+" purse="+purse.get()+" storage="+stored.get()+" reason="+lastReason);
+            for(int dx=1;dx<=3;dx++) check(block(world,new BlockPos(sx+dx,feet,sz+1),"minecraft:dirt"),"InfiniDirt-funded line missing east+"+dx);
+            check(infiniInRuler.get(),"InfiniDirt Wand must remain stored, not consumed as Dirt");
+            log("Area Planner with InfiniDirt Wand INSIDE ruler storage: inventory Dirt0 storage Dirt0 -> placed "+lastFills.size()+" Dirt, virtual purse3->0 at one coin per block, InfiniDirt item still stored; PASS test implementation only");
             c.takeScreenshot("builder_ruler_line_live");
         }
     }
@@ -100,9 +114,9 @@ public class BuilderRulerGameTest implements FabricClientGameTest {
             stored.addAndGet(col.blocks().size()); lastCollect=col; lastReason=col.reason(); log("ruler server collect origin="+origin.toShortString()+" facing="+facing+" count="+col.blocks().size()+" reason="+col.reason()); return;
         }
         BuilderRulerModel.ClickFace face=dir==Direction.UP?BuilderRulerModel.ClickFace.TOP:dir==Direction.DOWN?BuilderRulerModel.ClickFace.BOTTOM:dir==Direction.NORTH?BuilderRulerModel.ClickFace.NORTH:dir==Direction.SOUTH?BuilderRulerModel.ClickFace.SOUTH:dir==Direction.EAST?BuilderRulerModel.ClickFace.EAST:BuilderRulerModel.ClickFace.WEST;
-        var plan=BuilderRulerModel.planPlacement("minecraft:dirt",origin.getX(),origin.getY(),origin.getZ(),face,facing,5,count(p,Items.DIRT),stored.get(),w);
-        if(plan.placed()){for(var t:plan.fills()) level.setBlockAndUpdate(new BlockPos(t.x(),t.y(),t.z()),Blocks.DIRT.defaultBlockState()); consume(p,Items.DIRT,plan.inventoryUsed()); stored.addAndGet(-plan.storageUsed());}
-        lastFills=plan.fills(); lastReason=plan.reason(); log("ruler server place origin="+origin.toShortString()+" face="+face+" facing="+facing+" fills="+plan.fills().size()+" invUsed="+plan.inventoryUsed()+" storageUsed="+plan.storageUsed()+" reason="+plan.reason());
+        var funded=BuilderRulerModel.planPlacementWithInfiniDirt("minecraft:dirt",origin.getX(),origin.getY(),origin.getZ(),face,facing,5,count(p,Items.DIRT),stored.get(),infiniInRuler.get(),purse.get(),w); var plan=funded.placement();
+        if(plan.placed()){for(var t:plan.fills()) level.setBlockAndUpdate(new BlockPos(t.x(),t.y(),t.z()),Blocks.DIRT.defaultBlockState()); consume(p,Items.DIRT,plan.inventoryUsed()); stored.addAndGet(-plan.storageUsed()); purse.set(funded.purseAfter());}
+        lastFills=plan.fills(); lastReason=plan.reason(); lastCoinsUsed=funded.coinsUsed(); log("ruler server place origin="+origin.toShortString()+" face="+face+" facing="+facing+" fills="+plan.fills().size()+" invUsed="+plan.inventoryUsed()+" storageUsed="+plan.storageUsed()+" coinsUsed="+funded.coinsUsed()+" infiniStored="+infiniInRuler.get()+" reason="+plan.reason());
     }
     private static BuilderRulerModel.Facing facing(float yaw){int q=Math.floorMod(Math.round(yaw/90f),4);return q==0?BuilderRulerModel.Facing.SOUTH:q==1?BuilderRulerModel.Facing.WEST:q==2?BuilderRulerModel.Facing.NORTH:BuilderRulerModel.Facing.EAST;}
     private static ItemStack ruler(){ItemStack s=new ItemStack(Items.STICK);s.set(DataComponents.CUSTOM_NAME,Component.literal("Builder's Ruler"));s.set(DataComponents.LORE,new ItemLore(List.of(Component.literal("SkyAgent original server-side test implementation - not real Hypixel item"))));CompoundTag t=new CompoundTag();t.putBoolean("kelpie_test_ruler",true);s.set(DataComponents.CUSTOM_DATA,CustomData.of(t));return s;}

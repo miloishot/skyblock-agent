@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### InfiniDirt Wand INSIDE Builder Ruler funding live PASS - 2026-12-26
+
+- User correction: InfiniDirt Wand normally stored inside Builder Wand/Ruler, not only direct right-click. Added BuilderRulerModel.planPlacementWithInfiniDirt: ordinary Dirt inventory/storage first, remainder funded by InfiniDirt item stored in ruler at1 coin/block, InfiniDirt item not consumed, only Dirt eligible, purse limit. Unit test funded3 with0/0 inventory/storage purse5->2, mixed2 inv+1 storage+2 coins, no wand infini fails, soul sand rejected. Live BuilderRulerGameTest second support: ruler storage holds InfiniDirt test item (Dirt storage0), virtual purse3, TOP click facingEAST fills3 Dirt coins3->0, InfiniDirt remains stored. PASS41s log skyagent-ruler-infinidirt-live.log. Direct InfiniDirt right-click live test remains valid separate ability; integration now covered.
+
 ### LIVE InfiniDirt Wand test implementation PASS - 2026-12-26
 
 - New InfiniDirtWandGameTest suite infinidirt: labeled stick InfiniDirt Wand, FLAT Stone support, no Dirt inventory, virtual purse5. Live TOP click placed one real minecraft:dirt at support above target; virtual purse5->4; item remained inventory; live crosshair/reach and normal swing. PASS36s log skyagent-infinidirt-live.log screenshot asset skyagent-infinidirt-wand-live.png. Original test implementation only not real Hypixel.
