@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Nether Wart Pouch/Basket pure model research/tests - 2026-12-26
+
+- Wiki facts: RARE storage tool, left-click storage54 stacks=3456 items, right-click Alchemist Bliss plants row of Nether Wart on soul sand, max250 per use, consumed; obstacle later does not refund non-sown crops. Added NetherWartPouchModel with explicit row assumptions, soil/obstacle/storage checks, cap250, store capacity. Tests cover300->250 cap remaining50, storage-limited4, capacity3456/store; obstacle stops after2 consuming only2, non-soul reject, row ends non-soul. Prismapump pure model committed. Runtime/live proper farm still pending; no real scan yet.
+
 ### Prismapump pure model research/tests - 2026-12-26
 
 - Wiki facts: on solid block pumps water facing until obstruction/159 cells, needs support under source, direct activation since0.18 item remains inventory; opposite direction normal bucket flow not modelled. Added PrismapumpModel explicit adjacent-first-cell assumption; stops obstacle/unsupported gap; cap159. Tests cover supported line/gap/obstacle/unsupported first/cap159/non-solid reject. Pure model only.
