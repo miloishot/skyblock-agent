@@ -14,6 +14,7 @@
       "io.github.bogdanvelicu.kelpie.gametest.StructuralFarmGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.OperationalFarmGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.BuilderRulerGameTest",
+      "io.github.bogdanvelicu.kelpie.gametest.PrismapumpGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.MinesGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.ClickGuiGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.SolversGameTest",

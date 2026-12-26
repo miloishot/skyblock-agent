@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### LIVE Prismapump test implementation PASS - 2026-12-26
+
+- New PrismapumpGameTest suite pumptest: labeled stick Prismapump, fixed FLAT solid support Stone at x3 feet -60, obstacle Stone at east+4. Live TOP click facing EAST, hand swing/reach check; server PrismapumpModel places3 real WATER source blocks east+1..+3 then stops before obstacle; Stone at east+4 untouched; item remains inventory. PASS36s log skyagent-pump-live.log screenshot asset skyagent-prismapump-water-line-live.png. Test double only not real Hypixel.
+
 ### LIVE Builder Ruler test implementation PASS - 2026-12-26
 
 - New BuilderRulerGameTest suite rulertest exercises original server-side test item named Builder Ruler (labeled test double, not Hypixel): fixed FLAT Stone support, five Dirt inventory. Area Planner TOP-face live click facingEAST placed line x+1..+5, inventory5->0. Organised Builder sneak-right-click on first Dirt collected contiguous5 into ruler storage5 and line air. Area Planner again with inventory0 storage5 placed line5 storage5->0. Live crosshair/reach checks on every use; no teleport; PASS40s log skyagent-ruler-live.log screenshot asset skyagent-builder-ruler-line-live.png. Pure BuilderRulerModel semantics tested; live runtime still integrated inside gametest callback, not production module. Full suite184/776 green,26.4 compile.
