@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Y3 Farmland and Soul Sand built by original Hoe/Ruler phases - 2026-12-26
+
+- Added GroveStagedBuildHarness.executeY3HoeFarmlandReplacement: scans real blueprint Y3 contiguous Farmland runs, calls original FarmingRowToolsModel.tillRow EAST per run, applies Farmland[moisture7] test-double hydration. PASS live gametest:147 runs/510 cells; snapshot mismatches47184->46674. Added executeY3RulerSoulSandReplacement: original BuilderRulerModel.planCollect Organised Collector removes each temp Dirt run (15 runs1349 cells), then original planPlacement Area Planner places Soul Sand with inventory supply; server verified. Snapshot mismatches46674->45325; remaining wrong temporary Dirt57 (should flow Water[level10]) + missing45268 future stages; extra0. Y3 now exact6826Dirt+510Farmland+1349SoulSand=8685/8742;34911 of80236 final cells match (43.5%). PASS36s log docs/verification/grove-foundation-tool-live.log. Bulk original model applications only, not live clicks/walking/Hypixel; full farm not complete.
+
 ### Y3 Dirt underlay via original BuilderRuler+InfiniDirt model - intermediate - 2026-12-26
 
 - Added GroveStagedBuildHarness.executeRulerFullDirtSlab and extended GroveFoundationToolGameTest: after verified Y0-2, original Ruler model fills93 rows x94 temporary Dirt at Y3 with stored InfiniDirt funding8742 coins8742->0. PASS: Y0-2 rows279+26226 blocks, plus Y3 rows93+8742 blocks = total34968 Dirt placed; server snapshot missing45268,mismatches47184,extra0. Of Y3,6826 are final correct Dirt and1916 are intentionally TEMPORARY Dirt needing replacement:SoulSand1349+Farmland510+Waterlevel10 57. Not verified final; remaining stages unbuilt. Tool-model bulk application, not live clicks/walking/Hypixel.

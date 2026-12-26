@@ -16,6 +16,7 @@ public final class GroveStagedBuildHarness {
     public record StageResult(int stage,int blueprintY,int cells,int nonAirApplied,String verification){ }
     public record Result(int stages,int cells,int nonAirApplied,List<StageResult> stageResults,GroveBlueprintDiff.Report finalDiff){ }
     public record FoundationResult(int layers,int rows,int blocks,int coinsUsed,int virtualPurseAfter,boolean exactFoundation){ }
+    public record ReplacementResult(int runs,int cells,String toolPhase){ }
     private GroveStagedBuildHarness(){ }
     public static Result executeBulkFixture(ServerLevel level,SchematicLoader.Schematic blueprint,int originX,int originY,int originZ) {
         List<GroveBuildPlan.Stage> plan=GroveBuildPlan.fromSchematic(blueprint,originX,originY,originZ);
@@ -86,5 +87,64 @@ public final class GroveStagedBuildHarness {
         }
         boolean full=true;for(int z=0;z<93;z++)for(int x=0;x<94;x++)if(!level.getBlockState(new BlockPos(originX+x,y,originZ+z)).is(net.minecraft.world.level.block.Blocks.DIRT))full=false;
         return new FoundationResult(1,rows,blocks,used,purse,full);
+    }
+    /**
+     * Replace the blueprint Y3 Farmland cells of the temporary Dirt underlay using the ORIGINAL Hoe of Greatest Tilling
+     * row model. One tillRow call per contiguous expected-Farmland run, horizontal EAST; applies model targets as
+     * Farmland[moisture=7] (existing documented test-double hydration convenience). Bulk model application, no live click.
+     */
+    public static ReplacementResult executeY3HoeFarmlandReplacement(ServerLevel level,SchematicLoader.Schematic bp,int originX,int originY,int originZ){
+        int y=originY+3,runs=0,cells=0;Map<Long,BlockStateSpec> expected=expectedLayer(bp,3);
+        for(int z=0;z<bp.length();z++){
+            int x=0;
+            while(x<bp.width()){
+                var spec=expected.get((long)x*100+z);boolean farm=spec!=null&&spec.id().equals("minecraft:farmland");
+                if(!farm){x++;continue;}
+                int start=x;while(x<bp.width()){var q=expected.get((long)x*100+z);if(q==null||!q.id().equals("minecraft:farmland"))break;x++;}
+                int len=x-start;int wx=originX+start;
+                FarmingRowToolsModel.TillResult r=FarmingRowToolsModel.tillRow(wx,y,originZ+z,BuilderRulerModel.Facing.EAST,len,new FarmingRowToolsModel.TillWorld(){
+                    public boolean tillable(int tx,int ty,int tz){return level.getBlockState(new BlockPos(tx,ty,tz)).is(net.minecraft.world.level.block.Blocks.DIRT);}
+                    public String blockAfterTill(int tx,int ty,int tz){return "minecraft:farmland[moisture=7]";}
+                });
+                if(r.targets().size()!=len)throw new IllegalStateException("Hoe till run mismatch z="+z+" start="+start+" len="+len+" model="+r);
+                for(var t:r.targets())level.setBlock(new BlockPos(t.x(),t.y(),t.z()),net.minecraft.world.level.block.Blocks.FARMLAND.defaultBlockState().setValue(net.minecraft.world.level.block.FarmlandBlock.MOISTURE,7),2);
+                runs++;cells+=len;
+            }
+        }
+        return new ReplacementResult(runs,cells,"original HoeOfGreatestTilling row-model; Farmland moisture7 hydration convenience");
+    }
+    /**
+     * Original Ruler Organised Builder collect + Area Planner placement replacing Y3 Soul Sand cells: collect each
+     * contiguous temporary-Dirt run with BuilderRulerModel.planCollect facingEAST, apply removal, then planPlacement of
+     * 'minecraft:soul_sand' from adjacent support (one cell west of run start; existing non-soul cell or x=-48 scaffold).
+     * Inventory supply modeled as run length. Bulk model application, no live clicks.
+     */
+    public static ReplacementResult executeY3RulerSoulSandReplacement(ServerLevel level,SchematicLoader.Schematic bp,int originX,int originY,int originZ){
+        int y=originY+3,runs=0,cells=0;Map<Long,BlockStateSpec> expected=expectedLayer(bp,3);
+        BuilderRulerModel.NamedWorld named=new BuilderRulerModel.NamedWorld(){
+            public String idAt(int x,int yy,int z){var st=level.getBlockState(new BlockPos(x,yy,z));if(st.isAir())return null;return BuiltInRegistries.BLOCK.getKey(st.getBlock()).toString();}
+            public boolean replaceable(int x,int yy,int z){return level.getBlockState(new BlockPos(x,yy,z)).isAir();}
+            public boolean blockAt(int x,int yy,int z,String id){return BuiltInRegistries.BLOCK.getKey(level.getBlockState(new BlockPos(x,yy,z)).getBlock()).toString().equals(id);}
+        };
+        for(int z=0;z<bp.length();z++){
+            int x=0;
+            while(x<bp.width()){
+                var spec=expected.get((long)x*100+z);boolean soul=spec!=null&&spec.id().equals("minecraft:soul_sand");
+                if(!soul){x++;continue;}
+                int start=x;while(x<bp.width()){var q=expected.get((long)x*100+z);if(q==null||!q.id().equals("minecraft:soul_sand"))break;x++;}
+                int len=x-start;int wx=originX+start;int wz=originZ+z;
+                BuilderRulerModel.Collected collected=BuilderRulerModel.planCollect(wx,y,wz,BuilderRulerModel.Facing.EAST,len,named);
+                if(collected.blocks().size()!=len||!collected.blocks().stream().allMatch(t->t.blockId().equals("minecraft:dirt")))throw new IllegalStateException("Organised Builder temp Dirt collect mismatch z="+z+" start="+start+" len="+len+" got="+collected);
+                for(var t:collected.blocks())level.setBlock(new BlockPos(t.x(),t.y(),t.z()),net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(),2);
+                BuilderRulerModel.Placement placed=BuilderRulerModel.planPlacement("minecraft:soul_sand",wx-1,y,wz,BuilderRulerModel.ClickFace.TOP,BuilderRulerModel.Facing.EAST,len,len,0,named);
+                if(!placed.placed()||placed.fills().size()!=len)throw new IllegalStateException("Ruler Soul Sand place mismatch z="+z+" start="+start+" len="+len+" result="+placed);
+                for(var t:placed.fills())level.setBlock(new BlockPos(t.x(),t.y(),t.z()),net.minecraft.world.level.block.Blocks.SOUL_SAND.defaultBlockState(),2);
+                runs++;cells+=len;
+            }
+        }
+        return new ReplacementResult(runs,cells,"original BuilderRulerModel Organised Builder collect Dirt runs then Area Planner place Soul Sand with inventory supply");
+    }
+    private static Map<Long,BlockStateSpec> expectedLayer(SchematicLoader.Schematic bp,int y){
+        Map<Long,BlockStateSpec> out=new HashMap<>();for(var b:bp.blocks())if(b.y()==y)out.put((long)b.x()*100+b.z(),BlockStateSpec.parse(b.blockId()));return out;
     }
 }

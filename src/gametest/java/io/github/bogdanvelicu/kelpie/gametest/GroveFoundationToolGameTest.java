@@ -34,8 +34,21 @@ public class GroveFoundationToolGameTest implements FabricClientGameTest {
             GroveBlueprintDiff.Report afterSlab=world.getServer().computeOnServer(s->MinecraftGroveSnapshot.verify(s.overworld(),ox,oy,oz,bp));
             log("full-footprint snapshot after Y3 intermediate Dirt underlay: exact="+afterSlab.exact()+" expectedNonAir="+afterSlab.nonAirExpected()+" mismatches="+afterSlab.mismatches()+" missing="+afterSlab.missing()+" extra="+afterSlab.extra());
             check(afterSlab.missing()==45268&&afterSlab.mismatches()==47184&&afterSlab.extra()==0,"Y3 intermediate mismatch stats unexpected: "+afterSlab);
+            AtomicReference<GroveStagedBuildHarness.ReplacementResult> farmRef=new AtomicReference<>();
+            world.getServer().runOnServer(s->farmRef.set(GroveStagedBuildHarness.executeY3HoeFarmlandReplacement(s.overworld(),bp,ox,oy,oz)));
+            var farm=farmRef.get();if(farm==null)throw new AssertionError("no Hoe Y3 result");
+            log("Y3 HOE replacement: runs="+farm.runs()+" cells="+farm.cells()+" tool="+farm.toolPhase());check(farm.runs()==147&&farm.cells()==510,"Hoe Y3 counts unexpected "+farm);
+            GroveBlueprintDiff.Report afterFarm=world.getServer().computeOnServer(s->MinecraftGroveSnapshot.verify(s.overworld(),ox,oy,oz,bp));
+            log("full-footprint snapshot after Hoe Y3 Farmland: mismatches="+afterFarm.mismatches()+" missing="+afterFarm.missing()+" extra="+afterFarm.extra());check(afterFarm.missing()==45268&&afterFarm.mismatches()==46674&&afterFarm.extra()==0,"after Hoe mismatches unexpected "+afterFarm);
+            AtomicReference<GroveStagedBuildHarness.ReplacementResult> soulRef=new AtomicReference<>();
+            world.getServer().runOnServer(s->soulRef.set(GroveStagedBuildHarness.executeY3RulerSoulSandReplacement(s.overworld(),bp,ox,oy,oz)));
+            var soul=soulRef.get();if(soul==null)throw new AssertionError("no Ruler Soul Sand result");
+            log("Y3 RULER Soul Sand replacement: runs="+soul.runs()+" cells="+soul.cells()+" tool="+soul.toolPhase());check(soul.runs()==15&&soul.cells()==1349,"Soul Sand Y3 counts unexpected "+soul);
+            GroveBlueprintDiff.Report afterSoul=world.getServer().computeOnServer(s->MinecraftGroveSnapshot.verify(s.overworld(),ox,oy,oz,bp));
+            log("full-footprint snapshot after Hoe+Soul Sand Y3: mismatches="+afterSoul.mismatches()+" missing="+afterSoul.missing()+" extra="+afterSoul.extra());check(afterSoul.missing()==45268&&afterSoul.mismatches()==45325&&afterSoul.extra()==0,"after Soul Sand mismatches unexpected "+afterSoul);
             log("PASS original BuilderRulerModel with InfiniDirt-storage funding built real blueprint Y0-2 on recreated empty Bedrock Garden in authoritative south plot worldx-47..46,z49..141:279 rows x94 Dirt=26226, virtual coins26226->0, exact foundation. SCAFFOLD seeds outside module footprint (x=-48 inside plot margin) manual server fixtures. BULK MODEL APPLICATION ONLY; not live item clicks/walking, remaining7 stages, full completion or Hypixel validation.");
             log("INTERMEDIATE Y3 now contains8742 Dirt via original Ruler model, virtual coins8742->0.6826 cells are final Dirt;1916 are intentionally TEMPORARY Dirt that must be replaced by Soul Sand1349, Farmland510 and flowing Water57 using later original-tool phases. Not a verified final layer;47184 mismatches remain (45268 missing +1916 wrong temporary material), extra0.");
+            log("Y3 PROGRESS after original Hoe + Ruler phases:510 Farmland cells tilled by original Hoe model (147 runs);1349 Soul Sand placed by original Ruler Organised Builder collect+Area Planner (15 runs). Remaining Y3 temporary Dirt=57 cells that should be flowing Water[level=10]; missing45268 + wrong57 =45325 mismatches. Still intermediate, not final full farm; live clicks/walking/Hypixel validation not claimed.");
         }
     }
     private static void check(boolean ok,String msg){if(!ok)throw new AssertionError(msg);}private static void log(String s){System.out.println("[gametest][groveyfoundation] "+s);}
