@@ -22,4 +22,18 @@ class OperationalFarmSchematicTest {
         assertTrue(targets.ok(), targets.reason()); assertEquals(55, targets.targets().size());
         Files.deleteIfExists(file);
     }
+    @Test void operationalPlanIsDerivedFromSchematicPaletteNotFixedCoordinates() throws Exception {
+        Path file = Files.createTempFile("one-plot-wheat-plan", ".schem");
+        try (InputStream in = OperationalFarmSchematicTest.class.getResourceAsStream("/schematics/one_plot_wheat_farm.schem")) { Files.copy(in, file, StandardCopyOption.REPLACE_EXISTING); }
+        var s = SchematicLoader.load(file).schematic();
+        var plan = OperationalFarmPlan.fromSchematic(s, 5, -60, 5);
+        assertEquals(20, plan.farmland().size()); assertEquals(15, plan.water().size()); assertEquals(20, plan.wheat().size());
+        assertEquals(4, plan.seedDirt().size());
+        assertEquals(java.util.Set.of(5, 7, 9, 11), plan.seedDirt().stream().map(OperationalFarmPlan.Cell::x).collect(java.util.stream.Collectors.toSet()));
+        assertTrue(plan.seedDirt().stream().allMatch(c -> c.y() == -60 && c.z() == 9));
+        assertEquals(16, plan.northFaceExtrusions().size());
+        assertEquals(4, plan.northFaceExtrusions().stream().filter(c -> c.x() == 5).count());
+        assertEquals(3, OperationalFarmPlan.toolStages().size());
+        Files.deleteIfExists(file);
+    }
 }

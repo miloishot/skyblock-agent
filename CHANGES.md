@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Operational farm plan derived from schematic palette - 2026-12-26
+
+- Added OperationalFarmPlan.fromSchematic: extracts20 farmland,15 water,20 wheat cells from loaded one_plot_wheat_farm.schem; derives4 Dirt seed blocks at bed south ends and16 NORTH-face wand steps filling remaining bed cells; tool stage enum Hoe/Prismapump/Basket. No farm coordinates embedded in planner. OperationalFarmSchematicTest second test verifies lanes x5,7,9,11 seed z9,16 extrusions,3 tool stages. Not live-built yet; tool doubles still to wire.
+
 ### Operational one-plot farm schematic resource + loader test - 2026-12-26
 
 - Added reproducible GZIP Sponge-v2 resource one_plot_wheat_farm.schem (7x5x2):20 farmland[moisture=7],15 water,20 wheat[age=0],55 targets; OperationalFarmSchematicTest validates. Full176 suites/759 tests green,26.4 compile. No Swofty Prismapump/Basket/Hoe/InfiniDirt entries found; tool doubles/vanilla operations pending. Not built live yet; custom compact single plot not official full tutorial.
