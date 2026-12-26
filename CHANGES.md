@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### LIVE full real Grove blueprint fixture reconstruction + exact server snapshot PASS - 2026-12-26
+
+- Added GroveStagedBuildHarness.executeBulkFixture(ServerLevel,blueprint,origin): stage-by-stage applies exact resolved states from verified GroveBuildPlan, caches20 resolved states, flags2, then MinecraftGroveSnapshot.verify. New GroveBulkBlueprintGameTest suite groveybulk creates FLAT integrated-server world, origin8,-60,0, executes all10 stages. PASS30s: stage cell counts8742,8742,8742,8742,8127,6774,8207,8089,5329,8742 (total80236); final diff exact=true footprintCells87420 nonAirExpected80236 mismatches0 missing0 extra0 elapsedMs332; log docs/verification/grove-bulk-live.log. IMPORTANT: this is our BULK FIXTURE executor (direct server setBlock) proving full blueprint encoding/staging/final-state snapshot verification; it is NOT player/tool-driven, not walk-first/no-teleport, no original tool implementations used to construct it, and not Hypixel validation. Original tool-driven staged FLAT harness and live Replenish harvest route remain pending.
+
 ### Server footprint snapshot adapter for real blueprint verification - 2026-12-26
 
 - Added MinecraftGroveSnapshot.capture(ServerLevel,origin,width,height,length) iterating actual server block states, canonicalizing real id/properties lowercase; verify(level,origin,blueprint) feeds snapshot to GroveBlueprintDiff.compare. Both26.2/26.4 compile. Not yet live-tested/called against build; comparator itself tested.
