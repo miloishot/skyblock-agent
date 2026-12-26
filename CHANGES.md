@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Hoe/Basket row tool pure model from wiki facts - 2026-12-26
+
+- Researched official wiki: Hoe of Greatest Tilling EPIC tills whole row, applicable Dirt/Grass/Coarse Dirt/Podzol; Basket of Seeds EPIC Farmer Delight seeds row of farmland, max250 crops/use, consumes crops, obstacle later does not refund committed crops. Added FarmingRowToolsModel with explicit assumptions (horizontal cardinal row starting clicked block; till stops at first non-applicable; sow fills consecutive empty farmland up to250/supply, stops at obstacle; requested>250 capped reason). Tests cover coarse-dirt till stop stone, basket250 cap supply, obstacle stop consumption, non-farmland reject. Prismapump/Nether Wart Pouch/real runtime still pending; pure model only.
+
 ### Litematica reader validated on four genuine local schematics - 2026-12-26
 
 - Real Litematica smoke exposed older/current field differences: Position/Size x,y,z lowercase; inverted selections negative Size components; fixed normalization (negative extends from corner: origin+=size+1, abs size). LitematicaRealFileSmokeTest reads genuine local 8gt sand duper (102 nonair), Pigman Nether (107547), Pigman Overworld (331? actually3131), wizardhouse inverted (9430). Real files now load; still no professional Garden SuperFarm scan received. InfiniDirt Wand pure model+tests also committed. Full suite green.
