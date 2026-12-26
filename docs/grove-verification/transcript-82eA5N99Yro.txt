@@ -1,0 +1,33 @@
+Welcome back, and now I'm going to show you how to farm the farm that we built for potato, carrot, wheat, and netherwort.
+So for farming this farm, what you're going to want to do is get Depth Strider 2 on your boots, also set them to 387 speed.
+Now that's just going to make it the perfect speed to get the max amount of BPS on soul sand and water.
+So what you're going to want to do is when you TP to plot, and whatever plot you chose, it should look like this.
+It's all set to farm. You're going to want to hold W as you farm. Don't change the angle, just hold in break.
+Now you can farm in either direction. I'm going to start with going right.
+Now if you see, the BPS is about 20, so that's pretty good.
+So then you just keep going like this until you get to the end of the farm, or when pests are full.
+Now see, if you see this, it says max pests.
+Now that's just because I haven't killed them in a while.
+But basically what you want to do when you do have max pests is you can see the roof of your farm through these rows, through every row.
+And you can just Etherwarp straight to the top, and then you can kill your pests.
+Now that makes it a lot easier than those old farms where you have to go searching for it,
+because now it's just going to be on the top every time.
+Now the big thing to note is, as you're farming and you Etherwarp to the top,
+if you were going to Etherwarp in the middle, you don't want to lose your progress of where you are in your farm.
+So, wherever you're going to stop to leave, just type slash set spawn.
+Of course you would be set at the right angle, so if we warp garden, we'd already be set to go for the next spot.
+So I'll show you that on the top row, so TP2 plot 4.
+So now let's pretend we're going up.
+And now let's say, oops, there's pests.
+So set spawn.
+Then I'll go up here, kill the pests.
+Now warp garden.
+And look at that, I'm already set to go and keep farming.
+Now that's why it's so important that you make sure you can start right here,
+because when you start the farm, you TP to plot,
+and then in the farm, that's when you're going to use the command for warp garden.
+So now just remember 387 speed, depth strider 2,
+and that should be all you need to farm this whole farm.
+Now potato, netherward, and carrot are all the exact same.
+They all have the same speed, depth strider level, and basically that's it.
+So have a good day and happy farming.
