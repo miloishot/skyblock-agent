@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### LIVE Minecraft registry state resolver PASS - 2026-12-26
+
+- Added MinecraftBlockStateResolver resolving BlockStateSpec against real BuiltInRegistries.BLOCK default states and Property values. BlockStateResolverGameTest stateruntime loaded real grove-wheat-farm.schem and resolved all20 unique nonair states against live Minecraft26.2 registry: Dirt, farmland[moisture7], glass, ladder[facing=north,waterlogged=false], oak_button[face=ceiling,facing=north,powered=false], four open fence-gate orientations, player/wall head rotation/facing states, soul sand, water levels0/1/2/10, wheat[age7]. Assertions compare all resolved property values lowercase to blueprint properties. PASS25s log state-runtime.log. This is state resolver foundation; actual physical live placement of fixture states/player interactions not yet implemented.
+
 ### Replenish harvest-cycle model - 2026-12-26
 
 - Wiki facts: Replenish auto-replants mature Wheat/Carrot/Potato/Nether Wart/Cocoa when broken, consuming replacement item from inventory. Added pure ReplenishHarvestModel: mature crop + tool enchant + supply -> broke, auto-replant age0, consume1; immature not broken; empty supply leaves soil empty; no enchant manual replant needed. Test includes full10834 wheat sweep requiring10834 seeds, all replanted inventory0. This models harvest cycle, not standalone Basket sowing. Pure model only; live harvest movement/tool enchant test pending.

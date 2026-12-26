@@ -18,6 +18,7 @@
       "io.github.bogdanvelicu.kelpie.gametest.InfiniDirtWandGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.FarmingRowGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.BuilderWandInfiniDirtGameTest",
+      "io.github.bogdanvelicu.kelpie.gametest.BlockStateResolverGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.MinesGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.ClickGuiGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.SolversGameTest",
