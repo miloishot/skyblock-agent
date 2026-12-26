@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Live walk+attack Replenish lane fixture PASS (with limitations) - 2026-12-26
+
+- Registered/committed ReplenishLaneGameTest suite grovelane. PASS37s: real client normal FORWARD hold at fixed yaw0/pitch15 plus held ATTACK with original Replenish test tool walked23.92 blocks through22-crop mature wheat lane; server observed21 harvest/replant events, consumed21 replacement inventory seeds (inventory count also rose from vanilla harvested seed drops,53 at end),20 replanted age0 crops retained at release. One last edge crop missed and one replanted crop transiently destroyed by still-held fixture attack. Pitch15 deliberate fixture adaptation: observed Part1 pitch6 did not intersect crop hitbox in simplified lane setup. No fly/teleport input used. Single lane fixture only, NOT full real-farm movement route, not real Hypixel enchant/item. Full suite/build previously passed1m11s after full exact blueprint.
+
 ### FULL real GroveManDan wheat blueprint constructed EXACT via staged original test-tool models + state runtime - 2026-12-26
 
 - Added executeY8BasketMatureWheat and executeY9ExactGlassRoof. GroveFoundationToolGameTest PASS39s on recreated empty Bedrock Garden south plot world origin-47,-60,49: Y8 original Basket sowRow model78 runs/5329 wheat on actual Y7 Farmland virtual seeds5329->0 then accelerated growth fixture wheat[age7]=5329. Y9 state runtime exact resolved8742 Glass. Final same-server-task repair/verify pass Y4-8 repairs0 exact=true mismatch0/missing0/extra0. FINAL:87420 footprint cells,80236 nonAir,0 mismatches/0missing/0extra, all10 stages Y0-Y9 built. Achieved via our original labelled tool models (Ruler/InfiniDirt,Hoe,Basket), exact state resolver/runtime for fixtures/flow, repair flags for shade/update effects. STILL NOT live item clicks, walk-first/no-teleport construction, real tick growth/harvest stability or Hypixel validation; harvest parked. Evidence docs/verification/grove-foundation-tool-live.log. Goal remains active for live player/tool-driven validation.

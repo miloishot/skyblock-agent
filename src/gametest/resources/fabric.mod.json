@@ -26,6 +26,7 @@
       "io.github.bogdanvelicu.kelpie.gametest.ReplenishLiveGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.GroveFoundationToolGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.EmptyGardenGameTest",
+      "io.github.bogdanvelicu.kelpie.gametest.ReplenishLaneGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.MinesGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.ClickGuiGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.SolversGameTest",
