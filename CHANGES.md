@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Server footprint snapshot adapter for real blueprint verification - 2026-12-26
+
+- Added MinecraftGroveSnapshot.capture(ServerLevel,origin,width,height,length) iterating actual server block states, canonicalizing real id/properties lowercase; verify(level,origin,blueprint) feeds snapshot to GroveBlueprintDiff.compare. Both26.2/26.4 compile. Not yet live-tested/called against build; comparator itself tested.
+
 ### Full-footprint Grove final-state comparator tested - 2026-12-26
 
 - Added GroveBlueprintDiff.compare(real schematic,width,height,length,actual map local coords to canonical full states; absent=air). Report exact,total footprint87420,expected nonair80236,mismatch/missing/extra counts and first32 mismatches. Test real blueprint against its own exported world map exact; mutation glass roof->dirt, remove foundation dirt, add gold in originally air cell yields3 mismatches,1missing,1extra and specific roof mismatch. Pure comparison helper only; not yet wired to live ServerLevel final snapshot.
