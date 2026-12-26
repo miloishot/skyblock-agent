@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### Replenish harvest-cycle model - 2026-12-26
+
+- Wiki facts: Replenish auto-replants mature Wheat/Carrot/Potato/Nether Wart/Cocoa when broken, consuming replacement item from inventory. Added pure ReplenishHarvestModel: mature crop + tool enchant + supply -> broke, auto-replant age0, consume1; immature not broken; empty supply leaves soil empty; no enchant manual replant needed. Test includes full10834 wheat sweep requiring10834 seeds, all replanted inventory0. This models harvest cycle, not standalone Basket sowing. Pure model only; live harvest movement/tool enchant test pending.
+
 ### Trusted full block-state key parser for real blueprint - 2026-12-26
 
 - Added BlockStateSpec.parse/canonical for schematic palette keys id[prop=value,...] sorted; validates duplicates/unterminated/empty. Test on all80236 entries of real grove-wheat-farm.schem:20 unique nonair canonical states,19300+ property-bearing; validates oak button ceiling/north/powered=false,ladder facing,malformed rejection. Enables live placement mapping for glass/ladders/buttons/fence gates/heads; not yet live built.
