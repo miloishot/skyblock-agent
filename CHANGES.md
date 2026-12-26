@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### LIVE operational single-plot wheat farm PASS (labeled tool doubles) - 2026-12-26
+
+- OperationalFarmGameTest suite wheatfarm loads real one_plot_wheat_farm.schem:7x7x2,20 farmland[moisture=7],15 water[level=0],20 wheat[age=0],6 Stone water-retaining end caps;98 footprint cells. Access builds4 coarse-dirt seeds+6 caps; walking PathExecutor first (FlyToStand only fallback).16 NORTH wand-double fills complete4 coarse-dirt lanes, server verified after each lane. Why coarse dirt: plain Dirt above FLAT grass floor converted by random grass spread mid-run. Hoe test-double tills all20 farmland moisture7; Prismapump double fills15 contained water sources; Basket double sows20 wheat age0. All interactions live crosshair/reach checked; server verified whole98-cell footprint operational states; storage32->16; no teleport. PASS1m25s log skyagent-operational-wheat-gametest.log, screenshot assets/skyagent-one-plot-wheat-farm-operational.png. Full176 suites/760 tests green,26.4 compile. Custom compact single plot, tool doubles only, not official Farming Council design or real Hypixel/Swofty items.
+
 ### Operational farm plan derived from schematic palette - 2026-12-26
 
 - Added OperationalFarmPlan.fromSchematic: extracts20 farmland,15 water,20 wheat cells from loaded one_plot_wheat_farm.schem; derives4 Dirt seed blocks at bed south ends and16 NORTH-face wand steps filling remaining bed cells; tool stage enum Hoe/Prismapump/Basket. No farm coordinates embedded in planner. OperationalFarmSchematicTest second test verifies lanes x5,7,9,11 seed z9,16 extrusions,3 tool stages. Not live-built yet; tool doubles still to wire.

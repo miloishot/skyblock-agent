@@ -12,6 +12,7 @@
       "io.github.bogdanvelicu.kelpie.gametest.FrameworkGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.BuilderWandGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.StructuralFarmGameTest",
+      "io.github.bogdanvelicu.kelpie.gametest.OperationalFarmGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.MinesGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.ClickGuiGameTest",
       "io.github.bogdanvelicu.kelpie.gametest.SolversGameTest",

@@ -9,7 +9,7 @@ public final class BridgeInventoryPolicy {
     /** Conservative allowlist of ordinary full-cube bridge blocks; unknown/custom/gravity/hazard items never qualify. */
     private static final Set<String> KNOWN_SAFE = Set.of("minecraft:stone", "minecraft:cobblestone", "minecraft:oak_planks",
             "minecraft:spruce_planks", "minecraft:birch_planks", "minecraft:dirt", "minecraft:grass_block", "minecraft:deepslate",
-            "minecraft:andesite", "minecraft:diorite", "minecraft:granite");
+            "minecraft:andesite", "minecraft:diorite", "minecraft:granite", "minecraft:coarse_dirt");
     public record Slot(int hotbarSlot, String itemId, int count, boolean fullCubeSolid, boolean placeable,
                        boolean gravityBlock, boolean hazardOrFluid) {
         public Slot {
