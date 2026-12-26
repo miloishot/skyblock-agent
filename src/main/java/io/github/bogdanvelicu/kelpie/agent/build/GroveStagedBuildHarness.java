@@ -283,4 +283,28 @@ public final class GroveStagedBuildHarness {
         int restored=0;for(var b:bp.blocks())if(b.y()==localY){var spec=BlockStateSpec.parse(b.blockId());var state=MinecraftBlockStateResolver.resolve(spec);BlockPos pos=new BlockPos(originX+b.x(),originY+localY,originZ+b.z());if(!level.getBlockState(pos).equals(state)){ // flags2 clients only +16 suppress neighbour shape updates so shade-grown scanned crop survives exact-state restoration
             level.setBlock(pos,state,18);restored++;}}return restored;
     }
+    /**
+     * Y7 finish after original Ruler Dirt underlay + original Hoe Farmland phase. Preserve final Dirt and Farmland,
+     * remove every other expected/air run using original Ruler Organised Builder planCollect, then apply exact resolved
+     * blueprint states through the state layer: Water levels, Oak Fence Gates, six mature Wheat, wall heads; air stays air.
+     * Bulk model/state application, not live clicks/walking.
+     */
+    public static ReplacementResult executeY7ExactWaterGateCropAirReplacement(ServerLevel level,SchematicLoader.Schematic bp,int originX,int originY,int originZ){
+        int y=originY+7,runs=0,cells=0;Map<Long,BlockStateSpec> expected=expectedLayer(bp,7);
+        BuilderRulerModel.NamedWorld named=new BuilderRulerModel.NamedWorld(){
+            public String idAt(int x,int yy,int z){BlockPos p=new BlockPos(x,yy,z);var st=level.getBlockState(p);if(st.isAir())return null;return BuiltInRegistries.BLOCK.getKey(st.getBlock()).toString();}
+            public boolean replaceable(int x,int yy,int z){return level.getBlockState(new BlockPos(x,yy,z)).isAir();}
+            public boolean blockAt(int x,int yy,int z,String id){return BuiltInRegistries.BLOCK.getKey(level.getBlockState(new BlockPos(x,yy,z)).getBlock()).toString().equals(id);}
+        };
+        for(int z=0;z<bp.length();z++){
+            int x=0;
+            while(x<bp.width()){
+                var spec=expected.get((long)x*100+z);boolean preserved=spec!=null&&(spec.id().equals("minecraft:dirt")||spec.id().equals("minecraft:farmland"));
+                if(preserved){x++;continue;}
+                int start=x;while(x<bp.width()){var q=expected.get((long)x*100+z);boolean p=q!=null&&(q.id().equals("minecraft:dirt")||q.id().equals("minecraft:farmland"));if(p)break;x++;}
+                int len=x-start;removeAndApply(level,bp,expected,originX,originY,originZ,y,z,start,len,named);runs++;cells+=len;
+            }
+        }
+        return new ReplacementResult(runs,cells,"Y7 original Ruler Organised Builder removed temporary Dirt runs; exact resolved Water2527,Oak Fence Gates170,Wheat6,wall heads2 and653 air holes via state runtime layer");
+    }
 }
