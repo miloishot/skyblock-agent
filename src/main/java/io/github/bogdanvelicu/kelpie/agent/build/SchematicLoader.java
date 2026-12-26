@@ -72,7 +72,7 @@ public final class SchematicLoader {
                     if (name.equals("minecraft:air") || name.equals("minecraft:cave_air") || name.equals("minecraft:void_air")) continue;
                     entries.add(new Entry(x, y, z, name));
                 }
-                if (entries.size() > 4096) return new Loaded(false, null, "too_many_non_air_blocks");
+                if (entries.size() > 2_500_000) return new Loaded(false, null, "too_many_non_air_blocks");
                 return new Loaded(true, new Schematic(width, height, length, List.copyOf(entries)), "loaded_sponge_schematic");
             }
         } catch (IOException | RuntimeException e) {

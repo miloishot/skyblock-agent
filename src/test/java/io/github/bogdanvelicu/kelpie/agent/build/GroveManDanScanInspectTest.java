@@ -23,9 +23,14 @@ class GroveManDanScanInspectTest {
                 for(var f:a.farms()) out.append("  ").append(f.id()).append(" bounds=").append(f.minX()).append(",").append(f.minY()).append(",").append(f.minZ()).append("..").append(f.maxX()).append(",").append(f.maxY()).append(",").append(f.maxZ()).append(" vox=").append(f.voxelCount()).append(" dims=").append(f.width()).append("x").append(f.height()).append("x").append(f.length()).append(" palette=").append(f.palette()).append("\n");
             }
             StringBuilder tsv=new StringBuilder();
-            for(var b:s.blocks()) tsv.append(b.x()).append('\t').append(b.y()).append('\t').append(b.z()).append('\t')
-                    .append(b.blockId().contains("[")?b.blockId().substring(0,b.blockId().indexOf('[')):b.blockId()).append('\n');
+            StringBuilder full=new StringBuilder();
+            for(var b:s.blocks()) {
+                String base=b.blockId().contains("[")?b.blockId().substring(0,b.blockId().indexOf('[')):b.blockId();
+                tsv.append(b.x()).append('\t').append(b.y()).append('\t').append(b.z()).append('\t').append(base).append('\n');
+                full.append(b.x()).append('\t').append(b.y()).append('\t').append(b.z()).append('\t').append(b.blockId()).append('\n');
+            }
             Files.writeString(Path.of("C:/Users/USER/OneDrive/Documents/deepseek-harness/default-workspace/docs/verification/scans/grove-gardenscan-blocks.tsv"),tsv.toString());
+            Files.writeString(Path.of("C:/Users/USER/OneDrive/Documents/deepseek-harness/default-workspace/docs/verification/scans/grove-gardenscan-blocks-fullstate.tsv"),full.toString());
         }
         Files.writeString(Path.of("C:/Users/USER/OneDrive/Documents/deepseek-harness/default-workspace/docs/verification/grove-gardenscan-inspection.txt"),out.toString());
         System.out.println(out);
