@@ -9,6 +9,8 @@ import io.github.bogdanvelicu.kelpie.agent.movement.BridgeGeometry;
 public final class BuildTickExecutor {
     public enum Status { RUNNING, DONE, STOPPED }
     public interface Access {
+        /** Called once before ticking: allows Access to avoid standing in any plan target cell (including later ones). */
+        default void prepareForPlan(java.util.List<BuildPlanner.Target> targets) { }
         default boolean alignForTarget(int ordinal, BuildPlanner.Target target) { return true; }
         boolean prepareBlock(int ordinal, BuildPlanner.Target target);
         BridgeGeometry.Placement placementFor(int ordinal, BuildPlanner.Target target);
@@ -37,6 +39,7 @@ public final class BuildTickExecutor {
     public BuildTickExecutor(BuildPlanner.Plan plan, Access access, int maxWaitTicks) {
         if (plan == null || access == null || maxWaitTicks < 1 || maxWaitTicks > 200) throw new IllegalArgumentException("plan/access/maxWait required");
         this.plan = plan; this.access = access; this.maxWaitTicks = maxWaitTicks;
+        if (plan != null && plan.accepted()) access.prepareForPlan(plan.orderedTargets());
         if (!plan.accepted()) { phase = Phase.STOPPED; stopReason = "plan_rejected:" + plan.reason(); }
         else if (plan.orderedTargets().isEmpty()) { phase = Phase.DONE; }
     }

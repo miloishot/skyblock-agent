@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### LIVE compact dry structural farm PASS + Access avoids pending targets - 2026-12-26
+
+- StructuralFarmGameTest (suite farmstructure) builds dry 5x3x3 prototype live in FLAT gametest with wand test double: Access builds 15-block seed (9 Dirt+6 Stone), normal-input flight to ground stand, 3 UP wand clicks layer y+1 each fill3 storage Dirt, Access builds two 2-high Stone observation pillars, flight to pillars and 3 more UP wand clicks layer y+2 fill3 each. Server final verifies27 Dirt (3 beds*3long*3tall)+6 Stone channels, channel gaps above Air, inventory Dirt0, storage32->14,6 uses*3 fills. Test PASS1m2s. Added BuildTickExecutor.Access.prepareForPlan; MinecraftBuildAccess excludes plan target cells from standing candidates preventing future-target stands (fixed no_viable_stand). Server settle wait120 ticks. Full175 suites/758 tests green,26.4 compile, old builderwand regression PASS. Dry structural prototype/test-double only; no water/tilling/crops/trapdoors/real wand validation.
+
 ### Structural farm blueprint + six-pass wand simulation tests - 2026-12-26
 
 - Added StructuralFarmBlueprint.compactDryPrototype: 5x3x3 compact dry crop-bed module, 3 disconnected Dirt lanes (27 Dirt over3 layers) +2 Stone channels (6 Stone), no water/crops/trapdoors yet. Six UP wand passes (3 lanes x2 higher layers) expected3 fills each; unit simulation with storage32 consumes18 to14 and final world equals blueprint 33 blocks (Dirt+Stone only), channels untouched. Trusted GZIP Sponge-v2 .schem fixture loads to exactly33 blocks via SchematicLoader. Tests2; full175 suites/758 tests green,26.4 compile. Live gametest execution of this farm prototype still pending; not operational farm or real wand validation.

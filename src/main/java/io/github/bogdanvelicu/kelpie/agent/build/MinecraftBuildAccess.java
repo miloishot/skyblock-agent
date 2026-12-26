@@ -26,6 +26,7 @@ import net.minecraft.world.phys.Vec3;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Set;
 
 /**
  * General blueprint placement Access: for each target, choose a reachable pre-validated standing block, navigate with
@@ -38,6 +39,12 @@ public final class MinecraftBuildAccess implements BuildTickExecutor.Access {
     private PathExecutor path;
     private FlyToStand flyToStand;
     private List<BlockPos> plannedStands = List.of();
+    private Set<BlockPos> planTargetCells = Set.of();
+    @Override public void prepareForPlan(List<BuildPlanner.Target> targets) {
+        java.util.HashSet<BlockPos> cells = new java.util.HashSet<>();
+        if (targets != null) for (BuildPlanner.Target t : targets) cells.add(new BlockPos(t.x(), t.y(), t.z()));
+        planTargetCells = Set.copyOf(cells);
+    }
     private BuildPlanner.Target plannedTarget;
     private BridgePlacementSolver.Candidate candidate;
     private boolean atPosition, pendingPlacement;
@@ -108,7 +115,7 @@ public final class MinecraftBuildAccess implements BuildTickExecutor.Access {
                     return true;
                 }
             }
-            List<BlockPos> spots = viableStandingPositions(mc, target);
+            List<BlockPos> spots = viableStandingPositions(mc, target).stream().filter(b -> !planTargetCells.contains(b)).toList();
             if (spots.isEmpty()) {
                 io.github.bogdanvelicu.kelpie.Kelpie.LOGGER.info("[SkyAgent build] no viable stand target=({},{},{}) player={} onGround={} eye=({},{},{}) belowSolid={}",
                         target.x(), target.y(), target.z(), mc.player.blockPosition().toShortString(), mc.player.onGround(),
