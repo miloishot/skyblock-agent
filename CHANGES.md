@@ -4,6 +4,10 @@ This file records modifications made in the private SkyAgent fork. Upstream rele
 
 ## Unreleased
 
+### FlyToStand camera stabilized + bot builds own scaffold - 2026-12-26
+
+- Fixed camera twist: replaced per-tick point lookAt (re-resolved as player moved, yawRange539deg) with one absolute yaw/pitch heading; FORWARD ahead/BACK after overshoot with low speed cap; gametest camera samples after aligned yawRange0.000 pitchRange0.726 deg over37 samples. Bot-built scaffold: Access/Executor places Stone2 at4,-60,5 and4,-59,5 from ground, server verified, no fixture setBlock; reselect wand slot8 after scaffold. FlyToStand lands4,-58,5, third L layer storage32->25, descend DONE, Access fallback high target DONE; full174 suites/756 tests green,26.4 compile. Test-double/vanilla mayfly/Stone+Dirt fixture grants only.
+
 ### Flight fallback in MinecraftBuildAccess + schematic-seeded flat gametest PASS - 2026-12-26
 
 - FLAT gametest now generates trusted Sponge-v2 .schem; SchematicLoader->BuildPlanner->MinecraftBuildAccess builds L seed. External 2-block stone fixture scaffold beside L lets normal-input mayfly FlyToStand (target4,-58,5) land centered outside target footprint; test double refuses player-overlap fills; third L layer extruded from storage32->25 visible only from high stand. FlyToStand hover clearance (startY+1.5) enables desc flight back to ground; tightened settle avoids landing drift. Access fallback live: PathExecutor no-path -> granted flight fallback to stand4,-58,5 -> landed -> placed Dirt target7,-57,5 -> server block/inventory verified, DONE1/1 IDLE. No tp/teleport in gametest; vanilla mayfly stand-in, not real soup; real wand incomplete not claimed. Full174 suites/756 tests green, jar/26.4/gametest compile pass.

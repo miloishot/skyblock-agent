@@ -27,6 +27,8 @@ public final class FlyToStand {
     private String failure = "";
     private double lastX, lastZ;
     private boolean haveLast;
+    private boolean headingSet;
+    private double headingX, headingZ;
     public FlyToStand(Object owner, BlockPos standFeet) {
         if (owner == null || standFeet == null) throw new IllegalArgumentException("owner and target stand required");
         this.owner = owner; this.targetX = standFeet.getX(); this.targetY = standFeet.getY(); this.targetZ = standFeet.getZ();
@@ -61,6 +63,7 @@ public final class FlyToStand {
     private void takeoff(LocalPlayer p) {
         if (p.getAbilities().flying) {
             InputManager.set(owner, InputKey.JUMP, false);
+            InputManager.set(owner, InputKey.FORWARD, false); InputManager.set(owner, InputKey.BACK, false);
             phase = Phase.ASCEND; ticks = 0; takeoffTicks = 0;
             log("airborne flight enabled by granted input; ascending");
             return;
@@ -72,44 +75,70 @@ public final class FlyToStand {
         boolean press = (takeoffTicks % 4) < 2;
         InputManager.set(owner, InputKey.SNEAK, false);
         InputManager.set(owner, InputKey.FORWARD, false);
+        InputManager.set(owner, InputKey.BACK, false);
         InputManager.set(owner, InputKey.JUMP, press);
     }
     private void ascend(LocalPlayer p) {
         if (!p.getAbilities().flying) { fail("flight_lost_during_ascend"); return; }
         if (p.getY() >= hoverY) {
             InputManager.set(owner, InputKey.JUMP, false);
-            phase = Phase.HORIZONTAL; ticks = 0; haveLast = false;
+            phase = Phase.HORIZONTAL; ticks = 0; haveLast = false; headingSet = false;
             log("reached hover height; moving horizontally");
             return;
         }
         if (++ticks > 100) { fail("ascend_timeout"); return; }
         InputManager.set(owner, InputKey.SNEAK, false);
         InputManager.set(owner, InputKey.JUMP, true);
+        InputManager.set(owner, InputKey.FORWARD, false); InputManager.set(owner, InputKey.BACK, false);
     }
     private void horizontal(LocalPlayer p) {
         if (!p.getAbilities().flying) { fail("flight_lost_during_horizontal"); return; }
         double dx = targetX + 0.5 - p.getX(), dz = targetZ + 0.5 - p.getZ();
         double distance = Math.hypot(dx, dz);
+        // Turn to the straight-line heading ONCE, then freeze camera input while flying. Continuously re-aiming at a
+        // moving player made the camera keep rotating/twisting and overcorrecting every tick.
+        if (!headingSet) {
+            // Freeze an absolute yaw/pitch heading. Aiming at a world POINT recomputes bearing from the moving eye every
+            // tick; passing/approaching that point swung the camera around, causing repeated twists/oscillation.
+            float headingYaw = (float) (Math.toDegrees(Math.atan2(dz, dx)) - 90.0);
+            RotationManager.lookAt(owner, headingYaw, 0.0f, RotationManager.PRIORITY_AIM, 20.0f);
+            InputManager.set(owner, InputKey.FORWARD, false);
+            InputManager.set(owner, InputKey.BACK, false);
+            double len = Math.max(1e-6, distance);
+            headingX = dx / len; headingZ = dz / len;
+            headingSet = true; ticks = 0; lastX = p.getX(); lastZ = p.getZ(); haveLast = true;
+            return;
+        }
+        if (!RotationManager.isOnTarget(2.5f)) {
+            InputManager.set(owner, InputKey.FORWARD, false);
+            InputManager.set(owner, InputKey.BACK, false);
+            if (++ticks > 80) fail("heading_align_timeout");
+            return;
+        }
         if (!haveLast) { lastX = p.getX(); lastZ = p.getZ(); haveLast = true; }
         double horizontalSpeed = Math.hypot(p.getX() - lastX, p.getZ() - lastZ);
         lastX = p.getX(); lastZ = p.getZ();
         if (distance <= 0.22 && horizontalSpeed < 0.025) {
             InputManager.set(owner, InputKey.FORWARD, false);
+            InputManager.set(owner, InputKey.BACK, false);
             InputManager.set(owner, InputKey.JUMP, false);
             phase = Phase.DESCEND; ticks = 0;
             log("over target stand; descending");
             return;
         }
-        if (++ticks > 260) { fail("horizontal_timeout_" + String.format(java.util.Locale.ROOT, "%.2f", distance)); return; }
+        if (++ticks > 380) { fail("horizontal_timeout_" + String.format(java.util.Locale.ROOT, "%.2f", distance)); return; }
         InputManager.set(owner, InputKey.JUMP, false);
         InputManager.set(owner, InputKey.SNEAK, false);
-        RotationManager.lookAt(owner, new Vec3(targetX + 0.5, p.getY() + 1.62, targetZ + 0.5), RotationManager.PRIORITY_AIM, 20.0f);
-        // Flying has low drag: a held key coasts well past the stand. Throttle short forward pulses to a low speed
-        // and only enter DESCEND once both distance and observed per-tick speed are small.
-        InputManager.set(owner, InputKey.FORWARD, distance > 0.38 && horizontalSpeed < 0.10);
+        // Camera heading is frozen now. FORWARD pushes when target is ahead along that heading; after a small overshoot
+        // BACK pushes the opposite way. Both share the same low per-tick speed cap so inertia cannot carry us far away.
+        boolean ahead = dx * headingX + dz * headingZ > 0;
+        boolean throttle = distance > 0.24 && horizontalSpeed < 0.06;
+        InputManager.set(owner, InputKey.FORWARD, throttle && ahead);
+        InputManager.set(owner, InputKey.BACK, throttle && !ahead);
     }
     private void descend(LocalPlayer p) {
         InputManager.set(owner, InputKey.FORWARD, false);
+        InputManager.set(owner, InputKey.BACK, false);
         InputManager.set(owner, InputKey.JUMP, false);
         if (p.onGround()) {
             InputManager.set(owner, InputKey.SNEAK, false);
@@ -135,6 +164,8 @@ public final class FlyToStand {
         InputManager.set(owner, InputKey.JUMP, false);
         InputManager.set(owner, InputKey.SNEAK, false);
         InputManager.set(owner, InputKey.FORWARD, false);
+        InputManager.set(owner, InputKey.BACK, false);
+        RotationManager.cancelAll(owner);
     }
     private Progress snapshot(String reason) {
         Minecraft mc = Minecraft.getInstance(); LocalPlayer p = mc.player;

@@ -37,6 +37,7 @@ import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 import java.util.Set;
+import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.io.ByteArrayOutputStream;
@@ -184,6 +185,7 @@ public class BuilderWandGameTest implements FabricClientGameTest {
                 ServerPlayer p = srv.getPlayerList().getPlayers().get(0);
                 p.getInventory().clearContent();
                 p.getInventory().setItem(0, new ItemStack(Items.DIRT, 14));
+                p.getInventory().setItem(1, new ItemStack(Items.STONE, 2));
                 p.getInventory().setItem(8, testWand());
                 p.getInventory().setChanged();
             });
@@ -266,29 +268,55 @@ public class BuilderWandGameTest implements FabricClientGameTest {
             check(storageDirt.get() == 32, "wand storage should stay 32 after refused blind attempt, got " + storageDirt.get());
             log("third story DENIED: crosshair saw " + deniedView + ", not the requested UP face; no blocks/blocks-in-storage consumed; no teleport used");
 
+            // Bot-built temporary scaffold: two Stone blocks placed by the real Access/Executor, beside the L and
+            // outside its footprint. Stone is not the wand's Dirt type, so it cannot join the connected Dirt surface.
+            List<BuildPlanner.Target> scaffoldTargets = List.of(
+                    new BuildPlanner.Target(sx - 1, sy, z0, "minecraft:stone", 0),
+                    new BuildPlanner.Target(sx - 1, sy + 1, z0, "minecraft:stone", 1));
+            BuildPlanner.Plan scaffoldPlan = BuildPlanner.plan(scaffoldTargets, 4);
+            check(context.computeOnClient(mc -> module.startGeneralBlueprintForSmoke(scaffoldPlan, new MinecraftBuildAccess(module))), "bot scaffold build did not start");
+            for (int i = 0; i < 100 && context.computeOnClient(mc -> module.controller().state() == RunState.RUNNING); i++) context.waitTicks(5);
+            check(context.computeOnClient(mc -> module.controller().state() == RunState.IDLE), "bot scaffold build stopped: " + context.computeOnClient(mc -> module.controller().lastStop()));
+            context.waitTicks(40);
+            check(serverBlock(world, new BlockPos(sx - 1, sy, z0), "minecraft:stone")
+                    && serverBlock(world, new BlockPos(sx - 1, sy + 1, z0), "minecraft:stone"), "bot-built Stone scaffold missing");
+            int stoneLeft = world.getServer().computeOnServer(srv -> {
+                int n = 0; for (int i = 0; i < srv.getPlayerList().getPlayers().get(0).getInventory().getContainerSize(); i++) {
+                    ItemStack s = srv.getPlayerList().getPlayers().get(0).getInventory().getItem(i); if (s.is(Items.STONE)) n += s.getCount();
+                } return n;
+            });
+            check(stoneLeft == 0, "bot scaffold should consume both Stone fixtures, left=" + stoneLeft);
+            log("bot built own temporary 2-block Stone scaffold beside L via MinecraftBuildAccess; Stone2->0; no server setBlock for scaffold");
+
             // Grant vanilla mayfly only as a labeled FLAT test stand-in for SkyBlock soup/cookie flight. The controller
             // itself never edits abilities or positions; it must take off/land with normal movement inputs.
             world.getServer().runOnServer(srv -> {
                 ServerPlayer p = srv.getPlayerList().getPlayers().get(0);
                 p.getAbilities().mayfly = true;
                 p.onUpdateAbilities();
-                // External test fixture scaffold (two stone blocks) beside the L, outside its footprint, so a legitimately
-                // flying player can stand next to the wall without occupying a cell the matching L extrusion will fill.
-                srv.overworld().setBlockAndUpdate(new BlockPos(sx - 1, sy, z0), Blocks.STONE.defaultBlockState());
-                srv.overworld().setBlockAndUpdate(new BlockPos(sx - 1, sy + 1, z0), Blocks.STONE.defaultBlockState());
             });
             world.getConnection().waitForClientboundPackets();
             context.waitTicks(8);
             check(context.computeOnClient(mc -> mc.player.getAbilities().mayfly), "server-granted mayfly did not sync to client");
             Vec3 beforeFlight = context.computeOnClient(mc -> mc.player.position());
-            BlockPos flightStand = new BlockPos(sx - 1, sy + 2, z0); // top of external two-block scaffold beside the L
+            BlockPos flightStand = new BlockPos(sx - 1, sy + 2, z0); // top of bot-built two-block scaffold beside the L
             FlyToStand fly = context.computeOnClient(mc -> new FlyToStand(module, flightStand));
             FlyToStand.Progress[] fp = new FlyToStand.Progress[1];
+            List<double[]> flightCamera = new ArrayList<>();
             for (int i = 0; i < 180; i++) {
                 context.runOnClient(mc -> fp[0] = fly.tick());
                 context.waitTicks(1);
+                if (fp[0] != null && fp[0].phase() == FlyToStand.Phase.HORIZONTAL) {
+                    double[] cam = context.computeOnClient(mc -> RotationManager.isOnTarget(2.5f) ? new double[]{mc.player.getYRot(), mc.player.getXRot()} : null);
+                    if (cam != null) flightCamera.add(cam);
+                }
                 if (fp[0] != null && fp[0].status() != FlyToStand.Status.RUNNING) break;
             }
+            double yawMin = 999, yawMax = -999, pitchMin = 999, pitchMax = -999;
+            for (double[] cam : flightCamera) { yawMin = Math.min(yawMin, cam[0]); yawMax = Math.max(yawMax, cam[0]); pitchMin = Math.min(pitchMin, cam[1]); pitchMax = Math.max(pitchMax, cam[1]); }
+            log("flight camera once-aligned horizontal samples=" + flightCamera.size() + " yawRange=" + (flightCamera.isEmpty() ? "n/a" : String.format(java.util.Locale.ROOT, "%.3f", yawMax - yawMin)) + " pitchRange=" + (flightCamera.isEmpty() ? "n/a" : String.format(java.util.Locale.ROOT, "%.3f", pitchMax - pitchMin)));
+            check(!flightCamera.isEmpty(), "no aligned horizontal camera samples captured");
+            check(yawMax - yawMin < 1.5 && pitchMax - pitchMin < 1.5, "camera kept rotating during horizontal flight: yawRange=" + (yawMax - yawMin) + " pitchRange=" + (pitchMax - pitchMin));
             log("mayfly flight-to-stand result status=" + (fp[0] == null ? "null" : fp[0].status()) + " phase=" + (fp[0] == null ? "?" : fp[0].phase())
                     + " reason=" + (fp[0] == null ? "?" : fp[0].reason()) + " from=" + beforeFlight + " to=" + (fp[0] == null ? "?" : fp[0].feetY()));
             check(fp[0] != null && fp[0].status() == FlyToStand.Status.DONE, "FlyToStand did not land on the extruded layer: " + fp[0]);
@@ -300,6 +328,9 @@ public class BuilderWandGameTest implements FabricClientGameTest {
             log("flew via normal inputs to stand " + flightStand.toShortString() + " at " + afterFlight + "; no teleport");
 
             // From the legitimately reached high stand, the crosshair can actually see the y+1 layer's UP face.
+            // Access scaffold placement left hotbar slot1 (Stone) selected; equip the test wand again before clicking.
+            context.runOnClient(mc -> InputManager.selectHotbar(8));
+            context.waitTicks(2);
             context.runOnClient(mc -> RotationManager.lookAt(module, new Vec3(sx + 0.5, sy + 2.0 + 0.04, z0 + 0.5), RotationManager.PRIORITY_AIM, 25f));
             waitLiveFace(context, new BlockPos(sx, sy + 1, z0), Direction.UP, 100);
             context.runOnClient(mc -> { mc.gameMode.useItemOn(mc.player, InteractionHand.MAIN_HAND,
