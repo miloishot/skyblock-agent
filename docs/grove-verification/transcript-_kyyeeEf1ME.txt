@@ -1,0 +1,35 @@
+Welcome back to another episode.
+Today I'm going to show you how to farm this mushroom farm.
+So basically what we're going to do is grab your farming tool
+and head over to the mushroom farm.
+Now we can really start wherever,
+but I'm going to start down here on this bottom row
+so you can get a feel for how this staircase works.
+Now what we're going to do is your angle is going to be,
+depending on the plot, you're going to want a 26.57 angle,
+or in my case, what you do is add 90 degrees to that.
+So that would be 116.57.
+Once you have that, make sure your pitch is zero
+so that way when you break, you can break all of the mushrooms.
+Now head over to your desk,
+and what we're going to do is set our speed cap to 259 speed.
+Then once you have that, you can start breaking,
+and when there's trapdoors behind you in this case,
+we're going to hold S.
+And as you can see, we are getting 20 blocks per second.
+Now when we hit the staircase,
+what's going to happen is we're going to go up like that
+and then be farming from the side.
+And as you can see, we were still at 20 blocks per second going down there.
+Once you hit here, we're going to go to W.
+And then we're basically just going to be swapping between W and S.
+And now I'm going to show you what you do with the pests.
+So whenever there's pests, what you want to do is,
+while you're farming along, you can stop where you are,
+you can set your spawn.
+Now you can use a keybind to do this, but I'm just going to do that.
+And then you're going to TP to plot.
+In this case, I'm on one.
+And then you can use your Etherwarp.
+What you do is Etherwarp twice, and you're right in the middle.
+So that's going to do it for this video, and thanks for watching.

@@ -1,0 +1,153 @@
+Hello everybody and welcome back to part two of making all of the farms.
+So in this one we're going to be building sugarcane and all the types of flowers.
+So right now there's two different types of flowers, technically three, but sunflower and
+moonflower are kind of the same. So what we're going to do is we're going to build sugarcane,
+wild rose, sunflower, and moonflower. Now unfortunately this one kind of takes a lot
+of space. It's going to be four plots for these crops. Now you could do it in two, but then you
+wouldn't get the nice glass roof for pests. So we're going to be doing this in four plots.
+So these plots are going to be connecting. So I'm going to be doing plot eight and plot 20.
+So what you're going to want to do is go to the edge of one. This is plot eight and choose which
+direction you're going to be farming. So what I'm going to do is I'm pointed towards plot 20 down
+that way. I've got my builder's ruler with dirt. I'm going to start by placing one row of dirt and
+then I'm going to skip one and then place two rows of dirt. Then I'm going to skip one and I'm going
+to place one row of dirt, skip two, and then two rows of dirt. And then we're going to skip one and
+then place one row of dirt. And we're going to start repeating a pattern here. Now I've placed a few
+rows, so it might be a little bit easier to see the pattern. So it's going to be gap of two,
+two blocks, one, one, one, one, gap of two, two blocks, one, one, one, one, gap of two,
+two blocks, one, one, one, one. Now once you have 11 of these gaps of two, so this is my 11th one,
+this is two blocks. Then what we're going to do is one block here and then end it off right there.
+Now this plot is going to have a little bit of extra space, but that's okay. Now what you're
+going to do is grab some soul sand and every time there's a gap of two, you're going to place one
+in the gap of two on the left side. So now what we're going to do is we're going to build up in
+some dirt. So we're going to build up one, two, and then we're going to put a row of dirt as the
+third block. Now basically that means we're three blocks high right now, so sugar cane could grow this
+tall. And now we're going to copy the exact same thing as we did directly below it. So you can just
+fly right over and put the dirt in the same spot and then the soul sand in the same spot. Once you've
+done that, it should look something like this. Two rows of dirt and soul sand, then you can remove
+this row, which is not needed anymore. So now what we're going to do is I'm going to actually build up
+one block of dirt and then I'm going to put this wand in. I'm going to go across here. So now we can
+go across here, placing water in all of the totally empty gaps. Then you've got something that looks
+like this and we can remove this row of dirt, which is no longer necessary. Now I'm just going to take
+my infinity dirt wand and I'm going to block off all of these spots on the end. And that way we can
+place water. Now you won't do this on both sides because what we're going to do is we're going to
+copy this and we're going to paste it onto the next side. Once you've got that, it should look
+something like this. And now you can grab your water and we're going to fill all of these empty
+rows with water. And the water kind of flowing out really doesn't matter because that's going to get
+pasted over. So now what we can do is we can already copy this. One quick note before you paste it like
+I did. So build up three blocks, build a row of dirt, and then you're going to want to fill this whole
+thing with glass. Now it really doesn't matter if you already pasted it. You just want to fill the
+whole thing with glass on both rows. Now I'm in plot eight. So what I'm going to do is I'm going to
+copy this. I'm just going to call it cane start. This is only going to be the beginning of the farm.
+We're going to copy it again later after it's all ready. And now we can paste cane start into plot 20.
+And once you have that pasted with the glass on top, now what we're going to do is go through
+and break these dirt blocks that are between the water. Do this on the top and bottom layer. Now
+you might be thinking this is going real fast, but the lane switching on this farm is not really that
+fun. So what we're going to do is skip this first one. But then after this one, what we're going to
+do is count in seven blocks, not including the end row. So one, two, three, four, five, six, seven.
+On the seventh block, block off the water with dirt and do this straight all the way across.
+After that, go ahead and grab plumber sponges and then just delete all of the water in those rows.
+That's just going to make it a little easier because this part's really weird. I find it almost
+easier to literally just go across and break all the blocks. Now what we'll do is we're just going to
+builder's ruler away these bottom rows of dirt. Now it feels a little silly breaking all of this
+after we've just done it. If we started by building up this plot, then when we pasted it, those rows
+would have been messed up. So what we're going to do now is come back over here and we're going to
+build up. Instead of being right here, we're going to go down one and then we're going to do this
+across. Skip one and then we're going to do another row of dirt here, then come all the way to this
+end and then one right here. Now that dirt doesn't connect to anything, so we can get rid of it with
+just a builder's ruler. And now what we want is we're going to use our dirt one to get a couple dirt
+just like that and then put rows of dirt across like that. Now it is important if we're using sugar
+cane, we get rid of these couple dirt blocks that we just placed. Now what I'm going to do is I'm
+actually going to work on the actual lane switching. Is we're going to place a dirt here and then we're
+going to let this water come out to right there. We're going to place a dirt here and we're actually
+letting this water come out one more. So make sure underneath that's blocked off. I was just a
+little bit off before, but it should look exactly like this now. This water comes all the way down
+and matches up where this is going to be water too. So what we can do now is I'm going to put
+water here and here. So I'm going to cover this with dirt here and here. Just make sure you break
+those two blocks. And now also make sure you break this block right here. We're going to place dirt
+right under it and then fill that with water. And now we're going to fill this one with water too,
+just like that. And then we can break these two, make sure that under it has dirt and then fill
+this with water too. But now what we're concerned about is this soul sand. Now this is going to be
+same all the way down, but we're going to change what's happening here is we're going to count 20
+blocks exactly. One, two, three, four, five, 18, 19, 20. And now you're going to want to get some trap
+doors. We're going to place trap doors just like this and flip them down immediately. And now we
+can get rid of this row of dirt because we don't need it anymore. But now right here is super important.
+This last block, this is where the soul sand is going to end. So what we're going to do is we can
+break this with our builder's ruler. It doesn't matter that the water's flowing, but now what we're
+going to do is replace it with dirt. Now we're going to do that for all the soul sand rows all
+the way down, but not the trap doors. The trap doors are this row only. Just make sure that
+here's soul sand. We're going to break it at the exact same point. So right here, once you have that,
+it should look something like this, where you can see the soul sand is cut off. Now what you're going
+to do is call the wool weaver and buy some carpets. Now it doesn't matter what color at all.
+Just get some carpet. Then what we're going to do is the same spot where the soul sand cuts off.
+We're going to go for this dirt. We're going to skip the first water. And then that's super
+important. Skip the first water, place one, and then you can carpet across and then break that dirt.
+And we're going to do it for the next one. And then skip one. So we're going to do skip one,
+two carpet, skip one, two carpet. Now you can do this all the way down. Now that should look like
+this all the way down to the end. The last one, you skip the last two, and that's just the end of it.
+Now make sure you do this same idea on the bottom. You don't have to do the same with this row of dirt
+because it's just all filled in with bedrock. Okay, so once you have this on the top and bottom row,
+what we're going to do is go to every place just like this where we left just water and no carpet.
+What we're going to do is place dirt all the way down each row and then cover both of them on the
+last row. Now the first thing we're going to do down here is we're going to start making this part
+of the farm work. So let's break this, break this here. We're going to cover this. We're going to
+basically just connect this to this stream of water here. So break these two, place them there.
+And now this edge water is connected to this row of water. And now what we're going to do is one,
+two, three, four dirt in. Just break this one, then place a dirt under it. And we're going to put
+water there. Go right here. We're going to break this one, this one, and then two dirt. And then
+there's water there. And now break these. And what we're going to do is place one dirt here. Now this
+probably looks really strange, but trust me, it's the best. Now what we're going to do is break one,
+two, and then fill in those with dirt there. And now it should look like this. Now what you want to do
+is break these two dirt and fill them in down there with dirt. Now what we can do is just cover
+this with dirt all the way to the end. So now it should look like this. And now we're going to move
+on to the next part. After you've done that, what we're going to want to do is come through to the
+second plot of the farm. So what we're going to want to do is build up some dirt on these two here.
+And basically we're just trying to meet the dirt where we had it already placed. So remember we did
+two things of carpet. So then we're going to have one right there. And then two things of carpet,
+one here. And just do this until you've matched up all of the dirt. Once we've placed those dirt
+rows all the way down, just break these dirt right here. And what we're going to do is just block it off
+so that when we're farming, we don't fall off the edge. So now you can block it off just like that.
+And then just like that. And now what we're going to do is the lane switching on this side of the
+farm. So what we're going to want to do is count in 13 blocks from the end. So it's 1, 2, 3, 4,
+5, 6, 7, 8, 9, 10, 11, 12, 13. So it's right on this one right here. So this one's going to be
+behind us. So right here. So what we're going to do is this is the 13th block. We are going to
+remove this dirt from the end here and just remove it from all of them. So once you cut all of them
+off, it's going to look like this. And now what we're going to do is go to the in-between ones
+and then place dirt. And we're going to put dirt rows where we would have had the carpets on the
+opposite side and then do that all the way down. Once you've done that, what we're going to do is go to
+the soul sand and you're going to count two blocks in and we're going to remove that soul sand just
+like we did before. And we're going to replace all of this with dirt. And you can replace all of the
+soul sand at this level all the way down with dirt. Once you've done that, what we're going to do is
+we're going to cut off the edge of this farm. So right where this dirt is here, we're going to give
+one block space, then do 1, 2, 3, 4 dirt just like this. And then right where this water is,
+we can fill that in and it's going to look like that. So we're going to do 4 here, nothing here,
+and then on this one where this dirt is, we're going to do the same thing. 1, 2, 3 dirt this time
+and then block that off. And then skip 1, 1, 2, 3 and block that off. And you can do that down to
+the end. And now the end should look like this where we're going to have farmed all the way up here
+and then we're going to be back on this row here. And once you've done that on the top and the bottom
+row, we're basically done. So now all we're going to want to do is we're going to get crops and we're
+going to plant this farm. But first, let's copy it. And that's just so that we're able to make another
+farm for the other type of flowers. So what I'm going to do is I'm going to take plot 20, which is this
+side of the farm. I'm going to copy it. I don't have any space. So you can delete the original copy
+that we had since we've already pasted it and we have it planted already. So now we can save this
+as this is going to be cane back and I'll just do an emerald. And then we can save the other plot as
+cane front and I'll use an emerald for that one too. Now you can take two more plots that are also
+vertical. And what we're going to do is we are going to paste the back in the bottom one and then
+the top in the other one. So back and front, I have to wait a minute, but once I can, then I'll paste it
+there. Now the reason we're pasting this without planting anything, we're going to be switching
+crops. So this one, I'll use the top as sugar cane. Down here, I'll use one of the flowers. And then up
+here, I'll use the other flower. Now it's a little annoying. We couldn't fit it all
+into one set of two plots, but also this bottom one doesn't have a crop to go in it. So it's kind
+of just a big waste of space. So then we can start planting the crops and I'm starting with sugar cane.
+So I'm just going to go across here. We have to plant it on both this side and on this side. So
+just make sure you fill it in absolutely everywhere. Then once you've done that, just make sure it made
+it all the way to the other side. And if it did, then what we're going to do is just paste in some
+sugar cane on this side. Also, for some reason, there was a missing water here. So just make sure
+that didn't happen to you. There was also one there. But then you should be able to put sugar cane all
+the way across there, all the way across here, and all the way across there, and even there. Now as you
+can see, this is the next farm over. So we're not putting anything there. And the sugar cane should
+now be fully planted and ready to go. And then you can do the exact same thing, planting the wild rose
+down here and the sunflower over there. And once you're done, it should look something like this.
+We've got sunflower and moonflower on this side. We've got sugar cane here and wild rose here.
+So that is the complete guide on how to build the farm. This spot down here should just kind of be
+empty, but that is okay. So that's all for this one. And I'm going to show you how to farm the farms in
+the next one.

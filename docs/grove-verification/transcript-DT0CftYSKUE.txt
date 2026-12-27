@@ -1,0 +1,354 @@
+Welcome back to another episode, and in this one, we're going to be building a mushroom farm.
+So for this one, it's going to take up a whole plot by itself.
+So I've come here, this is the plot I'm going to be using,
+and I've put this dirt row just on the outside of the plot so I know where it ends.
+So what you're going to want to do is come over to the edge of the plot,
+and we're going to count in six blocks.
+So this is the first one, so it's one, two, three, four, five, six.
+So on the sixth block, you can place a row of dirt.
+Now what you're going to want to do is grab some podzol,
+and what we're going to do is place one, two, three rows this way,
+then swap to dirt, and we're going to go two high,
+and then go back to podzol, and we're going to do one, two, three, skip one, one, two, three.
+And now you can get rid of these rows of dirt here.
+Once we've got this, now we're going to go to the other side of the farm,
+and then we're going to start with dirt.
+So we're going to count in six blocks again.
+This is the edge, one, two, three, four, five, six.
+And then on the sixth block, place a row of dirt sideways.
+And now what we're going to do is get more podzol, place rows of five podzol.
+So we're going to go one, two, three, four, five, skip one, one, two, three, four, five,
+and get 15 rows of podzol.
+And then once you have that, it should look something like this.
+And the end row over here, we're just going to be two blocks off the edge of the plot.
+Once you have that, then grab your dirt again,
+and we're going to go up two blocks, and then copy the same thing,
+five rows of podzol directly on top of these ones.
+Then that should look something like this.
+You've got all the rows, and these lines match up.
+Now what we're going to do is grab some slabs.
+So I'm using just stone slabs.
+And we're going to go one in, and then place a row of slabs,
+and do that all the way down on the bottom row.
+Then what we're going to want to do is count in one, two, three, four, five.
+So the fourth slab.
+And then right here, you can place one dirt,
+and then one row of dirt right above there.
+And then just go through on all of the top rows, placing them across.
+Once you have that, you can actually come over here to the very edge
+where this dirt came out two extra blocks.
+And we're actually going to place one, two, three, four right here.
+And then we can place a row of slabs going from this block down,
+and from this block sideways.
+And now what we can do along this line of dirt,
+what you're going to want to do is remove the podzel and place a row of slabs.
+And this is just going to be for row changing.
+Once you cut in the rows, make sure you do every other.
+So then you've got slabs going in a little loop around this,
+and solid ones in between each loop.
+We can actually fill in this podzel sideways.
+Now this last row, you can fill in two,
+but we're just going to remove the whole row at the end.
+Then after all that, you can remove this dirt,
+because we don't need it anymore.
+And now what we're going to do is we're going to place buttons under most of these slabs.
+So basically come to this end,
+and we're only doing this for the top row since those are on the ground,
+and just place buttons just like that.
+And just do this for all of them,
+and we can break the buttons later if they're in the way.
+Now what we can do is on this left side,
+follow this all the way down.
+And then right here where we've got this,
+we can actually just place a block right under this.
+And we're going to break all of these slabs just in this row.
+We can place a row of slabs straight across.
+And then what we're going to do is connect this row straight to the front there.
+The rest of the rows will not connect there.
+Then what we want is go to the bottom row.
+Every time there's a loop on the top row,
+there's not one on the bottom row.
+So that means right here where there's no loop,
+that means this is where we're going to loop down here.
+So instead of making this line up,
+we're actually going all the way to the front right here,
+one block from the edge,
+and then we're going to make a loop right here.
+So then you can place slabs right in the front,
+and then skip one,
+and then just do this all the way down.
+And then once you get to this very edge,
+we can place a line just like we did on top,
+all the way down across there.
+Also on the bottom row,
+just remove an entire row of podsole just like this
+on the very edge under this row of the slabs.
+And then what we're going to do
+is just place a row of dirt,
+and then two rows of dirt just like that.
+And that will keep you inside the edge of the farm.
+Now you can come to the back,
+and then right here,
+you see there's this row of slabs here,
+but this is where we're going to be looping the farm.
+So what we can do is remove this row of podsole.
+It's going to start on this outside edge.
+We can place a little bit of dirt,
+and then we can place slabs on top of it.
+Just like that.
+Then remove the dirt.
+And we're going to want to do this every other,
+just like we did on that side.
+Then what we're going to want to do
+is we want to work on the bottom row now,
+but some of these slabs are kind of in the way,
+so we're going to remove the slabs.
+And we're only going to do this for all the spots
+where it's just in the way here.
+Make sure when we come back,
+we have to replace these slabs
+so we don't break everything.
+Once we've got that,
+it should look something kind of like this
+where it's very much more open.
+I removed all the buttons.
+And now what we're going to do is,
+again, same as the other one,
+we're going to cut off
+where there is no cutoff on the top row,
+and then we're going to be swapping there.
+In this case,
+we're actually going to be building it
+directly under this slab here,
+so we can just remove this row of podsole
+and then put slabs right under it.
+And we're just going to be doing this every other
+where these are empty rows.
+Now what we're going to do is grab rancher's boots,
+and this is going to probably be
+the worst part of the whole farm.
+So set your boots to 115 speed,
+and we're going to be placing trapdoors.
+So skip five blocks here,
+and then you see we're in this row.
+We're going to skip to right here,
+and then we're just going to start
+placing trapdoors just like this
+all the way down the whole row.
+Once you have that,
+you can go back and flip them all down.
+And then what we're going to do
+is we're going to go down to this end
+where we just finished,
+and then this part's going to be strange,
+but we're just going to take two extra slabs
+just like that,
+and we're going to block off right here.
+So just make sure at the end
+you've got this little triangle of trapdoors
+so that when you get to the end
+you don't dip into that side
+and you don't fall off the edge there,
+and then we can go back that way.
+And then when you come down here,
+we're actually going to want,
+I think it's easier if you F the warp here,
+we're going to place trapdoors
+all the way down this side.
+Once you have those two on the end,
+we're going to come back to the start,
+and what we're going to do
+on the right side of every loop,
+so not this one, but this one,
+we're going to place a row of trapdoors
+on the right side of it,
+all the way down,
+and then we're just going to skip one
+the right side of the loop,
+this goes all the way down,
+skip one right side of the loop.
+We're going to do this on the top and bottom.
+Now if you remember,
+these are alternating,
+so if I go down to the bottom real quick,
+the trapdoors are right here on the top,
+we're actually going to start
+with trapdoors right here on the bottom,
+and then skip the one where they are on the top,
+and then again,
+where they're not on the top,
+they will be on the bottom.
+And you can do that for all of the rows
+on both top and bottom.
+Once you've placed trapdoors along all of the top
+and all of the bottom,
+what we're going to do is come to this left row,
+and let's go all the way down.
+You're going to want to buy two glass panes.
+What we're going to do is break this one
+and this one,
+and place two glass right there.
+Once you have that,
+we're going to place more trapdoors
+along this long row at the end.
+And then you can stop it right here
+where you see this lines up
+with the bottom one right here.
+No trapdoor on this block here.
+Now what we're going to do on every row
+down on the side with the glass
+where there's trapdoors here,
+we're going to break one, two,
+and place two trapdoors like this.
+To keep yourself from falling through,
+just place two slabs just like that.
+So now if we were walking,
+hit these trapdoors,
+and that will catch you.
+If you come to the very back right corner of this,
+you'll see this weird spot
+where what the heck is going on.
+So basically, we're going to try and fix this.
+So you can break this slab right here
+and this one here.
+So we're actually going to be making this
+so you drop from this layer
+down to this one.
+Build a little thing of trapdoors,
+so it's going to be one, two,
+and then one,
+and then one more on top of it.
+And now if we flip all of these down,
+it should be a little L like this.
+So now, if we're farming backwards like this,
+it's going to drop us,
+and we're going to be straight into the next row.
+So now that's how we're going to connect
+from the top back to the bottom.
+So now you might be wondering
+how the heck we get back to the top,
+and that's what I'll show you next.
+To build this staircase,
+you're going to want to go to the front left corner
+of this farm,
+and it's going to look really weird.
+So what we're going to do
+is we can break this block,
+because this is going to be where we drop down.
+Now I'm going to go
+two blocks deep into this farm.
+So if we break these two,
+we're going to replace this front one
+with some stairs,
+just like that.
+And then I'm just going to place
+stone bricks right there as the next block.
+Then I'm going to place another stone bricks here,
+and what you're going to want now
+is five snow,
+which you can craft from snow blocks.
+And then you're going to want to do
+one, two, three, four, five,
+just stacked like this.
+Now in this block,
+we're going to place sand,
+and then you're going to have to
+break the blocks around it,
+but you're going to place a cactus.
+Now on top of this snow,
+you want to place a trap door,
+and then flip it open like that.
+And then on top of this cactus,
+get a head,
+and place the head on that.
+Then what I'm going to do
+is just place a block here,
+and I'm going to place a head
+in the middle of that.
+Really doesn't matter,
+because you shouldn't ever need it,
+but this is going to be
+so you can walk up that staircase.
+Once you have that,
+just break out some of this podsel up here,
+and we're going to place
+one, two slabs just like that,
+and we're going to place
+a fence gate
+on top of this head right here,
+but unfortunately we can't place it
+on top of the head,
+so I'm going to place a block,
+and then I'm going to place that fence,
+and then I'll place the head back.
+So now it should look
+kind of something like this.
+It's a little bit weird,
+but it works.
+So now we don't need
+the rest of these blocks right here.
+We can replace those with podsel.
+Now this here,
+we have our staircase.
+So I'll just show you
+kind of how that looks.
+It'll be like this,
+and it'll walk up the staircase,
+and we're up farming up here.
+Now you can just plant
+either red or brown mushrooms.
+I guess it doesn't matter.
+So now that we've got
+the mushroom planted,
+what we're going to do next
+is the glass roof,
+which we've built
+on all the other ones.
+So I've come over here
+to the edge of the plot,
+and then I've built
+four dirt high,
+and then you just want to paste
+some glass straight across.
+You can put a dirt row
+and just use a builder's ruler,
+but I'll be using a builder's wand,
+and then you just want to go through
+the whole thing,
+placing glass over all of it.
+Once you're done with that,
+come to the middle of the farm,
+and what we're going to want to do
+is break out a four by four spot
+of the glass.
+So one, two, three, four.
+Once you have that,
+you can actually just go around
+the border and break
+and replace the glass
+with glowstone.
+Now once you've done that,
+you can come down here,
+place one under,
+and then fill in this four by four
+with glass that's one lower.
+Now right here,
+what I'm going to do
+is I'm going to get some fences.
+So I'm getting four nether brick fence,
+and then I'm just going to place it
+just like that.
+Then I'm going to ether warp out of here,
+and I'm just going to place it
+just like that.
+And then you can just place slabs
+just around just like this,
+and that's it for this part.
+So that might be a little confusing,
+and some other parts might be confusing,
+but I will show you how to farm the farm
+in the next video,
+and that's going to do it
+for building the farm itself.
+So thanks for watching,
+and I will see you next time.
